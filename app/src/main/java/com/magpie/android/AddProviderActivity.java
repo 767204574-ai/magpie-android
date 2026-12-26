@@ -7844,7 +7844,7 @@ public class AddProviderActivity extends I18nActivity {
         // ---------- 异步取 page（readme + updated） ----------
         bg(() -> {
             MagpieApi.Result r = MagpieApi.get(this,
-                    "/api/plugins/page?name=" + Uri.encode(pkg) + "&lang=zh-CN",
+                    "/api/plugins/page?name=" + Uri.encode(pkg) + "&lang=" + (I18n.isEnglish() ? "en" : "zh-CN"),
                     MagpieApi.CONNECT_MS, MagpieApi.READ_SLOW_MS);
             onUi(() -> {
                 String body = "";

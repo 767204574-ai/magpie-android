@@ -4204,6 +4204,8 @@ final class I18nCatalog {
         m.put("• 底栏滑动改为：滑到哪一格哪格图标凸起（只高亮预览，不切页），松手才跳到该页签", R.string.i18n_4123);
         m.put("• 按 Muse 审计首批：英文模式 Zh 词表不再把英文译中文、AddProvider 的 zh/en 字段按当前语言取值、术语统一（Console / Words to mask / Keep-alive Lab）", R.string.i18n_4124);
         m.put("• 底部沉浸：installDialogInsets 不再把 inset=0 当无效回退资源值（并计入 IME）、SheetPanel 底部弹层改全屏窗口+内层 scrim 布局贴底", R.string.i18n_4125);
+        m.put("并连同浏览器 UA 一起写回给插件。", R.string.i18n_4126);
+        m.put("• 英文审计第二批：看板模式 AI 提示词改英文版；插件详情页请求按当前语言（en/zh-CN）；补 WebLogin 域名提示缺词；修 120 words、in person 等错译并清掉英文文案的 35 处零宽空格", R.string.i18n_4127);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -4402,12 +4404,12 @@ final class I18nCatalog {
         m.put(" · 有封号风险", " · ban risk");
         m.put("已退役", "Retired");
         m.put("去插件", "Go to Plugins");
-        m.put(" 由插件登录，在插件页安装后登录", " is signed in through its plugin; install it on the Plugins page, then sign in");
+        m.put(" 由插件登录，在插件页安装后登录", " signs in via a plugin; install it on the Plugins page, then sign in");
         m.put("详情", "Details");
         m.put("\n通过第三方客户端走订阅额度，可能被厂商封号。", "\nUsing subscription quota through a third-party client may get your account banned by the provider.");
         m.put("添加账号", "Add account");
         m.put("模型设置", "Model settings");
-        m.put("这个订阅由插件登录，在插件页安装后登录。", "This subscription is signed in through its plugin; install it on the Plugins page, then sign in.");
+        m.put("这个订阅由插件登录，在插件页安装后登录。", "This subscription signs in via a plugin; install it on the Plugins page, then sign in.");
         m.put("未登录", "Not signed in");
         m.put(" · 单账号", " · Single account");
         m.put("插件订阅", "Plugin subscriptions");
@@ -4743,7 +4745,7 @@ final class I18nCatalog {
         m.put("正在读取说明…", "Loading README…");
         m.put("插件是他人的代码：由它登录并发出请求，或作为中间件看到请求。", "Plugins are third-party code: they sign in and send requests, or see requests when used as middleware.");
         m.put("年", "-");
-        m.put("日", "​");
+        m.put("日", "");
         m.put("月", "-");
         m.put("这个插件没有提供说明，或说明读取失败：", "This plugin provides no README, or the README failed to load: ");
         m.put("\n…（说明过长已截断）", "\n…(README truncated because it is too long)");
@@ -5912,7 +5914,7 @@ final class I18nCatalog {
         m.put("用量", "Usage");
         m.put("脱敏", "Masking");
         m.put("网关地址  ", "Gateway address  ");
-        m.put("界面地址  http://127.0.0.1:", "Interface address  http://127.0.0.1: ");
+        m.put("界面地址  http://127.0.0.1:", "Interface address  http://127.0.0.1:");
         m.put("已开启局域网：同一 Wi-Fi 的电脑可用\n", "LAN enabled: computers on the same Wi-Fi can use\n");
         m.put("  http://<本机IP>:", "  http://<device IP>: ");
         m.put("数据目录  ", "Data directory  ");
@@ -6170,7 +6172,7 @@ final class I18nCatalog {
         m.put("账号：", "Account: ");
         m.put("供应商未提供额度窗口", "Provider didn't provide quota windows");
         m.put("暂无数据", "No data");
-        m.put("用大约 120 字介绍你自己，不要标题", "Introduce yourself in about 120 words, with no title");
+        m.put("用大约 120 字介绍你自己，不要标题", "Introduce yourself in about 120 characters, without a title");
         m.put("模型连通性测试", "Model connectivity test");
         m.put("实时探测", "Live probe");
         m.put("看板模式只读，不支持模型连通测试。切回本机模式后可用。", "Dashboard mode is read-only and doesn't support model connectivity tests. Switch back to local mode to use it.");
@@ -6555,7 +6557,7 @@ final class I18nCatalog {
         m.put("关闭本地模型", "Disable local model");
         m.put("开启本地模型", "Enable local model");
         m.put("开启的是默认模型（规则之外的补充）；", "What's enabled is the default model (a supplement to rules); ");
-        m.put("只有在这里亲自开启后，请求才会等待本地模型。", "requests only wait for the local model after you enable it here in person.");
+        m.put("只有在这里亲自开启后，请求才会等待本地模型。", "Requests only wait for the local model after you manually enable it here.");
         m.put("AstrLink Guard（中文英文，误报少，37MB）", "AstrLink Guard (Chinese & English, fewer false positives, 37MB)");
         m.put("Privacy Filter（OpenAI，遮代码里的普通值，1.6GB）", "Privacy Filter (OpenAI, masks ordinary values in code, 1.6GB)");
         m.put("　✓ 当前", "　✓ Current");
@@ -6591,11 +6593,11 @@ final class I18nCatalog {
         m.put("没有匹配当前筛选的值。", "No values match the current filter.");
         m.put("还没有脱敏值。", "No masked values yet.");
         m.put("最近 20 条", "Latest 20");
-        m.put("读不到脱敏记录：", "Couldn't read masking records: ​");
-        m.put("（点我重试）", "​ (tap to retry)");
+        m.put("读不到脱敏记录：", "Couldn't read masking records: ");
+        m.put("（点我重试）", " (tap to retry)");
         m.put("还没有脱敏记录。", "No masking records yet.");
         m.put("加载更早的记录", "Load earlier records");
-        m.put("读取更早的记录失败：", "Couldn't read earlier records: ​");
+        m.put("读取更早的记录失败：", "Couldn't read earlier records: ");
         m.put("M月d日 E", "MMM d, EEE");
         m.put("已拦截", "Blocked");
         m.put("请求被拦下，没有发给厂商", "Request blocked and not sent to the provider");
@@ -6612,21 +6614,21 @@ final class I18nCatalog {
         m.put("规则词", "Keyword");
         m.put("脱敏详情", "Masking details");
         m.put("正在读取原文…", "Loading original…");
-        m.put("读不到这条记录：", "Couldn't read this record: ​");
+        m.put("读不到这条记录：", "Couldn't read this record: ");
         m.put(" 个值 · 耗时 ", " values · took ");
         m.put("发现 ", "Found ");
         m.put("这条请求没有需要脱敏的内容。", "This request has no content to mask.");
         m.put("原值只存在这台手机的内存里，magpie 重启后就没有了。", "The original value lives only in this phone's memory and is gone after magpie restarts.");
-        m.put("磁盘上的记录只留下种类、长度和开头几个字。", "​ Records on disk keep only the type, length, and first few characters.");
+        m.put("磁盘上的记录只留下种类、长度和开头几个字。", " Records on disk keep only the type, length, and first few characters.");
         m.put("查找方式  ", "Detected by  ");
         m.put("   出现 ", "   seen ");
         m.put("已知的值", "Known value");
         m.put("脱敏设置", "Masking settings");
         m.put("改完立刻保存到 magpie，下一个请求就生效", "Changes are saved to magpie immediately and take effect on the next request");
         m.put("脱敏总开关当前是关闭的，整个脱敏功能没有生效。", "The masking master switch is off, so masking is not active.");
-        m.put("先回脱敏页打开右上角的总开关，再回来调这些。", "​ Go back to the masking page, turn on the master switch in the top-right corner, then come back to adjust these.");
+        m.put("先回脱敏页打开右上角的总开关，再回来调这些。", " Go back to the masking page, turn on the master switch in the top-right corner, then come back to adjust these.");
         m.put("正在读取设置…", "Loading settings…");
-        m.put("读不到设置：", "Couldn't read settings: ​");
+        m.put("读不到设置：", "Couldn't read settings: ");
         m.put("密钥脱敏", "Key masking");
         m.put("API Key、私钥、Token 和密码以占位符发给厂商，回复里再还原", "API keys, private keys, tokens, and passwords are sent to providers as placeholders and restored in replies");
         m.put("脱敏个人信息", "Mask personal info");
@@ -6636,8 +6638,8 @@ final class I18nCatalog {
         m.put("添加", "Add");
         m.put("输入一个词", "Enter a word");
         m.put("还没有脱敏词", "No words to mask yet");
-        m.put("已关闭，点按开启", "​ Off, tap to turn on");
-        m.put("已开启，点按关闭", "​ On, tap to turn off");
+        m.put("已关闭，点按开启", " Off, tap to turn on");
+        m.put("已开启，点按关闭", " On, tap to turn off");
         m.put("总开关已关闭：先回脱敏页打开右上角总开关", "Master switch is off: turn it on in the top-right corner of the masking page first");
         m.put("已保存，下一个请求生效", "Saved; takes effect on the next request");
         m.put("全部供应商", "All providers");
@@ -6702,13 +6704,13 @@ final class I18nCatalog {
         m.put("没有客户端调用记录。", "No client call records.");
         m.put(" 次 · ", " calls · ");
         m.put("明细读不到。", "Couldn't read details.");
-        m.put("明细读不到：", "Couldn't read details: ​");
+        m.put("明细读不到：", "Couldn't read details: ");
         m.put("这个周期还没有请求。", "No requests in this period yet.");
         m.put(" 条，完整列表去网页界面看", " entries; see the full list in the web UI");
         m.put("只显示最近 ", "Showing only the latest ");
         m.put("跳过落盘（含凭据）: ", "Skipping disk write (contains credentials): ");
         m.put("即 magpie 发出的内容，开启脱敏时为脱敏后的内容。", "This is what magpie sent; when masking is on, it's the masked version.");
-        m.put("仅在内存中保留最近 10 个请求。", "​ Only the last 10 requests are kept in memory.");
+        m.put("仅在内存中保留最近 10 个请求。", " Only the last 10 requests are kept in memory.");
         m.put("原文已经不在了：magpie 只在内存里保留最近 10 个请求。", "The original is gone: magpie keeps only the last 10 requests in memory.");
         m.put("复制全文", "Copy full text");
         m.put(" 字符）", " characters)");
@@ -6781,17 +6783,17 @@ final class I18nCatalog {
         m.put("无法创建插件目录", "Couldn't create the plugin folder");
         m.put("存储空间不足（<50MB），请清理后重试", "Not enough storage (<50 MB); free up space and try again");
         m.put("单个文件只能是 .js / .mjs / .cjs 插件入口；", "A single file must be a .js / .mjs / .cjs plugin entry; ");
-        m.put("压缩包请整套导入（", "​ import archives as a whole (");
+        m.put("压缩包请整套导入（", " import archives as a whole (");
         m.put("旧文件改名失败 ", "Couldn't rename the old file ");
         m.put("替换失败 ", "Failed to replace ");
         m.put("magpie 没有加载成功（回读不到 ", "magpie failed to load (readback can't find ");
         m.put("无法创建临时目录 ", "Couldn't create a temp folder ");
         m.put("旧目录改名失败 ", "Couldn't rename the old folder ");
         m.put("这个压缩包没有直接的 package.json", "This archive has no package.json at its top level");
-        m.put("（里面有：", "​ (contains: ​");
-        m.put("：插件要求 package.json 在压缩包最外层，", ": the plugin requires package.json at the archive root, ​");
+        m.put("（里面有：", " (contains: ");
+        m.put("：插件要求 package.json 在压缩包最外层，", ": the plugin requires package.json at the archive root, ");
         m.put("或者是唯一一层文件夹里面", "or inside its single top-level folder");
-        m.put("package.json 解析失败：", "Failed to parse package.json: ​");
+        m.put("package.json 解析失败：", "Failed to parse package.json: ");
         m.put("package.json 缺少 name 字段", "package.json is missing the name field");
         m.put("被安全扫描拦下，但没有给出警告明细", "Blocked by the safety scan, but no warning details were given");
         m.put(" 条安全警告未确认", " unconfirmed security warnings");
@@ -6803,8 +6805,8 @@ final class I18nCatalog {
         m.put("已写入", "Written");
         m.put("读取目录失败: ", "Failed to read folder: ");
         m.put("非法文件名: ", "Invalid file name: ");
-        m.put("打不开文件（openInputStream 返回 null）：", "Couldn't open file (openInputStream returned null): ​");
-        m.put("（剩余空间 ", "​ (free space ");
+        m.put("打不开文件（openInputStream 返回 null）：", "Couldn't open file (openInputStream returned null): ");
+        m.put("（剩余空间 ", " (free space ");
         m.put("解压内容超过 512MB，已中止（疑似压缩炸弹）", "Unpacked content exceeds 512 MB; aborted (possible zip bomb)");
         m.put("没让厂商看到的", "Hidden from providers");
         m.put("脱敏已关闭，点按开启", "Masking is off, tap to turn on");
@@ -6812,7 +6814,7 @@ final class I18nCatalog {
         m.put("每个请求离开这台手机前在本机脱敏，回复里再自动换回原样。", "Every request is masked on this phone before it leaves, and replies are restored automatically.");
         m.put("脱敏现在是关的：请求原样发往厂商", "Masking is off: requests go to providers as-is");
         m.put("脱敏设置 ›", "Masking settings ›");
-        m.put("读不到脱敏汇总：", "Couldn't read masking summary: ​");
+        m.put("读不到脱敏汇总：", "Couldn't read masking summary: ");
         m.put("统计范围", "Range");
         m.put("处已脱敏", "redactions");
         m.put(" 种不同的敏感值", " distinct sensitive values");
@@ -6845,7 +6847,7 @@ final class I18nCatalog {
         m.put("USD 额度", "USD quota");
         m.put("其它额度", "Other quota");
         m.put(" 个选项", " options");
-        m.put("内容加载异常：", "Content failed to load: ​");
+        m.put("内容加载异常：", "Content failed to load: ");
         m.put("端口与局域网", "Port & LAN");
         m.put("网关端口", "Gateway port");
         m.put("默认 3425 · 修改端口后网关会重启生效（1024–65535）", "Default 3425 · the gateway restarts to apply port changes (1024–65535)");
@@ -6886,7 +6888,7 @@ final class I18nCatalog {
         m.put("周期任务由 Android 调度，可能延迟执行", "Periodic jobs are scheduled by Android and may run late");
         m.put("当前：已关闭", "Currently: off");
         m.put("当前：已启用，约每 15 分钟检查（系统可延迟）", "Currently: on, checks about every 15 minutes (system may delay)");
-        m.put("调度登记不是运行保证：省电策略、待机、强制停止和厂商后台管理仍可能延迟或阻止检查。当前状态：", "Scheduling is not a guarantee: power-saving policy, standby, force-stop, and vendor background management may still delay or block checks. Current status: ​");
+        m.put("调度登记不是运行保证：省电策略、待机、强制停止和厂商后台管理仍可能延迟或阻止检查。当前状态：", "Scheduling is not a guarantee: power-saving policy, standby, force-stop, and vendor background management may still delay or block checks. Current status: ");
         m.put("已关闭定时自检", "Periodic self-check off");
         m.put("已开启定时自检", "Periodic self-check on");
         m.put("精确唤醒（更准时，略耗电）", "Exact wake-ups (more punctual, uses a bit more battery)");
@@ -6915,9 +6917,9 @@ final class I18nCatalog {
         m.put("Shizuku 未运行，请先安装并启动 Shizuku", "Shizuku isn't running; install and start Shizuku first");
         m.put("正在请求 Shizuku 授权…", "Requesting Shizuku authorization…");
         m.put("授权被拒绝", "Authorization denied");
-        m.put("打不开系统设置：", "Couldn't open system settings: ​");
+        m.put("打不开系统设置：", "Couldn't open system settings: ");
         m.put("准备修改省电策略…", "Preparing to change the battery saver policy…");
-        m.put("打不开确认框：", "Couldn't open the confirmation dialog: ​");
+        m.put("打不开确认框：", "Couldn't open the confirmation dialog: ");
         m.put("了解代价 ›", "See the tradeoff ›");
         m.put("了解代价 ⌄", "See the tradeoff ⌄");
         m.put("点这里复制", "Tap to copy");
@@ -6949,14 +6951,14 @@ final class I18nCatalog {
         m.put("限制", "Restricted");
         m.put("需要 root 或 Shizuku", "Root or Shizuku required");
         m.put("一键修改要读写 MIUI 的省电策略数据库，必须有 root 授权", "The one-tap change reads and writes MIUI's battery saver database and requires root authorization");
-        m.put("（或已授权且以 root 身份运行的 Shizuku）。\n\n", "​ (or authorized Shizuku running as root).\n\n");
+        m.put("（或已授权且以 root 身份运行的 Shizuku）。\n\n", " (or authorized Shizuku running as root).\n\n");
         m.put("当前两者都不可用。可以：\n", "Neither is available right now. You can:\n");
         m.put("· 用「Shizuku 授权」装上并授权（以 root 启动最稳）\n", "· Install Shizuku and authorize it via \"Shizuku authorization\" (starting it as root is most reliable)\n");
         m.put("· 或直接点下面「打开系统省电设置」，手动把 Magpie 设为「无限制」\n\n", "· Or tap \"Open system battery saver settings\" below and manually set Magpie to \"Unrestricted\"\n\n");
         m.put("手动设置的效果和这里一键改完全一样。", "Setting it manually has exactly the same effect as the one-tap change.");
         m.put("修改系统省电策略？", "Change the system battery saver policy?");
         m.put("这会直接改写 MIUI 的省电策略数据库：\n\n", "This directly rewrites MIUI's battery saver database:\n\n");
-        m.put(" 的 bgControl 改成 noRestrict（无限制），", " to bgControl = noRestrict (Unrestricted), ​");
+        m.put(" 的 bgControl 改成 noRestrict（无限制），", " to bgControl = noRestrict (Unrestricted), ");
         m.put("把 ", "Sets ");
         m.put("等于替你在系统设置里点了「无限制」。\n\n", "this is the same as tapping \"Unrestricted\" for you in system settings.\n\n");
         m.put("改完会尝试重启 PowerKeeper 让它重读。需要 root 授权。", "Afterward it tries to restart PowerKeeper to reload it. Root authorization is required.");
@@ -7005,22 +7007,22 @@ final class I18nCatalog {
         m.put("> 下面的日志已自动脱敏（密钥、令牌、Cookie 已替换成 ", "> Logs below are automatically redacted (keys, tokens, and cookies replaced with ");
         m.put("）。贴出去前建议自己再扫一眼。\n\n", "). Scan it once more before posting.\n\n");
         m.put("写一句发生了什么，会自动附上版本、机型和日志末尾。", "Describe what happened in one sentence; the version, device model, and log tail are attached automatically.");
-        m.put("点「去 GitHub 提交」后，在浏览器里点一下 Submit new issue 就行。\n\n", "​ After tapping \"Submit to GitHub\", just click Submit new issue in the browser.\n\n");
-        m.put("日志会自动脱敏（密钥、令牌、Cookie 都替换成 ***），", "Logs are redacted automatically (keys, tokens, and cookies are replaced with ***), ​");
-        m.put("但脱敏是按已知格式认的，贴出去前建议自己再扫一眼。", "​ but redaction relies on known formats; scan them once more before posting.");
+        m.put("点「去 GitHub 提交」后，在浏览器里点一下 Submit new issue 就行。\n\n", " After tapping \"Submit to GitHub\", just click Submit new issue in the browser.\n\n");
+        m.put("日志会自动脱敏（密钥、令牌、Cookie 都替换成 ***），", "Logs are redacted automatically (keys, tokens, and cookies are replaced with ***), ");
+        m.put("但脱敏是按已知格式认的，贴出去前建议自己再扫一眼。", " but redaction relies on known formats; scan them once more before posting.");
         m.put("例如：全面屏上账号编辑弹窗文字被截断", "e.g. text is clipped in the account edit dialog on full-screen devices");
         m.put("上报问题到 GitHub", "Report an issue on GitHub");
         m.put("去 GitHub 提交", "Submit to GitHub");
         m.put("只复制内容", "Copy content only");
         m.put("### 描述\n\n", "### Description\n\n");
         m.put("### 环境\n\n", "### Environment\n\n");
-        m.put("- App 版本：", "- App version: ​");
-        m.put("- 机型：", "- Device: ​");
-        m.put("- magpie 内核：", "- magpie kernel: ​");
-        m.put("- 网关端口：", "- Gateway port: ​");
+        m.put("- App 版本：", "- App version: ");
+        m.put("- 机型：", "- Device: ");
+        m.put("- magpie 内核：", "- magpie kernel: ");
+        m.put("- 网关端口：", "- Gateway port: ");
         m.put(" / 网页 ", " / web ");
-        m.put("- 局域网共享：", "- LAN sharing: ​");
-        m.put("- 数字单位：", "- Number units: ​");
+        m.put("- 局域网共享：", "- LAN sharing: ");
+        m.put("- 数字单位：", "- Number units: ");
         m.put("中文 万/亿", "Chinese 万/亿");
         m.put("英文 K/M/B", "English K/M/B");
         m.put("…（前面省略）\n", "…(earlier content omitted)\n");
@@ -7059,7 +7061,7 @@ final class I18nCatalog {
         m.put("下拉或点卡片右上角菜单 → 选择「锁定」（小锁图标）。\n\n", "pull down or tap the card's top-right menu → choose \"Lock\" (padlock icon).\n\n");
     }
     private static void fillPhrases14(HashMap<String, String> m) {
-        m.put("不同系统位置略有差异：MIUI/HyperOS 是长按卡片选锁定；", "It differs slightly by system: on MIUI/HyperOS, long-press the card and choose Lock; ​");
+        m.put("不同系统位置略有差异：MIUI/HyperOS 是长按卡片选锁定；", "It differs slightly by system: on MIUI/HyperOS, long-press the card and choose Lock; ");
         m.put("ColorOS/OriginOS 是下拉卡片出现锁头。锁定后划不掉，后台更稳。", "on ColorOS/OriginOS, pull the card down to reveal the lock. Once locked, it can't be swiped away and stays more stable in the background.");
         m.put("打不开应用详情页", "Couldn't open the app details page");
         m.put("① 设置 → 电池 → 应用耗电管理 → magpie：允许后台运行 / 自启动 / 关联启动", "① Settings → Battery → App power consumption management → Magpie: allow background running / auto-start / linked start");
@@ -8397,6 +8399,8 @@ final class I18nCatalog {
         m.put("• 底栏滑动改为：滑到哪一格哪格图标凸起（只高亮预览，不切页），松手才跳到该页签", "• Bottom bar swipe now highlights the tab under your finger with the raised icon (preview only, no page switch) and jumps to that tab on release");
         m.put("• 按 Muse 审计首批：英文模式 Zh 词表不再把英文译中文、AddProvider 的 zh/en 字段按当前语言取值、术语统一（Console / Words to mask / Keep-alive Lab）", "• First Muse-audit batch: Zh table no longer turns English into Chinese in English mode; AddProvider picks zh/en fields by current language; terminology unified (Console / Words to mask / Keep-alive Lab)");
         m.put("• 底部沉浸：installDialogInsets 不再把 inset=0 当无效回退资源值（并计入 IME）、SheetPanel 底部弹层改全屏窗口+内层 scrim 布局贴底", "• Bottom immersion: installDialogInsets no longer treats inset=0 as invalid (and accounts for IME); SheetPanel now uses a full-screen window with an inner scrim and an in-layout bottom sheet");
+        m.put("并连同浏览器 UA 一起写回给插件。", "It is also written back to the plugin together with the browser UA.");
+        m.put("• 英文审计第二批：看板模式 AI 提示词改英文版；插件详情页请求按当前语言（en/zh-CN）；补 WebLogin 域名提示缺词；修 120 words、in person 等错译并清掉英文文案的 35 处零宽空格", "• English audit batch 2: Dashboard AI prompt now has an English version; plugin detail page request uses the current language (en/zh-CN); added missing WebLogin domain hint words; fixed mistranslations such as \"120 words\" and \"in person\", and removed 35 zero-width spaces from English strings");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");
@@ -8435,6 +8439,5 @@ final class I18nCatalog {
         m.put("请确认网关正在运行，然后重新打开本页。", "Make sure the gateway is running, then reopen this page.");
         m.put("输出速度 ", "Output speed ");
         m.put("可点「更换更新源」换镜像后重试。", "Tap 'Change update source' to switch mirrors and try again.");
-        m.put("并连同浏览器 UA 一起写回给插件。", "They are written back to the plugin together with the browser UA.");
     }
 }

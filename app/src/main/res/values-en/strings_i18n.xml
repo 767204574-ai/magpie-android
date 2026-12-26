@@ -171,12 +171,12 @@
     <string name="i18n_0168" formatted="false">" · ban risk"</string>
     <string name="i18n_0169" formatted="false">"Retired"</string>
     <string name="i18n_0170" formatted="false">"Go to Plugins"</string>
-    <string name="i18n_0171" formatted="false">" is signed in through its plugin; install it on the Plugins page, then sign in"</string>
+    <string name="i18n_0171" formatted="false">" signs in via a plugin; install it on the Plugins page, then sign in"</string>
     <string name="i18n_0172" formatted="false">"Details"</string>
     <string name="i18n_0173" formatted="false">"\nUsing subscription quota through a third-party client may get your account banned by the provider."</string>
     <string name="i18n_0174" formatted="false">"Add account"</string>
     <string name="i18n_0175" formatted="false">"Model settings"</string>
-    <string name="i18n_0176" formatted="false">"This subscription is signed in through its plugin; install it on the Plugins page, then sign in."</string>
+    <string name="i18n_0176" formatted="false">"This subscription signs in via a plugin; install it on the Plugins page, then sign in."</string>
     <string name="i18n_0177" formatted="false">"Not signed in"</string>
     <string name="i18n_0178" formatted="false">" · Single account"</string>
     <string name="i18n_0179" formatted="false">"Plugin subscriptions"</string>
@@ -508,7 +508,7 @@
     <string name="i18n_0505" formatted="false">"Loading README…"</string>
     <string name="i18n_0506" formatted="false">"Plugins are third-party code: they sign in and send requests, or see requests when used as middleware."</string>
     <string name="i18n_0507" formatted="false">"-"</string>
-    <string name="i18n_0508" formatted="false">"​"</string>
+    <string name="i18n_0508" formatted="false">""</string>
     <string name="i18n_0509" formatted="false">"-"</string>
     <string name="i18n_0510" formatted="false">"This plugin provides no README, or the README failed to load: "</string>
     <string name="i18n_0511" formatted="false">"\n…(README truncated because it is too long)"</string>
@@ -1665,7 +1665,7 @@
     <string name="i18n_1662" formatted="false">"Usage"</string>
     <string name="i18n_1663" formatted="false">"Masking"</string>
     <string name="i18n_1664" formatted="false">"Gateway address  "</string>
-    <string name="i18n_1665" formatted="false">"Interface address  http://127.0.0.1: "</string>
+    <string name="i18n_1665" formatted="false">"Interface address  http://127.0.0.1:"</string>
     <string name="i18n_1666" formatted="false">"LAN enabled: computers on the same Wi-Fi can use\n"</string>
     <string name="i18n_1667" formatted="false">"  http://&lt;device IP&gt;: "</string>
     <string name="i18n_1668" formatted="false">"Data directory  "</string>
@@ -1921,7 +1921,7 @@
     <string name="i18n_1918" formatted="false">"Account: "</string>
     <string name="i18n_1919" formatted="false">"Provider didn't provide quota windows"</string>
     <string name="i18n_1920" formatted="false">"No data"</string>
-    <string name="i18n_1921" formatted="false">"Introduce yourself in about 120 words, with no title"</string>
+    <string name="i18n_1921" formatted="false">"Introduce yourself in about 120 characters, without a title"</string>
     <string name="i18n_1922" formatted="false">"Model connectivity test"</string>
     <string name="i18n_1923" formatted="false">"Live probe"</string>
     <string name="i18n_1924" formatted="false">"Dashboard mode is read-only and doesn't support model connectivity tests. Switch back to local mode to use it."</string>
@@ -2302,7 +2302,7 @@
     <string name="i18n_2299" formatted="false">"Disable local model"</string>
     <string name="i18n_2300" formatted="false">"Enable local model"</string>
     <string name="i18n_2301" formatted="false">"What's enabled is the default model (a supplement to rules); "</string>
-    <string name="i18n_2302" formatted="false">"requests only wait for the local model after you enable it here in person."</string>
+    <string name="i18n_2302" formatted="false">"Requests only wait for the local model after you manually enable it here."</string>
     <string name="i18n_2303" formatted="false">"AstrLink Guard (Chinese &amp; English, fewer false positives, 37MB)"</string>
     <string name="i18n_2304" formatted="false">"Privacy Filter (OpenAI, masks ordinary values in code, 1.6GB)"</string>
     <string name="i18n_2305" formatted="false">"　✓ Current"</string>
@@ -2338,11 +2338,11 @@
     <string name="i18n_2335" formatted="false">"No values match the current filter."</string>
     <string name="i18n_2336" formatted="false">"No masked values yet."</string>
     <string name="i18n_2337" formatted="false">"Latest 20"</string>
-    <string name="i18n_2338" formatted="false">"Couldn't read masking records: ​"</string>
-    <string name="i18n_2339" formatted="false">"​ (tap to retry)"</string>
+    <string name="i18n_2338" formatted="false">"Couldn't read masking records: "</string>
+    <string name="i18n_2339" formatted="false">" (tap to retry)"</string>
     <string name="i18n_2340" formatted="false">"No masking records yet."</string>
     <string name="i18n_2341" formatted="false">"Load earlier records"</string>
-    <string name="i18n_2342" formatted="false">"Couldn't read earlier records: ​"</string>
+    <string name="i18n_2342" formatted="false">"Couldn't read earlier records: "</string>
     <string name="i18n_2343" formatted="false">"MMM d, EEE"</string>
     <string name="i18n_2344" formatted="false">"Blocked"</string>
     <string name="i18n_2345" formatted="false">"Request blocked and not sent to the provider"</string>
@@ -2359,21 +2359,21 @@
     <string name="i18n_2356" formatted="false">"Keyword"</string>
     <string name="i18n_2357" formatted="false">"Masking details"</string>
     <string name="i18n_2358" formatted="false">"Loading original…"</string>
-    <string name="i18n_2359" formatted="false">"Couldn't read this record: ​"</string>
+    <string name="i18n_2359" formatted="false">"Couldn't read this record: "</string>
     <string name="i18n_2360" formatted="false">" values · took "</string>
     <string name="i18n_2361" formatted="false">"Found "</string>
     <string name="i18n_2362" formatted="false">"This request has no content to mask."</string>
     <string name="i18n_2363" formatted="false">"The original value lives only in this phone's memory and is gone after magpie restarts."</string>
-    <string name="i18n_2364" formatted="false">"​ Records on disk keep only the type, length, and first few characters."</string>
+    <string name="i18n_2364" formatted="false">" Records on disk keep only the type, length, and first few characters."</string>
     <string name="i18n_2365" formatted="false">"Detected by  "</string>
     <string name="i18n_2366" formatted="false">"   seen "</string>
     <string name="i18n_2367" formatted="false">"Known value"</string>
     <string name="i18n_2368" formatted="false">"Masking settings"</string>
     <string name="i18n_2369" formatted="false">"Changes are saved to magpie immediately and take effect on the next request"</string>
     <string name="i18n_2370" formatted="false">"The masking master switch is off, so masking is not active."</string>
-    <string name="i18n_2371" formatted="false">"​ Go back to the masking page, turn on the master switch in the top-right corner, then come back to adjust these."</string>
+    <string name="i18n_2371" formatted="false">" Go back to the masking page, turn on the master switch in the top-right corner, then come back to adjust these."</string>
     <string name="i18n_2372" formatted="false">"Loading settings…"</string>
-    <string name="i18n_2373" formatted="false">"Couldn't read settings: ​"</string>
+    <string name="i18n_2373" formatted="false">"Couldn't read settings: "</string>
     <string name="i18n_2374" formatted="false">"Key masking"</string>
     <string name="i18n_2375" formatted="false">"API keys, private keys, tokens, and passwords are sent to providers as placeholders and restored in replies"</string>
     <string name="i18n_2376" formatted="false">"Mask personal info"</string>
@@ -2383,8 +2383,8 @@
     <string name="i18n_2380" formatted="false">"Add"</string>
     <string name="i18n_2381" formatted="false">"Enter a word"</string>
     <string name="i18n_2382" formatted="false">"No words to mask yet"</string>
-    <string name="i18n_2383" formatted="false">"​ Off, tap to turn on"</string>
-    <string name="i18n_2384" formatted="false">"​ On, tap to turn off"</string>
+    <string name="i18n_2383" formatted="false">" Off, tap to turn on"</string>
+    <string name="i18n_2384" formatted="false">" On, tap to turn off"</string>
     <string name="i18n_2385" formatted="false">"Master switch is off: turn it on in the top-right corner of the masking page first"</string>
     <string name="i18n_2386" formatted="false">"Saved; takes effect on the next request"</string>
     <string name="i18n_2387" formatted="false">"All providers"</string>
@@ -2447,13 +2447,13 @@
     <string name="i18n_2444" formatted="false">"No client call records."</string>
     <string name="i18n_2445" formatted="false">" calls · "</string>
     <string name="i18n_2446" formatted="false">"Couldn't read details."</string>
-    <string name="i18n_2447" formatted="false">"Couldn't read details: ​"</string>
+    <string name="i18n_2447" formatted="false">"Couldn't read details: "</string>
     <string name="i18n_2448" formatted="false">"No requests in this period yet."</string>
     <string name="i18n_2449" formatted="false">" entries; see the full list in the web UI"</string>
     <string name="i18n_2450" formatted="false">"Showing only the latest "</string>
     <string name="i18n_2451" formatted="false">"Skipping disk write (contains credentials): "</string>
     <string name="i18n_2452" formatted="false">"This is what magpie sent; when masking is on, it's the masked version."</string>
-    <string name="i18n_2453" formatted="false">"​ Only the last 10 requests are kept in memory."</string>
+    <string name="i18n_2453" formatted="false">" Only the last 10 requests are kept in memory."</string>
     <string name="i18n_2454" formatted="false">"The original is gone: magpie keeps only the last 10 requests in memory."</string>
     <string name="i18n_2455" formatted="false">"Copy full text"</string>
     <string name="i18n_2456" formatted="false">" characters)"</string>
@@ -2526,17 +2526,17 @@
     <string name="i18n_2523" formatted="false">"Couldn't create the plugin folder"</string>
     <string name="i18n_2524" formatted="false">"Not enough storage (&lt;50 MB); free up space and try again"</string>
     <string name="i18n_2525" formatted="false">"A single file must be a .js / .mjs / .cjs plugin entry; "</string>
-    <string name="i18n_2526" formatted="false">"​ import archives as a whole ("</string>
+    <string name="i18n_2526" formatted="false">" import archives as a whole ("</string>
     <string name="i18n_2527" formatted="false">"Couldn't rename the old file "</string>
     <string name="i18n_2528" formatted="false">"Failed to replace "</string>
     <string name="i18n_2529" formatted="false">"magpie failed to load (readback can't find "</string>
     <string name="i18n_2530" formatted="false">"Couldn't create a temp folder "</string>
     <string name="i18n_2531" formatted="false">"Couldn't rename the old folder "</string>
     <string name="i18n_2532" formatted="false">"This archive has no package.json at its top level"</string>
-    <string name="i18n_2533" formatted="false">"​ (contains: ​"</string>
-    <string name="i18n_2534" formatted="false">": the plugin requires package.json at the archive root, ​"</string>
+    <string name="i18n_2533" formatted="false">" (contains: "</string>
+    <string name="i18n_2534" formatted="false">": the plugin requires package.json at the archive root, "</string>
     <string name="i18n_2535" formatted="false">"or inside its single top-level folder"</string>
-    <string name="i18n_2536" formatted="false">"Failed to parse package.json: ​"</string>
+    <string name="i18n_2536" formatted="false">"Failed to parse package.json: "</string>
     <string name="i18n_2537" formatted="false">"package.json is missing the name field"</string>
     <string name="i18n_2538" formatted="false">"Blocked by the safety scan, but no warning details were given"</string>
     <string name="i18n_2539" formatted="false">" unconfirmed security warnings"</string>
@@ -2548,8 +2548,8 @@
     <string name="i18n_2545" formatted="false">"Written"</string>
     <string name="i18n_2546" formatted="false">"Failed to read folder: "</string>
     <string name="i18n_2547" formatted="false">"Invalid file name: "</string>
-    <string name="i18n_2548" formatted="false">"Couldn't open file (openInputStream returned null): ​"</string>
-    <string name="i18n_2549" formatted="false">"​ (free space "</string>
+    <string name="i18n_2548" formatted="false">"Couldn't open file (openInputStream returned null): "</string>
+    <string name="i18n_2549" formatted="false">" (free space "</string>
     <string name="i18n_2550" formatted="false">"Unpacked content exceeds 512 MB; aborted (possible zip bomb)"</string>
     <string name="i18n_2551" formatted="false">"Hidden from providers"</string>
     <string name="i18n_2552" formatted="false">"Masking is off, tap to turn on"</string>
@@ -2557,7 +2557,7 @@
     <string name="i18n_2554" formatted="false">"Every request is masked on this phone before it leaves, and replies are restored automatically."</string>
     <string name="i18n_2555" formatted="false">"Masking is off: requests go to providers as-is"</string>
     <string name="i18n_2556" formatted="false">"Masking settings ›"</string>
-    <string name="i18n_2557" formatted="false">"Couldn't read masking summary: ​"</string>
+    <string name="i18n_2557" formatted="false">"Couldn't read masking summary: "</string>
     <string name="i18n_2558" formatted="false">"Range"</string>
     <string name="i18n_2559" formatted="false">"redactions"</string>
     <string name="i18n_2560" formatted="false">" distinct sensitive values"</string>
@@ -2590,7 +2590,7 @@
     <string name="i18n_2587" formatted="false">"USD quota"</string>
     <string name="i18n_2588" formatted="false">"Other quota"</string>
     <string name="i18n_2589" formatted="false">" options"</string>
-    <string name="i18n_2590" formatted="false">"Content failed to load: ​"</string>
+    <string name="i18n_2590" formatted="false">"Content failed to load: "</string>
     <string name="i18n_2591" formatted="false">"Port &amp; LAN"</string>
     <string name="i18n_2592" formatted="false">"Gateway port"</string>
     <string name="i18n_2593" formatted="false">"Default 3425 · the gateway restarts to apply port changes (1024–65535)"</string>
@@ -2629,7 +2629,7 @@
     <string name="i18n_2626" formatted="false">"Periodic jobs are scheduled by Android and may run late"</string>
     <string name="i18n_2627" formatted="false">"Currently: off"</string>
     <string name="i18n_2628" formatted="false">"Currently: on, checks about every 15 minutes (system may delay)"</string>
-    <string name="i18n_2629" formatted="false">"Scheduling is not a guarantee: power-saving policy, standby, force-stop, and vendor background management may still delay or block checks. Current status: ​"</string>
+    <string name="i18n_2629" formatted="false">"Scheduling is not a guarantee: power-saving policy, standby, force-stop, and vendor background management may still delay or block checks. Current status: "</string>
     <string name="i18n_2630" formatted="false">"Periodic self-check off"</string>
     <string name="i18n_2631" formatted="false">"Periodic self-check on"</string>
     <string name="i18n_2632" formatted="false">"Exact wake-ups (more punctual, uses a bit more battery)"</string>
@@ -2658,9 +2658,9 @@
     <string name="i18n_2655" formatted="false">"Shizuku isn't running; install and start Shizuku first"</string>
     <string name="i18n_2656" formatted="false">"Requesting Shizuku authorization…"</string>
     <string name="i18n_2657" formatted="false">"Authorization denied"</string>
-    <string name="i18n_2658" formatted="false">"Couldn't open system settings: ​"</string>
+    <string name="i18n_2658" formatted="false">"Couldn't open system settings: "</string>
     <string name="i18n_2659" formatted="false">"Preparing to change the battery saver policy…"</string>
-    <string name="i18n_2660" formatted="false">"Couldn't open the confirmation dialog: ​"</string>
+    <string name="i18n_2660" formatted="false">"Couldn't open the confirmation dialog: "</string>
     <string name="i18n_2661" formatted="false">"See the tradeoff ›"</string>
     <string name="i18n_2662" formatted="false">"See the tradeoff ⌄"</string>
     <string name="i18n_2663" formatted="false">"Tap to copy"</string>
@@ -2692,14 +2692,14 @@
     <string name="i18n_2689" formatted="false">"Restricted"</string>
     <string name="i18n_2690" formatted="false">"Root or Shizuku required"</string>
     <string name="i18n_2691" formatted="false">"The one-tap change reads and writes MIUI's battery saver database and requires root authorization"</string>
-    <string name="i18n_2692" formatted="false">"​ (or authorized Shizuku running as root).\n\n"</string>
+    <string name="i18n_2692" formatted="false">" (or authorized Shizuku running as root).\n\n"</string>
     <string name="i18n_2693" formatted="false">"Neither is available right now. You can:\n"</string>
     <string name="i18n_2694" formatted="false">"· Install Shizuku and authorize it via \"Shizuku authorization\" (starting it as root is most reliable)\n"</string>
     <string name="i18n_2695" formatted="false">"· Or tap \"Open system battery saver settings\" below and manually set Magpie to \"Unrestricted\"\n\n"</string>
     <string name="i18n_2696" formatted="false">"Setting it manually has exactly the same effect as the one-tap change."</string>
     <string name="i18n_2697" formatted="false">"Change the system battery saver policy?"</string>
     <string name="i18n_2698" formatted="false">"This directly rewrites MIUI's battery saver database:\n\n"</string>
-    <string name="i18n_2699" formatted="false">" to bgControl = noRestrict (Unrestricted), ​"</string>
+    <string name="i18n_2699" formatted="false">" to bgControl = noRestrict (Unrestricted), "</string>
     <string name="i18n_2700" formatted="false">"Sets "</string>
     <string name="i18n_2701" formatted="false">"this is the same as tapping \"Unrestricted\" for you in system settings.\n\n"</string>
     <string name="i18n_2702" formatted="false">"Afterward it tries to restart PowerKeeper to reload it. Root authorization is required."</string>
@@ -2748,22 +2748,22 @@
     <string name="i18n_2745" formatted="false">"&gt; Logs below are automatically redacted (keys, tokens, and cookies replaced with "</string>
     <string name="i18n_2746" formatted="false">"). Scan it once more before posting.\n\n"</string>
     <string name="i18n_2747" formatted="false">"Describe what happened in one sentence; the version, device model, and log tail are attached automatically."</string>
-    <string name="i18n_2748" formatted="false">"​ After tapping \"Submit to GitHub\", just click Submit new issue in the browser.\n\n"</string>
-    <string name="i18n_2749" formatted="false">"Logs are redacted automatically (keys, tokens, and cookies are replaced with ***), ​"</string>
-    <string name="i18n_2750" formatted="false">"​ but redaction relies on known formats; scan them once more before posting."</string>
+    <string name="i18n_2748" formatted="false">" After tapping \"Submit to GitHub\", just click Submit new issue in the browser.\n\n"</string>
+    <string name="i18n_2749" formatted="false">"Logs are redacted automatically (keys, tokens, and cookies are replaced with ***), "</string>
+    <string name="i18n_2750" formatted="false">" but redaction relies on known formats; scan them once more before posting."</string>
     <string name="i18n_2751" formatted="false">"e.g. text is clipped in the account edit dialog on full-screen devices"</string>
     <string name="i18n_2752" formatted="false">"Report an issue on GitHub"</string>
     <string name="i18n_2753" formatted="false">"Submit to GitHub"</string>
     <string name="i18n_2754" formatted="false">"Copy content only"</string>
     <string name="i18n_2755" formatted="false">"### Description\n\n"</string>
     <string name="i18n_2756" formatted="false">"### Environment\n\n"</string>
-    <string name="i18n_2757" formatted="false">"- App version: ​"</string>
-    <string name="i18n_2758" formatted="false">"- Device: ​"</string>
-    <string name="i18n_2759" formatted="false">"- magpie kernel: ​"</string>
-    <string name="i18n_2760" formatted="false">"- Gateway port: ​"</string>
+    <string name="i18n_2757" formatted="false">"- App version: "</string>
+    <string name="i18n_2758" formatted="false">"- Device: "</string>
+    <string name="i18n_2759" formatted="false">"- magpie kernel: "</string>
+    <string name="i18n_2760" formatted="false">"- Gateway port: "</string>
     <string name="i18n_2761" formatted="false">" / web "</string>
-    <string name="i18n_2762" formatted="false">"- LAN sharing: ​"</string>
-    <string name="i18n_2763" formatted="false">"- Number units: ​"</string>
+    <string name="i18n_2762" formatted="false">"- LAN sharing: "</string>
+    <string name="i18n_2763" formatted="false">"- Number units: "</string>
     <string name="i18n_2764" formatted="false">"Chinese 万/亿"</string>
     <string name="i18n_2765" formatted="false">"English K/M/B"</string>
     <string name="i18n_2766" formatted="false">"…(earlier content omitted)\n"</string>
@@ -2800,7 +2800,7 @@
     <string name="i18n_2797" formatted="false">"Lock in Recents (more resistant to background cleanup)"</string>
     <string name="i18n_2798" formatted="false">"Open the multitasking screen (Recents) → find the Magpie card → "</string>
     <string name="i18n_2799" formatted="false">"pull down or tap the card's top-right menu → choose \"Lock\" (padlock icon).\n\n"</string>
-    <string name="i18n_2800" formatted="false">"It differs slightly by system: on MIUI/HyperOS, long-press the card and choose Lock; ​"</string>
+    <string name="i18n_2800" formatted="false">"It differs slightly by system: on MIUI/HyperOS, long-press the card and choose Lock; "</string>
     <string name="i18n_2801" formatted="false">"on ColorOS/OriginOS, pull the card down to reveal the lock. Once locked, it can't be swiped away and stays more stable in the background."</string>
     <string name="i18n_2802" formatted="false">"Couldn't open the app details page"</string>
     <string name="i18n_2803" formatted="false">"① Settings → Battery → App power consumption management → Magpie: allow background running / auto-start / linked start"</string>
@@ -4126,4 +4126,6 @@
     <string name="i18n_4123" formatted="false">"• Bottom bar swipe now highlights the tab under your finger with the raised icon (preview only, no page switch) and jumps to that tab on release"</string>
     <string name="i18n_4124" formatted="false">"• First Muse-audit batch: Zh table no longer turns English into Chinese in English mode; AddProvider picks zh/en fields by current language; terminology unified (Console / Words to mask / Keep-alive Lab)"</string>
     <string name="i18n_4125" formatted="false">"• Bottom immersion: installDialogInsets no longer treats inset=0 as invalid (and accounts for IME); SheetPanel now uses a full-screen window with an inner scrim and an in-layout bottom sheet"</string>
+    <string name="i18n_4126" formatted="false">"It is also written back to the plugin together with the browser UA."</string>
+    <string name="i18n_4127" formatted="false">"• English audit batch 2: Dashboard AI prompt now has an English version; plugin detail page request uses the current language (en/zh-CN); added missing WebLogin domain hint words; fixed mistranslations such as \"120 words\" and \"in person\", and removed 35 zero-width spaces from English strings"</string>
 </resources>

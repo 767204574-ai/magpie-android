@@ -258,7 +258,7 @@ final class DashboardSheet {
         aiTip.setLayoutParams(ui.matchWrap(10));
         body.addView(aiTip);
 
-        TextView promptBox = ui.text(AI_PROMPT, Ui.SP_CAPTION, M3.ON_SURFACE_VARIANT, false);
+        TextView promptBox = ui.text(aiPrompt(), Ui.SP_CAPTION, M3.ON_SURFACE_VARIANT, false);
         promptBox.setLineSpacing(ui.dp(2), 1f);
         promptBox.setPadding(ui.dp(12), ui.dp(10), ui.dp(12), ui.dp(10));
         promptBox.setBackground(ui.roundStroke(ui.col(M3.SURFACE_CONTAINER_LOWEST), 12,
@@ -269,7 +269,7 @@ final class DashboardSheet {
         copyPrompt.setOnClickListener(v -> {
             ClipboardManager cm = (ClipboardManager) act.getSystemService(Context.CLIPBOARD_SERVICE);
             if (cm != null) {
-                cm.setPrimaryClip(ClipData.newPlainText("magpie", AI_PROMPT));
+                cm.setPrimaryClip(ClipData.newPlainText("magpie", aiPrompt()));
             }
             I18n.toast(act, "已复制，粘贴给电脑上的 AI 即可", Toast.LENGTH_SHORT).show();
         });
@@ -309,6 +309,19 @@ final class DashboardSheet {
         dialog.show();
         Ui.installDialogInsets(root, ui, 16, 10, 16);
     }
+
+    private static String aiPrompt() {
+        return I18n.isEnglish() ? AI_PROMPT_EN : AI_PROMPT;
+    }
+
+    private static final String AI_PROMPT_EN = ""
+            + "Help me pin the web access key (k value) of magpie on my computer, and tell me the connection details:\n"
+            + "1. Find out how magpie is started on the computer (desktop app / command line / system service / Docker).\n"
+            + "2. Pin the web key with the MAGPIE_WEB_KEY environment variable: at least 16 chars, letters, digits and - . _ ~ only"
+            + " (you can generate one with openssl rand -hex 16).\n"
+            + "3. Restart magpie with this pinned key, and make sure it allows LAN access (listen on 0.0.0.0, web port 3430).\n"
+            + "4. Confirm the k= in the magpie web link printed in the startup log matches the pinned value.\n"
+            + "5. Finally tell me: the web address (e.g. http://192.168.1.5:3430) and the k value.";
 
     /** 复制给 AI、让它帮忙固定 k 的文案。 */
     private static final String AI_PROMPT = ""

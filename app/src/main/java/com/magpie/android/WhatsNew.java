@@ -488,6 +488,10 @@ final class WhatsNew {
                 "• 移除概览页网关卡片里的「测速与健康」按钮（已由模型连通性卡片替代）",
                 "• 模型连通性卡片按参考 App 重做视觉：大号连通测试 / 流式探测按钮、节点搜索按钮、抽屉卡片选项与搜索框",
         });
+        NOTES.put(18514, new String[]{
+                "修复",
+                "• 英文审计第二批：看板模式 AI 提示词改英文版；插件详情页请求按当前语言（en/zh-CN）；补 WebLogin 域名提示缺词；修 120 words、in person 等错译并清掉英文文案的 35 处零宽空格",
+        });
         NOTES.put(18513, new String[]{
                 "修复",
                 "• 按 Muse 审计首批：英文模式 Zh 词表不再把英文译中文、AddProvider 的 zh/en 字段按当前语言取值、术语统一（Console / Words to mask / Keep-alive Lab）",
