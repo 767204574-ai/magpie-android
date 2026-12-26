@@ -1006,7 +1006,9 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
         // 底色，顶部同色 alpha=0。切主题会 recreate，按新 SURFACE 重新生成即可。
         if (!minimal) {
             fade = new View(this);
-            int fadeSurface = ui.col(M3.SURFACE);
+            // 渐隐罩颜色用页面底色 pageBg（不是纯白 SURFACE）：纯白渐变会把胶囊周围也染白，
+            // 白胶囊与背景糊成一块；pageBg 渐变让胶囊的白色对比出来，又不是描边/阴影。
+            int fadeSurface = ui.pageBg();
             GradientDrawable fadeBg = new GradientDrawable(
                     GradientDrawable.Orientation.BOTTOM_TOP,
                     new int[]{fadeSurface, (fadeSurface & 0x00FFFFFF)});
