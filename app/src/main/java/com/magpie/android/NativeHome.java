@@ -207,6 +207,10 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
     private final List<android.view.View> tabBadgeHalos = new ArrayList<>();
     /** 蓝色实心圆底（选中时缩放显现，图标变白色）。 */
     private final List<android.view.View> tabBadgeDots = new ArrayList<>();
+    /** 底栏横向滑动状态：起始页、按下 x（px）、当前连续位置（0..N-1）。 */
+    private int tabSwipeBase = -1;
+    private float tabSwipeDownX;
+    private float tabSwipePos;
     /** 系统导航条高度：底栏要抬到它上面，内容则铺到它下面（真沉浸）。 */
     private int navHeight;
     /** 同一个值给 NativePage 用（页面算底部留白）。 */
@@ -445,6 +449,96 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
                 }
             }, 400);
         }
+    }
+
+    /** 底栏横向滑动：拖动时选中蓝圆钮跟手移动，松手切到最近页签。 */
+    private final class TabSwipeFrame extends android.widget.FrameLayout {
+        private final int touchSlop;
+        private float downX, downY;
+        private boolean sliding;
+
+        TabSwipeFrame(android.content.Context c) {
+            super(c);
+            touchSlop = android.view.ViewConfiguration.get(c).getScaledTouchSlop();
+        }
+
+        @Override
+        public boolean onInterceptTouchEvent(android.view.MotionEvent ev) {
+            switch (ev.getActionMasked()) {
+                case android.view.MotionEvent.ACTION_DOWN:
+                    downX = ev.getX();
+                    downY = ev.getY();
+                    sliding = false;
+                    return false;
+                case android.view.MotionEvent.ACTION_MOVE: {
+                    float dx = ev.getX() - downX;
+                    float dy = ev.getY() - downY;
+                    if (!sliding && Math.abs(dx) > touchSlop && Math.abs(dx) > Math.abs(dy)) {
+                        sliding = true;
+                        beginTabSwipe(downX);
+                        moveTabSwipe(ev.getX());
+                    }
+                    return sliding;
+                }
+                default:
+                    return false;
+            }
+        }
+
+        @Override
+        public boolean onTouchEvent(android.view.MotionEvent ev) {
+            switch (ev.getActionMasked()) {
+                case android.view.MotionEvent.ACTION_MOVE:
+                    if (sliding) moveTabSwipe(ev.getX());
+                    return true;
+                case android.view.MotionEvent.ACTION_UP:
+                    if (sliding) { finishTabSwipe(); sliding = false; }
+                    return true;
+                case android.view.MotionEvent.ACTION_CANCEL:
+                    if (sliding) { cancelTabSwipe(); sliding = false; }
+                    return true;
+                default:
+                    return true;
+            }
+        }
+    }
+
+    private void beginTabSwipe(float downX) {
+        tabSwipeBase = tab;
+        tabSwipeDownX = downX;
+        tabSwipePos = tab;
+        for (int i = 0; i < tabBadgeBoxes.size(); i++) {
+            tabBadgeBoxes.get(i).animate().cancel();
+        }
+    }
+
+    private void moveTabSwipe(float x) {
+        if (tabSwipeBase < 0 || tabBadgeBoxes.isEmpty()) return;
+        float itemW = tabBar.getWidth() / (float) tabCount();
+        if (itemW <= 0) return;
+        float pos = tabSwipeBase + (x - tabSwipeDownX) / itemW;
+        pos = Math.max(0f, Math.min(tabCount() - 1, pos));
+        tabSwipePos = pos;
+        tabBadgeBoxes.get(tabSwipeBase).setTranslationX((pos - tabSwipeBase) * itemW);
+    }
+
+    private void finishTabSwipe() {
+        if (tabSwipeBase < 0) return;
+        int target = Math.round(tabSwipePos);
+        resetTabSwipe();
+        if (target != tab) selectTab(target, true);
+    }
+
+    private void cancelTabSwipe() {
+        resetTabSwipe();
+    }
+
+    private void resetTabSwipe() {
+        if (tabSwipeBase >= 0 && tabSwipeBase < tabBadgeBoxes.size()) {
+            tabBadgeBoxes.get(tabSwipeBase).setTranslationX(0f);
+        }
+        tabSwipeBase = -1;
+        tabSwipePos = 0;
     }
 
     /**
@@ -1521,7 +1615,7 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
      */
     /** 圆角白卡 + 选中图标凸起 Dock 底栏（非极简模式）。 */
     private View buildTabBar() {
-        android.widget.FrameLayout wrap = new android.widget.FrameLayout(this);
+        TabSwipeFrame wrap = new TabSwipeFrame(this);
         wrap.setClipChildren(false);
         wrap.setClipToPadding(false);
         tabBar = wrap;
