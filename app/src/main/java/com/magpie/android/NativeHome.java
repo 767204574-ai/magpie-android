@@ -1506,15 +1506,15 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
         tabBar = wrap;
 
         // 底栏白卡：总容器 62dp = 上方透明空间 8dp（留给微凸起圆钮）+ 白卡 54dp。
-        final float bodyH = 54f, bodyTop = 8f, corner = 27f;   // 半高圆头（全圆角胶囊）
+        final float bodyH = 54f, bodyTop = 8f, corner = 42f;   // 按预览稿：圆角 42
         android.view.View bodyCard = new android.view.View(this);
-        int surface = ui.col(M3.SURFACE);
+        int surface = ui.col(M3.SURFACE_CONTAINER_LOWEST);   // 哑光白（天光主题 = FFFFFF）
         GradientDrawable bodyBg = new GradientDrawable();
         bodyBg.setColor(surface);
         bodyBg.setCornerRadius(ui.dp(corner));
         // 不加描边：1dp 描边在底沿会形成一条明显的硬横线。只靠柔和 elevation 阴影浮起。
         bodyCard.setBackground(bodyBg);
-        bodyCard.setElevation(0f);   // 不要 elevation 阴影（角落阴影/边界线来源）
+        bodyCard.setElevation(ui.dp(3));   // 恢复预览稿的柔和投影（比 1.8.504 的 5dp 轻）
         bodyCard.setClipToOutline(false);
         bodyCard.setOutlineProvider(new android.view.ViewOutlineProvider() {
             @Override

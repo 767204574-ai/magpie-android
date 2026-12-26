@@ -4118,4 +4118,5 @@
     <string name="i18n_4115" formatted="false">"• Bottom bar capsule now uses the white rounded capsule with a raised blue circle on the selected tab (the style in screenshot 2); everything else stays as in 1.8.493"</string>
     <string name="i18n_4116" formatted="false">"• Bottom bar capsule is now fully rounded (27dp radius) with the card elevation shadow removed, eliminating the corner shadows and boundary lines"</string>
     <string name="i18n_4117" formatted="false">"• The bottom fade overlay now uses the page background color (pageBg) so the white capsule stands out again, without using a border or shadow"</string>
+    <string name="i18n_4118" formatted="false">"• Aligned the capsule style with the preview: 42 radius, soft shadow restored, capsule fill set to matte white (SURFACE_CONTAINER_LOWEST)"</string>
 </resources>
