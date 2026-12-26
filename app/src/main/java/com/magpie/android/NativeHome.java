@@ -1006,17 +1006,18 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
         // 底色，顶部同色 alpha=0。切主题会 recreate，按新 SURFACE 重新生成即可。
         if (!minimal) {
             fade = new View(this);
-            // 渐隐罩颜色用页面底色 pageBg（不是纯白 SURFACE）：纯白渐变会把胶囊周围也染白，
-            // 白胶囊与背景糊成一块；pageBg 渐变让胶囊的白色对比出来，又不是描边/阴影。
-            int fadeSurface = ui.pageBg();
+            // 白色半透明渐变淡遮罩：底部约 70% 白 → 中段 25% → 顶部全透（不是同色 pageBg —— 那等于没遮罩）。
+            // 把胶囊四周（尤其左右下角）的白与页面底色柔和过渡，边角不突兀。高度扩到 bottomInset+40。
+            int fadeSurface = ui.col(M3.SURFACE);
+            int fadeRgb = fadeSurface & 0x00FFFFFF;
             GradientDrawable fadeBg = new GradientDrawable(
                     GradientDrawable.Orientation.BOTTOM_TOP,
-                    new int[]{fadeSurface, (fadeSurface & 0x00FFFFFF)});
+                    new int[]{fadeRgb | 0xB0000000, fadeRgb | 0x40000000, fadeRgb});
             fade.setBackground(fadeBg);
             fade.setClickable(false);
             fade.setFocusable(false);
             FrameLayout.LayoutParams flp = new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, bottomInset(ui) + ui.dp(20));
+                    ViewGroup.LayoutParams.MATCH_PARENT, bottomInset(ui) + ui.dp(40));
             flp.gravity = Gravity.BOTTOM;
             root.addView(fade, flp);
         } else {
@@ -1506,7 +1507,7 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
         tabBar = wrap;
 
         // 底栏白卡：总容器 62dp = 上方透明空间 8dp（留给微凸起圆钮）+ 白卡 54dp。
-        final float bodyH = 54f, bodyTop = 8f, corner = 18f;   // 倒角弄小一点（原 42 太圆）
+        final float bodyH = 54f, bodyTop = 8f, corner = 24f;   // 倒角调大一点（18→24）
         android.view.View bodyCard = new android.view.View(this);
         int surface = ui.col(M3.SURFACE_CONTAINER_LOWEST);   // 哑光白（天光主题 = FFFFFF）
         GradientDrawable bodyBg = new GradientDrawable();

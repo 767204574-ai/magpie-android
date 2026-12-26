@@ -4120,4 +4120,5 @@
     <string name="i18n_4117" formatted="false">"• 底部渐隐罩颜色改页面底色 pageBg，白胶囊重新与背景区分开（不靠描边/阴影）"</string>
     <string name="i18n_4118" formatted="false">"• 按预览稿对齐胶囊样式：圆角 42、恢复柔和投影、胶囊内部改哑光白（SURFACE_CONTAINER_LOWEST）"</string>
     <string name="i18n_4119" formatted="false">"• 去掉底栏底部白色分界线：去掉胶囊投影，胶囊与页面之间用页面底色的渐变淡遮罩过渡；胶囊圆角改小（18）"</string>
+    <string name="i18n_4120" formatted="false">"• 底栏胶囊圆角调大到 24；渐变淡遮罩加强（白色半透明三段渐变、范围扩到 bottomInset+40）让左右下角过渡不突兀"</string>
 </resources>
