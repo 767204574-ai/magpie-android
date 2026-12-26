@@ -4116,4 +4116,5 @@
     <string name="i18n_4113" formatted="false">"• Floating capsule bottom bar: the capsule now has fully rounded ends (half-height radius) with 16dp side and 14dp bottom margins; transparent around and shows the page; floating shadow kept"</string>
     <string name="i18n_4114" formatted="false">"• Reverted the bottom bar to the original 1.8.493 liquid-glass capsule style, undoing the 1.8.494–1.8.502 bottom-bar redesign"</string>
     <string name="i18n_4115" formatted="false">"• Bottom bar capsule now uses the white rounded capsule with a raised blue circle on the selected tab (the style in screenshot 2); everything else stays as in 1.8.493"</string>
+    <string name="i18n_4116" formatted="false">"• Bottom bar capsule is now fully rounded (27dp radius) with the card elevation shadow removed, eliminating the corner shadows and boundary lines"</string>
 </resources>

@@ -4116,4 +4116,5 @@
     <string name="i18n_4113" formatted="false">"• 悬浮胶囊底栏：胶囊改全圆头（半高圆角），左右 16dp、底部 14dp 留白，四周透明透出页面；悬浮阴影不变"</string>
     <string name="i18n_4114" formatted="false">"• 底栏回退到 1.8.493 原版液态玻璃胶囊样式，撤销 1.8.494–1.8.502 的底栏改版"</string>
     <string name="i18n_4115" formatted="false">"• 底栏胶囊换成白色圆角胶囊 + 选中图标蓝色圆钮凸起样式（图2 样式）；其余保持 1.8.493 原版"</string>
+    <string name="i18n_4116" formatted="false">"• 底栏胶囊改全圆头（27dp 圆角）并去掉卡片 elevation 阴影，消除角落阴影和边界线"</string>
 </resources>

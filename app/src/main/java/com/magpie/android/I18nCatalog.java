@@ -4194,6 +4194,7 @@ final class I18nCatalog {
         m.put("• 悬浮胶囊底栏：胶囊改全圆头（半高圆角），左右 16dp、底部 14dp 留白，四周透明透出页面；悬浮阴影不变", R.string.i18n_4113);
         m.put("• 底栏回退到 1.8.493 原版液态玻璃胶囊样式，撤销 1.8.494–1.8.502 的底栏改版", R.string.i18n_4114);
         m.put("• 底栏胶囊换成白色圆角胶囊 + 选中图标蓝色圆钮凸起样式（图2 样式）；其余保持 1.8.493 原版", R.string.i18n_4115);
+        m.put("• 底栏胶囊改全圆头（27dp 圆角）并去掉卡片 elevation 阴影，消除角落阴影和边界线", R.string.i18n_4116);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -8377,6 +8378,7 @@ final class I18nCatalog {
         m.put("• 悬浮胶囊底栏：胶囊改全圆头（半高圆角），左右 16dp、底部 14dp 留白，四周透明透出页面；悬浮阴影不变", "• Floating capsule bottom bar: the capsule now has fully rounded ends (half-height radius) with 16dp side and 14dp bottom margins; transparent around and shows the page; floating shadow kept");
         m.put("• 底栏回退到 1.8.493 原版液态玻璃胶囊样式，撤销 1.8.494–1.8.502 的底栏改版", "• Reverted the bottom bar to the original 1.8.493 liquid-glass capsule style, undoing the 1.8.494–1.8.502 bottom-bar redesign");
         m.put("• 底栏胶囊换成白色圆角胶囊 + 选中图标蓝色圆钮凸起样式（图2 样式）；其余保持 1.8.493 原版", "• Bottom bar capsule now uses the white rounded capsule with a raised blue circle on the selected tab (the style in screenshot 2); everything else stays as in 1.8.493");
+        m.put("• 底栏胶囊改全圆头（27dp 圆角）并去掉卡片 elevation 阴影，消除角落阴影和边界线", "• Bottom bar capsule is now fully rounded (27dp radius) with the card elevation shadow removed, eliminating the corner shadows and boundary lines");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");
