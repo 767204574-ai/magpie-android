@@ -210,7 +210,8 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
     /** 底栏横向滑动状态：起始页、按下 x（px）、当前连续位置（0..N-1）。 */
     private int tabSwipeBase = -1;
     private float tabSwipeDownX;
-    private float tabSwipePos;
+    /** 滑动预览时当前滑到/高亮的那一格（0..N-1）；不改变 tab 变量、不切页。 */
+    private int tabSwipePreview = -1;
     /** 系统导航条高度：底栏要抬到它上面，内容则铺到它下面（真沉浸）。 */
     private int navHeight;
     /** 同一个值给 NativePage 用（页面算底部留白）。 */
@@ -451,7 +452,7 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
         }
     }
 
-    /** 底栏横向滑动：拖动时选中蓝圆钮跟手移动，松手切到最近页签。 */
+    /** 底栏横向滑动：滑到哪格哪格图标凸起（不切页），松手才切到该页签。 */
     private final class TabSwipeFrame extends android.widget.FrameLayout {
         private final int touchSlop;
         private float downX, downY;
@@ -506,39 +507,35 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
     private void beginTabSwipe(float downX) {
         tabSwipeBase = tab;
         tabSwipeDownX = downX;
-        tabSwipePos = tab;
-        for (int i = 0; i < tabBadgeBoxes.size(); i++) {
-            tabBadgeBoxes.get(i).animate().cancel();
-        }
+        tabSwipePreview = tab;
     }
 
+    /** 手指滑到哪一格，那一格图标就显示凸起选中态（只改样式，不切页）。 */
     private void moveTabSwipe(float x) {
-        if (tabSwipeBase < 0 || tabBadgeBoxes.isEmpty()) return;
+        if (tabSwipeBase < 0) return;
         float itemW = tabBar.getWidth() / (float) tabCount();
         if (itemW <= 0) return;
-        float pos = tabSwipeBase + (x - tabSwipeDownX) / itemW;
-        pos = Math.max(0f, Math.min(tabCount() - 1, pos));
-        tabSwipePos = pos;
-        tabBadgeBoxes.get(tabSwipeBase).setTranslationX((pos - tabSwipeBase) * itemW);
+        int idx = (int) Math.floor(x / itemW);
+        idx = Math.max(0, Math.min(tabCount() - 1, idx));
+        if (idx == tabSwipePreview) return;
+        tabSwipePreview = idx;
+        applyTabSelectionVisuals(tabSwipePreview, true);
     }
 
+    /** 松手：跳到当前预览到的那一格；没变就恢复原选中样式。 */
     private void finishTabSwipe() {
         if (tabSwipeBase < 0) return;
-        int target = Math.round(tabSwipePos);
-        resetTabSwipe();
+        int target = tabSwipePreview;
+        tabSwipeBase = -1;
+        tabSwipePreview = -1;
         if (target != tab) selectTab(target, true);
+        else applyTabSelectionVisuals(tab, true);
     }
 
     private void cancelTabSwipe() {
-        resetTabSwipe();
-    }
-
-    private void resetTabSwipe() {
-        if (tabSwipeBase >= 0 && tabSwipeBase < tabBadgeBoxes.size()) {
-            tabBadgeBoxes.get(tabSwipeBase).setTranslationX(0f);
-        }
         tabSwipeBase = -1;
-        tabSwipePos = 0;
+        tabSwipePreview = -1;
+        applyTabSelectionVisuals(tab, true);
     }
 
     /**
@@ -1794,14 +1791,13 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
         }
     }
 
-    void selectTab(int which, boolean refresh) {
-        final int oldTab = tab;
-        tab = Math.max(0, Math.min(tabCount() - 1, which));
+    /** 只刷新页签选中样式（不切页、不动页面）：selectTab 与滑动预览共用。 */
+    private void applyTabSelectionVisuals(int sel, boolean animate) {
         // 设计稿：选中态用青色文字 + 青色图标，无胶囊背景，更克制
         // 每个 tab 一个固定色相（概览蓝 / 用量金 / 账号紫 / 脱敏绿 / 路由青）：
         // 选中＝饱和色 + 淡色胶囊底，未选中＝灰。靠色相形成肌肉记忆。
         for (int i = 0; i < tabViews.size(); i++) {
-            boolean on = i == tab;
+            boolean on = i == sel;
             if (minimal) {
                 TextView t = tabViews.get(i);
                 t.setTextColor(on ? Minimal.accent(this) : Minimal.sub(this));
@@ -1829,7 +1825,7 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
             android.view.View halo = tabBadgeHalos.get(i);
             android.view.View dot = tabBadgeDots.get(i);
             // 首次布局前直接落位，避免启动时圆钮飞一下
-            boolean anim = box.getWidth() > 0 && resumed;
+            boolean anim = animate && box.getWidth() > 0 && resumed;
             // 选中蓝圆 32dp 中心落在 y=20dp（范围 y=4..36），微凸出白卡上沿(y=8)仅 4dp；
             // 外圈切环 40dp 范围 y=0..40 正好在容器内不越界。未选中图标中心 y=24dp。
             float boxTy = on ? -ui.dp(8) : -ui.dp(4);
@@ -1856,6 +1852,12 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
                 dot.setAlpha(on ? 1f : 0f);
             }
         }
+    }
+
+    void selectTab(int which, boolean refresh) {
+        final int oldTab = tab;
+        tab = Math.max(0, Math.min(tabCount() - 1, which));
+        applyTabSelectionVisuals(tab, true);
         // 上一个页如果挂着常驻轮询，先收掉，别在后台空转；
         // 当前这页在下面 currentPage() 之后**统一 attach 一次**即可，这里不要再
         // 给当前页 onAttach（否则会调两次，非幂等页面会重复注册/重复轮询）。

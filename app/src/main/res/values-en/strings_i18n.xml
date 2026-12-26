@@ -4123,4 +4123,5 @@
     <string name="i18n_4120" formatted="false">"• Capsule corner radius increased to 24; strengthened the gradient fade mask (white semi-transparent 3-stop gradient, extent to bottomInset+40) so the lower corners blend smoothly"</string>
     <string name="i18n_4121" formatted="false">"• Bottom bar bottom margin now uses the real WindowInsets (no longer the navigation_bar_height resource), side margins 12dp, card height 56, container 64; the bottom fade mask now uses pageBg (no white haze) and the three height formulas are unified"</string>
     <string name="i18n_4122" formatted="false">"• The bottom bar now supports horizontal swiping: the selected blue circle follows your finger while dragging, and on release jumps to the nearest tab"</string>
+    <string name="i18n_4123" formatted="false">"• Bottom bar swipe now highlights the tab under your finger with the raised icon (preview only, no page switch) and jumps to that tab on release"</string>
 </resources>
