@@ -4199,6 +4199,7 @@ final class I18nCatalog {
         m.put("• 按预览稿对齐胶囊样式：圆角 42、恢复柔和投影、胶囊内部改哑光白（SURFACE_CONTAINER_LOWEST）", R.string.i18n_4118);
         m.put("• 去掉底栏底部白色分界线：去掉胶囊投影，胶囊与页面之间用页面底色的渐变淡遮罩过渡；胶囊圆角改小（18）", R.string.i18n_4119);
         m.put("• 底栏胶囊圆角调大到 24；渐变淡遮罩加强（白色半透明三段渐变、范围扩到 bottomInset+40）让左右下角过渡不突兀", R.string.i18n_4120);
+        m.put("• 底栏底边距改用真实 WindowInsets 计算（不再用 navigation_bar_height 资源值），边距 12dp、白卡高 56、容器 64；底部渐隐罩改 pageBg 色不起白雾，三处高度公式统一", R.string.i18n_4121);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -8387,6 +8388,7 @@ final class I18nCatalog {
         m.put("• 按预览稿对齐胶囊样式：圆角 42、恢复柔和投影、胶囊内部改哑光白（SURFACE_CONTAINER_LOWEST）", "• Aligned the capsule style with the preview: 42 radius, soft shadow restored, capsule fill set to matte white (SURFACE_CONTAINER_LOWEST)");
         m.put("• 去掉底栏底部白色分界线：去掉胶囊投影，胶囊与页面之间用页面底色的渐变淡遮罩过渡；胶囊圆角改小（18）", "• Removed the white boundary line at the bottom of the bar: dropped the capsule shadow, put a page-background gradient fade mask between the capsule and the page, and reduced the capsule corner radius (18)");
         m.put("• 底栏胶囊圆角调大到 24；渐变淡遮罩加强（白色半透明三段渐变、范围扩到 bottomInset+40）让左右下角过渡不突兀", "• Capsule corner radius increased to 24; strengthened the gradient fade mask (white semi-transparent 3-stop gradient, extent to bottomInset+40) so the lower corners blend smoothly");
+        m.put("• 底栏底边距改用真实 WindowInsets 计算（不再用 navigation_bar_height 资源值），边距 12dp、白卡高 56、容器 64；底部渐隐罩改 pageBg 色不起白雾，三处高度公式统一", "• Bottom bar bottom margin now uses the real WindowInsets (no longer the navigation_bar_height resource), side margins 12dp, card height 56, container 64; the bottom fade mask now uses pageBg (no white haze) and the three height formulas are unified");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");

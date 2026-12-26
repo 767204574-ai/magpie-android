@@ -211,6 +211,8 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
     private int navHeight;
     /** 同一个值给 NativePage 用（页面算底部留白）。 */
     private static int sNavHeight;
+    /** 真实导航区 inset 算出的底栏底部边距（WindowInsets.bottom，max(inset,12dp)+8dp）。 */
+    private static int sBottomMargin;
 
     private final Runnable ticker = new Runnable() {
         @Override
@@ -882,6 +884,8 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
     // ------------------------------------------------------------------
 
     private void buildShell() {
+        // 首帧兜底：资源值（navHeight），WindowInsets 回调后会被真实 inset 覆盖。
+        sBottomMargin = ui.dp(8) + navHeight;
         FrameLayout root = new FrameLayout(this);
         // 根布局不铺实色：页面自己在 shell 里铺底色，底栏悬浮在外面，
         // 它那圈空隙就透出系统壁纸（酷安那种观感）。
@@ -1006,18 +1010,17 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
         // 底色，顶部同色 alpha=0。切主题会 recreate，按新 SURFACE 重新生成即可。
         if (!minimal) {
             fade = new View(this);
-            // 白色半透明渐变淡遮罩：底部约 70% 白 → 中段 25% → 顶部全透（不是同色 pageBg —— 那等于没遮罩）。
-            // 把胶囊四周（尤其左右下角）的白与页面底色柔和过渡，边角不突兀。高度扩到 bottomInset+40。
-            int fadeSurface = ui.col(M3.SURFACE);
-            int fadeRgb = fadeSurface & 0x00FFFFFF;
+            // 渐隐罩换页面底色 pageBg（不是 SURFACE 白）：白色半透明会成白雾显脏。
+            // alpha 从底栏上方约 20dp 处 0 渐变到物理底边不透明；高度=bottomMargin+64dp+20dp。
+            int fadeSurface = ui.pageBg();
             GradientDrawable fadeBg = new GradientDrawable(
                     GradientDrawable.Orientation.BOTTOM_TOP,
-                    new int[]{fadeRgb | 0xB0000000, fadeRgb | 0x40000000, fadeRgb});
+                    new int[]{fadeSurface, (fadeSurface & 0x00FFFFFF)});
             fade.setBackground(fadeBg);
             fade.setClickable(false);
             fade.setFocusable(false);
             FrameLayout.LayoutParams flp = new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, bottomInset(ui) + ui.dp(40));
+                    ViewGroup.LayoutParams.MATCH_PARENT, sBottomMargin + ui.dp(64) + ui.dp(20));
             flp.gravity = Gravity.BOTTOM;
             root.addView(fade, flp);
         } else {
@@ -1036,13 +1039,39 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
         if (minimal) {
             blp.leftMargin = ui.dp(16);
             blp.rightMargin = ui.dp(16);
-            blp.bottomMargin = ui.dp(10) + navHeight;
         } else {
-            blp.leftMargin = ui.dp(8);
-            blp.rightMargin = ui.dp(8);
-            blp.bottomMargin = ui.dp(8) + navHeight;
+            blp.leftMargin = ui.dp(12);
+            blp.rightMargin = ui.dp(12);
         }
+        blp.bottomMargin = sBottomMargin;
         root.addView(bar, blp);
+
+        // 用真实 WindowInsets 算底栏底部边距：navigation_bar_height 资源值在手势导航机上不可靠
+        // （常常仍按三键导航的高度给，底栏被多抬一截）。inset 变化时同步更新。
+        root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override
+            public android.view.WindowInsets onApplyWindowInsets(View v, android.view.WindowInsets in) {
+                int navInset;
+                if (Build.VERSION.SDK_INT >= 30) {
+                    navInset = in.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom;
+                } else {
+                    navInset = in.getSystemWindowInsetBottom();
+                }
+                int bm = Math.max(navInset, ui.dp(12)) + ui.dp(8);
+                if (bm != sBottomMargin) {
+                    sBottomMargin = bm;
+                    blp.bottomMargin = bm;
+                    bar.requestLayout();
+                    for (NativePage p : pages) {
+                        if (p != null) {
+                            p.content.setPadding(0, ui.dp(4), 0, bottomInset(ui) + ui.dp(16));
+                        }
+                    }
+                }
+                return in;
+            }
+        });
+        root.requestApplyInsets();
 
         // 注意：这里**不**给 pageHost 留底部空白。内容要一直铺到屏幕底边，
         // 这样滚动时卡片从半透明胶囊下面经过，才有「浮在上面」的观感。
@@ -1131,8 +1160,7 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
         }
         tabBarHidden = hidden;
         // 藏出屏幕：胶囊自身高度 + 它离屏幕底的外边距 + 导航条，再留 8dp 余量
-        float dyBar = tabBar.getHeight() > 0 ? tabBar.getHeight() : ui.dp(58);
-        float dy = dyBar + ui.dp(6) + sNavHeight + ui.dp(8);
+        float dy = ui.dp(64) + sBottomMargin + ui.dp(8);   // 与 bottomInset 同源推导
         float barTo = hidden ? dy : 0f;
         float fadeTo = hidden ? (fade == null ? 0f
                 : (fade.getHeight() > 0 ? fade.getHeight() : bottomInset(ui))) : 0f;
@@ -1162,16 +1190,8 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
      * 要能滚出胶囊，所以滚动内容自己再加这么多底部空白。
      */
     static int bottomInset(Ui ui) {
-        if (Prefs.minimalMode(ui.ctx)) {
-            // 极简模式：悬浮胶囊底栏（约 60dp）+ 外边距 + 导航条 + 余量
-            return ui.dp(64) + ui.dp(16) + sNavHeight + ui.dp(20);
-        }
-        // 底栏实际约 54dp（比之前低），外面上下各 14dp，再算上导航条。
-        // 额外 +20dp 安全余量：K90 Pro Max 等高分辨率手势导航机上，
-        // navigation_bar_height 返回很小（手势条），最后一张卡的标题会从
-        // 胶囊栏下沿露出一条——用户（REDMI K90 Pro Max）实测反馈，宁可
-        // 空白多留一点也不能露内容。
-        return ui.dp(58) + ui.dp(6) * 2 + sNavHeight + ui.dp(20);
+        // 统一从实际导航 inset 推导：页面底部留白 = 底栏 64dp + 底边距 + 16dp
+        return ui.dp(64) + sBottomMargin + ui.dp(16);
     }
 
     // ------------------------------------------------------------------
@@ -1507,7 +1527,7 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
         tabBar = wrap;
 
         // 底栏白卡：总容器 62dp = 上方透明空间 8dp（留给微凸起圆钮）+ 白卡 54dp。
-        final float bodyH = 54f, bodyTop = 8f, corner = 24f;   // 倒角调大一点（18→24）
+        final float bodyH = 56f, bodyTop = 8f, corner = 24f;   // Muse：容器64=top8+白卡56；圆角24保留
         android.view.View bodyCard = new android.view.View(this);
         int surface = ui.col(M3.SURFACE_CONTAINER_LOWEST);   // 哑光白（天光主题 = FFFFFF）
         GradientDrawable bodyBg = new GradientDrawable();
@@ -1543,7 +1563,7 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
             }
         });
         FrameLayout.LayoutParams rlp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(62));
+                ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(64));
         rlp.topMargin = 0;
         wrap.addView(row, rlp);
 
