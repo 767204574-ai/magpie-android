@@ -888,7 +888,7 @@
     <string name="i18n_0885" formatted="false">"• When magpie starts on the device where it is deployed, it prints a line with a link: http://...:3430/?k=xxxx— "</string>
     <string name="i18n_0886" formatted="false">"the string after k= is the key (copying the whole link works too).\n"</string>
     <string name="i18n_0887" formatted="false">"• For Docker, check the container logs with docker logs; if running as a service, check the output of magpie daemon web.\n"</string>
-    <string name="i18n_0888" formatted="false">"• On the desktop version it's usually under \"Open control panel / Copy link\"."</string>
+    <string name="i18n_0888" formatted="false">"• On the desktop version it's usually under \"Open Console / Copy link\"."</string>
     <string name="i18n_0889" formatted="false">"How to fix k (so you don't have to look it up every time)"</string>
     <string name="i18n_0890" formatted="false">"• Before starting magpie, set the environment variable MAGPIE_WEB_KEY=your-key (at least 16 characters— "</string>
     <string name="i18n_0891" formatted="false">"only letters, digits, and - . _ ~ are allowed), then restart magpie.\n"</string>
@@ -962,7 +962,7 @@
     <string name="i18n_0959" formatted="false">"Start the gateway first, then let the kernel prepare the runtime"</string>
     <string name="i18n_0960" formatted="false">"Asking the kernel to prepare the runtime…"</string>
     <string name="i18n_0961" formatted="false">"Not ready yet: the kernel downloads it automatically when installing plugins"</string>
-    <string name="i18n_0962" formatted="false">"The kernel downloads the runtime itself when plugins are installed; you can also trigger it once from the control panel"</string>
+    <string name="i18n_0962" formatted="false">"The kernel downloads the runtime itself when plugins are installed; you can also trigger it once from the Console"</string>
     <string name="i18n_0963" formatted="false">"Checking for a new App version…"</string>
     <string name="i18n_0964" formatted="false">"New version found: "</string>
     <string name="i18n_0965" formatted="false">", preparing download…"</string>
@@ -1102,24 +1102,24 @@
     <string name="i18n_1099" formatted="false">"Source file does not exist"</string>
     <string name="i18n_1100" formatted="false">"Could not create download directory"</string>
     <string name="i18n_1101" formatted="false">"Long-press here to customize the top bar"</string>
-    <string name="i18n_1102" formatted="false">"Tap here to open the control panel"</string>
+    <string name="i18n_1102" formatted="false">"Tap here to open the Console"</string>
     <string name="i18n_1103" formatted="false">"Long-press the bottom bar to open the menu anytime"</string>
     <string name="i18n_1104" formatted="false">"Power saving: keep the system from freezing the gateway"</string>
     <string name="i18n_1105" formatted="false">"Long-press the Magpie icon at the top left to choose what the top bar shows— "</string>
-    <string name="i18n_1106" formatted="false">"gateway address / plugins / LAN / control panel; you can even shorten the address to just \"Gateway\"."</string>
-    <string name="i18n_1107" formatted="false">"Tap ⋮ at the top right, choose \"Open control panel\", and enter the full magpie web console— "</string>
+    <string name="i18n_1106" formatted="false">"gateway address / plugins / LAN / Console; you can even shorten the address to just \"Gateway\"."</string>
+    <string name="i18n_1107" formatted="false">"Tap ⋮ at the top right, choose \"Open Console\", and enter the full magpie web console— "</string>
     <string name="i18n_1108" formatted="false">"install plugins, add providers, change models, and view usage are all there."</string>
     <string name="i18n_1109" formatted="false">"Hold this bottom bar for about 0.3 s (no need to open a tab)— "</string>
-    <string name="i18n_1110" formatted="false">"the menu opens directly: Open control panel, Settings, Backup, and About are all there— "</string>
+    <string name="i18n_1110" formatted="false">"the menu opens directly: Open Console, Settings, Backup, and About are all there— "</string>
     <string name="i18n_1111" formatted="false">"which is faster than tapping ⋮ at the top right first."</string>
     <string name="i18n_1112" formatted="false">"Systems like Xiaomi freeze the app in the background, and the AI stays stuck at \"Thinking\"— "</string>
-    <string name="i18n_1113" formatted="false">"under ⋮ → Gateway → Power Lab you can set it to \"No restrictions\" with one tap. Tap below to go straight there."</string>
+    <string name="i18n_1113" formatted="false">"under ⋮ → Gateway → Keep-alive Lab you can set it to \"No restrictions\" with one tap. Tap below to go straight there."</string>
     <string name="i18n_1114" formatted="false">"Skip"</string>
     <string name="i18n_1115" formatted="false">"Next"</string>
     <string name="i18n_1116" formatted="false">"Take a look"</string>
     <string name="i18n_1117" formatted="false">"Long-press the bottom bar to open the menu directly"</string>
     <string name="i18n_1118" formatted="false">"No need to tap ⋮ at the top right first: hold this bottom bar for about 0.3 s— "</string>
-    <string name="i18n_1119" formatted="false">"and the menu appears (Open control panel / Settings / Backup / About); releasing won't switch tabs by mistake."</string>
+    <string name="i18n_1119" formatted="false">"and the menu appears (Open Console / Settings / Backup / About); releasing won't switch tabs by mistake."</string>
     <string name="i18n_1120" formatted="false">"New \"Runtime conditions\" checkup"</string>
     <string name="i18n_1121" formatted="false">"Settings → Gateway → Runtime conditions: tailored to your phone brand, it lists each missing background permission— "</string>
     <string name="i18n_1122" formatted="false">"and can jump straight to the matching system settings page. Check here first if the app keeps getting killed in the background."</string>
@@ -1390,7 +1390,7 @@
     <string name="i18n_1387" formatted="false">"No Shizuku needed"</string>
     <string name="i18n_1388" formatted="false">"Shizuku keep-alive (ADB access)"</string>
     <string name="i18n_1389" formatted="false">"No root needed"</string>
-    <string name="i18n_1390" formatted="false">"Power Lab"</string>
+    <string name="i18n_1390" formatted="false">"Keep-alive Lab"</string>
     <string name="i18n_1391" formatted="false">"Optional"</string>
     <string name="i18n_1392" formatted="false">"Experimental"</string>
     <string name="i18n_1393" formatted="false">"Floating ball"</string>
@@ -2378,11 +2378,11 @@
     <string name="i18n_2375" formatted="false">"API keys, private keys, tokens, and passwords are sent to providers as placeholders and restored in replies"</string>
     <string name="i18n_2376" formatted="false">"Mask personal info"</string>
     <string name="i18n_2377" formatted="false">"Email addresses, phone numbers, ID numbers, and bank card numbers are masked too"</string>
-    <string name="i18n_2378" formatted="false">"Masked words"</string>
+    <string name="i18n_2378" formatted="false">"Words to mask"</string>
     <string name="i18n_2379" formatted="false">"Words you don't want providers to see are swapped before sending and restored in replies"</string>
     <string name="i18n_2380" formatted="false">"Add"</string>
     <string name="i18n_2381" formatted="false">"Enter a word"</string>
-    <string name="i18n_2382" formatted="false">"No masked words yet"</string>
+    <string name="i18n_2382" formatted="false">"No words to mask yet"</string>
     <string name="i18n_2383" formatted="false">"​ Off, tap to turn on"</string>
     <string name="i18n_2384" formatted="false">"​ On, tap to turn off"</string>
     <string name="i18n_2385" formatted="false">"Master switch is off: turn it on in the top-right corner of the masking page first"</string>
@@ -3095,7 +3095,7 @@
     <string name="i18n_3092" formatted="false">"Skill name"</string>
     <string name="i18n_3093" formatted="false">"Attachment path relative to the skill directory, e.g. references/x.md or scripts/x.sh"</string>
     <string name="i18n_3094" formatted="false">"Read an attachment or script inside a skill directory (read-only, text file, max 300KB)."</string>
-    <string name="i18n_3095" formatted="false">"No skills in the library yet: install them in Magpie control panel → Library → Skills first."</string>
+    <string name="i18n_3095" formatted="false">"No skills in the library yet: install them in Magpie Console → Library → Skills first."</string>
     <string name="i18n_3096" formatted="false">"Use Magpie_skill_get(name=...) to read the selected skill's full instructions."</string>
     <string name="i18n_3097" formatted="false">"(empty)"</string>
     <string name="i18n_3098" formatted="false">"Skill not found: "</string>
@@ -3610,7 +3610,7 @@
     <string name="i18n_3607" formatted="false">"• After tapping “Stop watchdog / Start watchdog” in Tier B the button text didn't refresh — the page now rebuilds automatically after the action and the state is immediately correct"</string>
     <string name="i18n_3608" formatted="false">"• Tapping “Start watchdog” now clears the earlier “stopped by user” flag, so the watchdog doesn't sit there enabled without doing anything"</string>
     <string name="i18n_3609" formatted="false">"• Every revival attempt by the watchdog is logged to keepalive-watcher.log, making it easy to check “why didn't it start automatically”"</string>
-    <string name="i18n_3610" formatted="false">"• The menu now has a fixed “Background keep-alive center” entry (Open control background / Support the author / Settings / Background keep-alive center — four fixed items that can't be removed): the gateway being killed is the most frequent issue, so this page should be within easy reach"</string>
+    <string name="i18n_3610" formatted="false">"• The menu now has a fixed “Background keep-alive center” entry (Open Console / Support the author / Settings / Background keep-alive center — four fixed items that can't be removed): the gateway being killed is the most frequent issue, so this page should be within easy reach"</string>
     <string name="i18n_3611" formatted="false">"• Root Tier B “Standalone watchdog” detection now uses a heartbeat: it previously reported “failed to start” even when running because a normal app can't read a root process's /proc; the watchdog now writes a heartbeat every 45 s and the app judges from that whether it's running"</string>
     <string name="i18n_3612" formatted="false">"• Root Tier B “Standalone watchdog” got three fixes: ① after a manual “Stop gateway” the watchdog no longer restarts the gateway you just stopped (it checks the gateway.off flag first); ② a process frozen by SIGSTOP is unfrozen with kill -CONT (it used to only check whether the process existed, which couldn't rescue a frozen one); ③ when pidof is unavailable, /proc is used as a fallback to find the process, and the check interval is down to 45 s"</string>
     <string name="i18n_3613" formatted="false">"• The “Keep-alive policy lab” is fully merged into “Background keep-alive center”: current status, screen-off power saving, freeze prevention (silent audio / Accessibility), auto restore, adb/Shizuku commands, and set-to-unrestricted are all on the keep-alive center page now, with no separate dialog to open"</string>
@@ -3675,7 +3675,7 @@
     <string name="i18n_3672" formatted="false">"• Added a tutorial at the bottom of the Dashboard mode settings page: \"How to find k / How to pin k\", with a one-tap-copy AI prompt (have an AI pin it for you); added \"Paste link from clipboard\" to extract k automatically; a wrong key now points you to the tutorial"</string>
     <string name="i18n_3673" formatted="false">"• Dashboard mode description now reads \"Read-only view of magpie data on your computer or deployed elsewhere\""</string>
     <string name="i18n_3674" formatted="false">"• Generic plugin web login protocol: plugins declare provider, login URL, and the domains to capture in the request file; after verification in the in-app WebView, tap \"Save login state\" to write all cookies for that domain (including httpOnly) and the UA back to the token file; no more app source or whitelist changes, and legacy mclaw / e2sci / chatexcel logins still capture automatically"</string>
-    <string name="i18n_3675" formatted="false">"• Fixed white screen / crash when opening the control panel after a kernel update: the page is no longer force-loaded when the gateway fails validation (shows \"Still starting, please retry\"), and exiting the control panel no longer crashes with a null pointer when a background thread callback hits a destroyed page"</string>
+    <string name="i18n_3675" formatted="false">"• Fixed white screen / crash when opening the Console after a kernel update: the page is no longer force-loaded when the gateway fails validation (shows \"Still starting, please retry\"), and exiting the Console no longer crashes with a null pointer when a background thread callback hits a destroyed page"</string>
     <string name="i18n_3676" formatted="false">"• Compatible with Android 10+ devices that block apps from reading /proc/net/tcp: no longer falsely reports \"Gateway port 3425 has no listener\" on every launch; uses an HTTP check to determine whether the kernel is serving"</string>
     <string name="i18n_3677" formatted="false">"Improvements"</string>
     <string name="i18n_3678" formatted="false">"• Kernel update downloads now use 4 parallel chunked connections + per-chunk resume (measured 3–4× faster on feeds that throttle per connection)"</string>
@@ -3691,7 +3691,7 @@
     <string name="i18n_3688" formatted="false">"• Redesigned the Model connectivity card to match the reference app: large connectivity test / streaming probe buttons, node search button, drawer card options, and search box"</string>
     <string name="i18n_3689" formatted="false">"• Kernel updated to 0.1.7756; the Bundled Bun version now uses the matching 0.1.7756 kernel (bun 1.5.0)"</string>
     <string name="i18n_3690" formatted="false">"• On the Skills page, the search box and the two shortcut cards (\"GitHub link / Local import\") now scroll with the skill list, while the top title bar and the \"Skill store / Installed\" tabs stay fixed"</string>
-    <string name="i18n_3691" formatted="false">"• Fixed white screen in the \"Control panel\" after a kernel update: shows \"Starting gateway…\" while waiting for the gateway and hides it automatically once the page loads; if the port is open but the key hasn't been validated yet, it now reads back from the startup log to align"</string>
+    <string name="i18n_3691" formatted="false">"• Fixed white screen in the \"Console\" after a kernel update: shows \"Starting gateway…\" while waiting for the gateway and hides it automatically once the page loads; if the port is open but the key hasn't been validated yet, it now reads back from the startup log to align"</string>
     <string name="i18n_3692" formatted="false">"• Fixed the top buttons and bottom \"Close\" being clipped when the Support the author dialog content was too tall: now a unified centered card dialog, content area height-limited and scrollable, Close button always fully visible"</string>
     <string name="i18n_3693" formatted="false">"• Fixed buttons possibly being obscured in the App update dialog: check results and auto-update prompts now use unified centered card dialogs, so buttons are no longer clipped and options are clearer"</string>
     <string name="i18n_3694" formatted="false">"• Thoroughly checked and fixed clipping risks in other long-content dialogs: diagnostics confirmation, error diagnostics, AI port troubleshooting, View log, theme selection, cache cleanup, file manager, update package, dialog selection/content, background guide, keep-alive lab and other custom dialogs now all limit max height and scroll internally"</string>
@@ -3739,7 +3739,7 @@
     <string name="i18n_3736" formatted="false">"• Glass theme: the Overview page's \"Live output\" card has its card background and side margins restored"</string>
     <string name="i18n_3737" formatted="false">"• The account page's \"Check-in center\" and \"Settings\" buttons now have equal width/height and consistent spacing"</string>
     <string name="i18n_3738" formatted="false">"• The account balance summary dialog is now a theme-colored bottom card sheet (listing credits and each currency balance item by item) instead of a system white box"</string>
-    <string name="i18n_3739" formatted="false">"• The \"On/Off\" buttons in Masking settings are now on/off sliders, aligned with the right edge of the masked-words list below"</string>
+    <string name="i18n_3739" formatted="false">"• The \"On/Off\" buttons in Masking settings are now on/off sliders, aligned with the right edge of the words-to-mask list below"</string>
     <string name="i18n_3740" formatted="false">"• Daylight theme's output speed card has its original card background and shadow restored (only keeping the two-column internal layout and average first-token timing)"</string>
     <string name="i18n_3741" formatted="false">"• Masking page's \"What the vendor didn't see\" card now uses the Glass polished layout and colors in all themes (following each theme's palette)"</string>
     <string name="i18n_3742" formatted="false">"• Daylight theme's output speed card now uses the same two-column layout as Glass, with \"Avg. first-token time · N timings\" added at the top right"</string>
@@ -3782,7 +3782,7 @@
     <string name="i18n_3779" formatted="false">"• On the web login page (MClaw), the timing and thread of Cookie reads are written to the system log so you can confirm it's no longer running on the main thread (you won't notice a difference in normal use; the result is that the login page no longer stutters)"</string>
     <string name="i18n_3780" formatted="false">"• The web login page (MClaw) no longer reads the Cookie database on the main thread every second: reads moved to a background thread and results are handled back on the main thread, so the login page should no longer stutter"</string>
     <string name="i18n_3781" formatted="false">"• Web login page: Back now goes back inside the page first and only closes the login page at the start of history (previously one press closed everything, and a mis-tap meant re-authorizing)"</string>
-    <string name="i18n_3782" formatted="false">"• alert / confirm dialogs in the control panel web page now use the app's unified style (white background + hairline border + large radius) instead of system default square white boxes"</string>
+    <string name="i18n_3782" formatted="false">"• alert / confirm dialogs in the Console web page now use the app's unified style (white background + hairline border + large radius) instead of system default square white boxes"</string>
     <string name="i18n_3783" formatted="false">"• Keep-alive renewal: one account failing to refresh no longer affects the others. Previously \"any failure abandons the whole batch and writes nothing back\", but accounts that had already refreshed had new tokens issued server-side (old ones invalidated), so not writing back caused more logouts. Now failed ones are skipped and successful ones written back; before writing, the file is re-read and merged to avoid overwriting what the kernel just wrote"</string>
     <string name="i18n_3784" formatted="false">"• Check-in records: manual and auto tasks writing at the same time used to overwrite each other; writes are now serialized, and only the last 3 days of records are kept so data no longer piles up"</string>
     <string name="i18n_3785" formatted="false">"• Auto check-in switch on the account page: when the gateway is unreachable the switch bounced back and forth and kept showing messages — fixed (a failed rollback no longer triggers a request)"</string>
@@ -3808,7 +3808,7 @@
     <string name="i18n_3805" formatted="false">"• Icon-only mode no longer enlarges the icon (the previous version went 13→20dp, which enlarged the circular background and unbalanced the proportions, looking worse). The icon keeps its original size"</string>
     <string name="i18n_3806" formatted="false">"Top bar adjustments"</string>
     <string name="i18n_3807" formatted="false">"• \"● Running\" moved below the magpie icon (it used to hang below the Magpie text, too far from the icon)"</string>
-    <string name="i18n_3808" formatted="false">"• Changed the order when pills don't fit: first hide by importance (Control panel → LAN), and only if the gateway and plugin pills still don't fit do they switch to icon-only. Previously everything immediately became icon-only, and a row of little circles looked bad"</string>
+    <string name="i18n_3808" formatted="false">"• Changed the order when pills don't fit: first hide by importance (Console → LAN), and only if the gateway and plugin pills still don't fit do they switch to icon-only. Previously everything immediately became icon-only, and a row of little circles looked bad"</string>
     <string name="i18n_3809" formatted="false">"• Icon-only pills now use a larger icon (13dp → 20dp), so pills no longer shrink to a dot with empty space around them"</string>
     <string name="i18n_3810" formatted="false">"• The launcher icon now uses this magpie too: cream rounded background + the bird from the web"</string>
     <string name="i18n_3811" formatted="false">"Top bar icon"</string>
@@ -3817,7 +3817,7 @@
     <string name="i18n_3814" formatted="false">"• The top bar is now back to its original look: 34dp avatar, pills with text, ⋮ at the right edge"</string>
     <string name="i18n_3815" formatted="false">"Top bar redesign"</string>
     <string name="i18n_3816" formatted="false">"• The top bar is now a standalone component (three-zone layout): left zone avatar + title, middle zone pills, right zone ⋮. The top-right ⋮ can never be pushed out again — tested with narrow screens, larger fonts, and all four pills enabled"</string>
-    <string name="i18n_3817" formatted="false">"• When space runs out, degrade in order: tighten pill spacing → show icons only → hide pills by importance (Control panel first, then LAN, then plugins; the gateway is always kept) → only then allow the pill area to scroll horizontally"</string>
+    <string name="i18n_3817" formatted="false">"• When space runs out, degrade in order: tighten pill spacing → show icons only → hide pills by importance (Console first, then LAN, then plugins; the gateway is always kept) → only then allow the pill area to scroll horizontally"</string>
     <string name="i18n_3818" formatted="false">"• Foldable expand/collapse and split-screen width changes re-layout in real time without leftover misalignment"</string>
     <string name="i18n_3819" formatted="false">"• The custom top bar switch is now a rocker switch (was a \"Hide/Show\" button) and takes effect immediately"</string>
     <string name="i18n_3820" formatted="false">"• New \"Magpie text\" switch: hide the English Magpie word at the top left, keeping only the magpie icon and running status"</string>
@@ -3867,17 +3867,17 @@
     <string name="i18n_3864" formatted="false">"• Every item has a download button, so missing ones can be completed right on this page: kernel goes through kernel update (no need to reinstall the app), App goes through Check for updates (downloads then launches the installer automatically)"</string>
     <string name="i18n_3865" formatted="false">"• bun runtime: in the Bundled Bun version, bun is packaged in the installer, so it can't be downloaded separately and tapping says so; in non-bundled versions the kernel prepares it when installing plugins. This page reads back the real status instead of pretending it can download"</string>
     <string name="i18n_3866" formatted="false">"Details"</string>
-    <string name="i18n_3867" formatted="false">"• Added a small line of text under \"Open control panel in browser\" in Settings explaining what the switch does (previously only the title, so its effect wasn't clear)"</string>
+    <string name="i18n_3867" formatted="false">"• Added a small line of text under \"Open Console in browser\" in Settings explaining what the switch does (previously only the title, so its effect wasn't clear)"</string>
     <string name="i18n_3868" formatted="false">"• \"Checking for updates\" and \"Downloading new version\" dialogs now match the app style (previously system default white square boxes, jarring in dark themes); shows a spinner while checking and a progress bar while downloading"</string>
     <string name="i18n_3869" formatted="false">"• Downloading the update package now shows a percentage instead of spinning indefinitely"</string>
     <string name="i18n_3870" formatted="false">"New switch"</string>
-    <string name="i18n_3871" formatted="false">"• Settings → Console has a new \"Open control panel in browser\": if the control panel page won't open properly (layout breaks and buttons squeeze into one line on older devices), turn this on and every \"Open control panel\" entry opens in the system browser"</string>
+    <string name="i18n_3871" formatted="false">"• Settings → Console has a new \"Open Console in browser\": if the Console page won't open properly (layout breaks and buttons squeeze into one line on older devices), turn this on and every \"Open Console\" entry opens in the system browser"</string>
     <string name="i18n_3872" formatted="false">"• When jumping to the browser it automatically includes the login key and lands on the page you tapped (e.g. tap \"Plugins\" and land on the Plugins page), so you don't need to log in again"</string>
     <string name="i18n_3873" formatted="false">"• If no browser is available it shows a message and falls back to opening in the app, instead of doing nothing"</string>
     <string name="i18n_3874" formatted="false">"• Off by default; turn it off to go back to opening in the app"</string>
     <string name="i18n_3875" formatted="false">"Revert"</string>
-    <string name="i18n_3876" formatted="false">"• Reverted the previous version's change to control panel page scaling: that change was based on a wrong diagnosis (assumed a viewport width issue), had no effect in tests on old Android 10 devices, and could affect other devices, so it's withdrawn for now"</string>
-    <string name="i18n_3877" formatted="false">"• The control panel issue where bottom buttons squeeze into one line and text gets truncated on older devices is still unsolved — the cause is now understood and differs from expectations (it's not page width miscalculation; the bottom bar draws all buttons), and it will be fixed after confirmation"</string>
+    <string name="i18n_3876" formatted="false">"• Reverted the previous version's change to Console page scaling: that change was based on a wrong diagnosis (assumed a viewport width issue), had no effect in tests on old Android 10 devices, and could affect other devices, so it's withdrawn for now"</string>
+    <string name="i18n_3877" formatted="false">"• The Console issue where bottom buttons squeeze into one line and text gets truncated on older devices is still unsolved — the cause is now understood and differs from expectations (it's not page width miscalculation; the bottom bar draws all buttons), and it will be fixed after confirmation"</string>
     <string name="i18n_3878" formatted="false">"Update checks now give feedback"</string>
     <string name="i18n_3879" formatted="false">"• Tapping \"Check for app updates\" immediately shows a spinner instead of waiting a second or two with no response (checking connects to the CDN, GitHub pages, and mirrors, so it can take a while)"</string>
     <string name="i18n_3880" formatted="false">"• When results come back too fast, the spinner now shows for at least 0.4s so it doesn't just flash and vanish"</string>
@@ -3927,7 +3927,7 @@
     <string name="i18n_3924" formatted="false">"• After an update, new features in this version are introduced automatically: the first time, a bubble points at the new feature; tap \"Got it\" or the blank area to close, and it won't show again (this time pointing at the new \"Long-press the bottom bar\")"</string>
     <string name="i18n_3925" formatted="false">"• From now on, each new feature gets an automatic one-time prompt, so you don't have to discover it yourself"</string>
     <string name="i18n_3926" formatted="false">"• Fixed \"What's New is the same on every install\": every version used to take the same cumulative list and just change the version number, so the content never changed; now each version lists only its own changes"</string>
-    <string name="i18n_3927" formatted="false">"• Long-pressing the bottom bar for about 0.3s now opens the menu directly (Open control panel / Settings / Backup / About) without tapping ⋮ at the top right first"</string>
+    <string name="i18n_3927" formatted="false">"• Long-pressing the bottom bar for about 0.3s now opens the menu directly (Open Console / Settings / Backup / About) without tapping ⋮ at the top right first"</string>
     <string name="i18n_3928" formatted="false">"• Onboarding has a new step, \"Long-press the bottom bar to open the menu\""</string>
     <string name="i18n_3929" formatted="false">"What's New"</string>
     <string name="i18n_3930" formatted="false">"Get started"</string>
@@ -4124,4 +4124,6 @@
     <string name="i18n_4121" formatted="false">"• Bottom bar bottom margin now uses the real WindowInsets (no longer the navigation_bar_height resource), side margins 12dp, card height 56, container 64; the bottom fade mask now uses pageBg (no white haze) and the three height formulas are unified"</string>
     <string name="i18n_4122" formatted="false">"• The bottom bar now supports horizontal swiping: the selected blue circle follows your finger while dragging, and on release jumps to the nearest tab"</string>
     <string name="i18n_4123" formatted="false">"• Bottom bar swipe now highlights the tab under your finger with the raised icon (preview only, no page switch) and jumps to that tab on release"</string>
+    <string name="i18n_4124" formatted="false">"• First Muse-audit batch: Zh table no longer turns English into Chinese in English mode; AddProvider picks zh/en fields by current language; terminology unified (Console / Words to mask / Keep-alive Lab)"</string>
+    <string name="i18n_4125" formatted="false">"• Bottom immersion: installDialogInsets no longer treats inset=0 as invalid (and accounts for IME); SheetPanel now uses a full-screen window with an inner scrim and an in-layout bottom sheet"</string>
 </resources>

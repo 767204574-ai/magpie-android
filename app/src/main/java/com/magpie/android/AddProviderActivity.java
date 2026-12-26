@@ -71,6 +71,14 @@ import java.util.Set;
  * 键盘由 adjustResize 顶起内容，子页与主页同规则。
  */
 public class AddProviderActivity extends I18nActivity {
+    /** {zh,en} 双语对象按当前界面语言取值（英文模式 en 非空优先）。Muse 英文审计 2。 */
+    private static String langText(JSONObject o) {
+        if (o == null) return "";
+        String en = str(o, "en");
+        String zh = str(o, "zh");
+        return I18n.isEnglish() && !en.isEmpty() ? en : zh;
+    }
+
 
     private Ui ui;
     private int tab; // 0 供应商 / 1 插件 / 2 已安装，唯一导航状态
@@ -3729,22 +3737,22 @@ public class AddProviderActivity extends I18nActivity {
         if (key.equals("free") || key.equals("freeonly") || key.equals("free_only")
                 || key.equals("free-only") || key.equals("freemodel")
                 || key.equals("free_models")) return true;
-        String lab = str(opt, "label") + str(opt.optJSONObject("labels"), "zh")
-                + str(opt, "description") + str(opt.optJSONObject("descriptions"), "zh");
+        String lab = str(opt, "label") + langText(opt.optJSONObject("labels"))
+                + str(opt, "description") + langText(opt.optJSONObject("descriptions"));
         return lab.contains("仅免费") || lab.contains("免费模型")
                 || lab.toLowerCase(Locale.US).contains("free only");
     }
 
     private View declaredOptionRow(JSONObject sub, JSONObject opt) {
-        String label0 = str(opt.optJSONObject("labels"), "zh");
+        String label0 = langText(opt.optJSONObject("labels"));
         final String label = label0.isEmpty() ? str(opt, "label") : label0;
-        String desc0 = str(opt.optJSONObject("descriptions"), "zh");
+        String desc0 = langText(opt.optJSONObject("descriptions"));
         if (desc0.isEmpty()) desc0 = str(opt, "description");
         final String desc = desc0;
         ToggleSwitch toggle = new ToggleSwitch(this, ui, opt.optBoolean("on"));
         toggle.setContentDescription(I18n.t(label));
         toggle.setToggleInterceptor(checked -> {
-            String confirmText = str(opt.optJSONObject("confirms"), "zh");
+            String confirmText = langText(opt.optJSONObject("confirms"));
             if (confirmText.isEmpty()) confirmText = str(opt, "confirm");
             Runnable apply = () -> {
                 toggle.setChecked(checked);
@@ -3977,7 +3985,7 @@ public class AddProviderActivity extends I18nActivity {
         if (nameTmp.isEmpty()) nameTmp = str(p, "name");
         if (nameTmp.isEmpty()) nameTmp = str(p, "id");
         final String name = nameTmp;
-        String note = str(p.optJSONObject("notes"), "zh");
+        String note = langText(p.optJSONObject("notes"));
         if (note.isEmpty()) note = str(p, "note");
         if (note.isEmpty()) note = PasteParse.hostOf(str(p, "chat"));
         java.util.List<JSONObject> mine = providersForPreset(str(p, "id"));
@@ -3996,7 +4004,7 @@ public class AddProviderActivity extends I18nActivity {
     }
 
     private String noteTextOf(JSONObject preset) {
-        String note = str(preset.optJSONObject("notes"), "zh");
+        String note = langText(preset.optJSONObject("notes"));
         if (note.isEmpty()) note = str(preset, "note");
         StringBuilder sb = new StringBuilder();
         if (!note.isEmpty()) sb.append(note).append("\n");
@@ -5759,8 +5767,7 @@ public class AddProviderActivity extends I18nActivity {
 
     private static String summaryOf(JSONObject l) {
         JSONObject summary = l.optJSONObject("summary");
-        String desc = str(summary, "zh");
-        if (desc.isEmpty()) desc = str(summary, "en");
+        String desc = langText(summary);
         if (desc.isEmpty()) desc = str(l, "description");
         return desc;
     }
@@ -5892,7 +5899,7 @@ public class AddProviderActivity extends I18nActivity {
                         asListing.put("package", pkg);
                         asListing.put("name", str(partner, "name"));
                         asListing.put("icon", str(partner, "icon"));
-                        String note = str(partner.optJSONObject("notes"), "zh");
+                        String note = langText(partner.optJSONObject("notes"));
                         if (note.isEmpty()) note = str(partner, "note");
                         asListing.put("summary",
                                 new JSONObject().put("zh", note));
@@ -8265,7 +8272,7 @@ public class AddProviderActivity extends I18nActivity {
         LinearLayout row = ui.row();
         for (int i = 0; i < methods.size(); i++) {
             JSONObject m = methods.get(i);
-            String label = str(m.optJSONObject("labels"), "zh");
+            String label = langText(m.optJSONObject("labels"));
             if (label.isEmpty()) label = str(m, "label");
             if (label.isEmpty()) {
                 label = "api".equals(str(m, "type")) ? "API Key 登录" : "浏览器登录";
@@ -8354,7 +8361,7 @@ public class AddProviderActivity extends I18nActivity {
                                       JSONObject prompt, TextView status,
                                       LinearLayout formBox) {
         formBox.removeAllViews();
-        String msg = str(prompt.optJSONObject("messages"), "zh");
+        String msg = langText(prompt.optJSONObject("messages"));
         if (msg.isEmpty()) msg = str(prompt, "message");
         status.setText(I18n.t(msg));
         List<JSONObject> options = objects(arr(prompt, "options"));
@@ -8363,9 +8370,9 @@ public class AddProviderActivity extends I18nActivity {
             for (int i = 0; i < options.size(); i++) {
                 JSONObject opt = options.get(i);
                 if (i > 0) c.addView(SheetKit.divider(this, ui));
-                String label = str(opt.optJSONObject("labels"), "zh");
+                String label = langText(opt.optJSONObject("labels"));
                 if (label.isEmpty()) label = str(opt, "label");
-                String hint = str(opt.optJSONObject("hints"), "zh");
+                String hint = langText(opt.optJSONObject("hints"));
                 if (hint.isEmpty()) hint = str(opt, "hint");
                 c.addView(listRow(null, label, hint, chevron(), () ->
                         askPluginPrompt(sub, method, methodIndex, inputs,

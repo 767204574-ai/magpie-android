@@ -4202,6 +4202,8 @@ final class I18nCatalog {
         m.put("• 底栏底边距改用真实 WindowInsets 计算（不再用 navigation_bar_height 资源值），边距 12dp、白卡高 56、容器 64；底部渐隐罩改 pageBg 色不起白雾，三处高度公式统一", R.string.i18n_4121);
         m.put("• 底栏支持左右滑动：拖动时选中页的蓝色凸起圆钮跟手移动，松手后跳到最近的页签", R.string.i18n_4122);
         m.put("• 底栏滑动改为：滑到哪一格哪格图标凸起（只高亮预览，不切页），松手才跳到该页签", R.string.i18n_4123);
+        m.put("• 按 Muse 审计首批：英文模式 Zh 词表不再把英文译中文、AddProvider 的 zh/en 字段按当前语言取值、术语统一（Console / Words to mask / Keep-alive Lab）", R.string.i18n_4124);
+        m.put("• 底部沉浸：installDialogInsets 不再把 inset=0 当无效回退资源值（并计入 IME）、SheetPanel 底部弹层改全屏窗口+内层 scrim 布局贴底", R.string.i18n_4125);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -5125,7 +5127,7 @@ final class I18nCatalog {
         m.put("• 部署 magpie 的设备上启动时会打印一行带链接的地址：http://...:3430/?k=xxxx，", "• When magpie starts on the device where it is deployed, it prints a line with a link: http://...:3430/?k=xxxx— ");
         m.put("k= 后面那串就是密钥（整条链接复制过来也行）。\n", "the string after k= is the key (copying the whole link works too).\n");
         m.put("• Docker 用 docker logs 看容器日志；作为服务运行的看 magpie daemon web 的输出。\n", "• For Docker, check the container logs with docker logs; if running as a service, check the output of magpie daemon web.\n");
-        m.put("• 电脑桌面版一般在「打开控制后台 / 复制链接」里。", "• On the desktop version it's usually under \"Open control panel / Copy link\".");
+        m.put("• 电脑桌面版一般在「打开控制后台 / 复制链接」里。", "• On the desktop version it's usually under \"Open Console / Copy link\".");
         m.put("怎么固定 k（以后不用每次重新找）", "How to fix k (so you don't have to look it up every time)");
         m.put("• 启动 magpie 前设置环境变量 MAGPIE_WEB_KEY=你的密钥（至少 16 位，", "• Before starting magpie, set the environment variable MAGPIE_WEB_KEY=your-key (at least 16 characters— ");
         m.put("只能用字母、数字和 - . _ ~），再重启 magpie。\n", "only letters, digits, and - . _ ~ are allowed), then restart magpie.\n");
@@ -5199,7 +5201,7 @@ final class I18nCatalog {
         m.put("先启动网关，再让内核准备运行时", "Start the gateway first, then let the kernel prepare the runtime");
         m.put("正在让内核准备运行时…", "Asking the kernel to prepare the runtime…");
         m.put("还没就绪：内核会在安装插件时自动下载", "Not ready yet: the kernel downloads it automatically when installing plugins");
-        m.put("运行时由内核在装插件时自行下载；也可以到控制后台触发一次", "The kernel downloads the runtime itself when plugins are installed; you can also trigger it once from the control panel");
+        m.put("运行时由内核在装插件时自行下载；也可以到控制后台触发一次", "The kernel downloads the runtime itself when plugins are installed; you can also trigger it once from the Console");
         m.put("正在检查 App 新版本…", "Checking for a new App version…");
         m.put("发现新版本 ", "New version found: ");
         m.put("，正在准备下载…", ", preparing download…");
@@ -5341,24 +5343,24 @@ final class I18nCatalog {
         m.put("源文件不存在", "Source file does not exist");
         m.put("无法创建下载目录", "Could not create download directory");
         m.put("长按这里，自定义顶栏", "Long-press here to customize the top bar");
-        m.put("点这里，打开控制后台", "Tap here to open the control panel");
+        m.put("点这里，打开控制后台", "Tap here to open the Console");
         m.put("长按底栏，随时呼出菜单", "Long-press the bottom bar to open the menu anytime");
         m.put("省电策略：别让系统冻结网关", "Power saving: keep the system from freezing the gateway");
         m.put("长按左上角的喜鹊图标，可以勾选顶栏显示哪些东西：", "Long-press the Magpie icon at the top left to choose what the top bar shows— ");
-        m.put("网关地址 / 插件 / 局域网 / 控制后台，还能把地址缩成「网关」两个字。", "gateway address / plugins / LAN / control panel; you can even shorten the address to just \"Gateway\".");
-        m.put("点右上角的 ⋮，选「打开控制后台」，进入 magpie 完整网页控制台：", "Tap ⋮ at the top right, choose \"Open control panel\", and enter the full magpie web console— ");
+        m.put("网关地址 / 插件 / 局域网 / 控制后台，还能把地址缩成「网关」两个字。", "gateway address / plugins / LAN / Console; you can even shorten the address to just \"Gateway\".");
+        m.put("点右上角的 ⋮，选「打开控制后台」，进入 magpie 完整网页控制台：", "Tap ⋮ at the top right, choose \"Open Console\", and enter the full magpie web console— ");
         m.put("装插件、加供应商、改模型、看用量都在里面。", "install plugins, add providers, change models, and view usage are all there.");
         m.put("在这条底栏上按住约 0.3 秒（不用点进某个页签），", "Hold this bottom bar for about 0.3 s (no need to open a tab)— ");
-        m.put("就能直接呼出菜单：打开控制后台、设置、备份、关于都在里面，", "the menu opens directly: Open control panel, Settings, Backup, and About are all there— ");
+        m.put("就能直接呼出菜单：打开控制后台、设置、备份、关于都在里面，", "the menu opens directly: Open Console, Settings, Backup, and About are all there— ");
         m.put("比先点右上角的 ⋮ 更快。", "which is faster than tapping ⋮ at the top right first.");
         m.put("小米等系统会在后台冻结 App，AI 会一直卡在「正在思考」。", "Systems like Xiaomi freeze the app in the background, and the AI stays stuck at \"Thinking\"— ");
-        m.put("在 ⋮ → 网关 → 保活策略实验室 里可以一键设成「无限制」。点下面直接带你过去。", "under ⋮ → Gateway → Power Lab you can set it to \"No restrictions\" with one tap. Tap below to go straight there.");
+        m.put("在 ⋮ → 网关 → 保活策略实验室 里可以一键设成「无限制」。点下面直接带你过去。", "under ⋮ → Gateway → Keep-alive Lab you can set it to \"No restrictions\" with one tap. Tap below to go straight there.");
         m.put("跳过", "Skip");
         m.put("下一步", "Next");
         m.put("去看看", "Take a look");
         m.put("长按底栏，直接呼出菜单", "Long-press the bottom bar to open the menu directly");
         m.put("不用先点右上角的 ⋮：在这条底栏上按住约 0.3 秒，", "No need to tap ⋮ at the top right first: hold this bottom bar for about 0.3 s— ");
-        m.put("就能弹出菜单（打开控制后台 / 设置 / 备份 / 关于），松手也不会误切页签。", "and the menu appears (Open control panel / Settings / Backup / About); releasing won't switch tabs by mistake.");
+        m.put("就能弹出菜单（打开控制后台 / 设置 / 备份 / 关于），松手也不会误切页签。", "and the menu appears (Open Console / Settings / Backup / About); releasing won't switch tabs by mistake.");
         m.put("新增「运行条件」体检", "New \"Runtime conditions\" checkup");
         m.put("设置 → 网关 → 运行条件：按你的手机品牌，逐项列出还差哪些后台权限没给，", "Settings → Gateway → Runtime conditions: tailored to your phone brand, it lists each missing background permission— ");
         m.put("能一键跳到系统的对应设置页。后台老是被杀时先看这里。", "and can jump straight to the matching system settings page. Check here first if the app keeps getting killed in the background.");
@@ -5631,7 +5633,7 @@ final class I18nCatalog {
         m.put("免 Shizuku", "No Shizuku needed");
         m.put("Shizuku 保活（ADB 权限）", "Shizuku keep-alive (ADB access)");
         m.put("免 root", "No root needed");
-        m.put("保活策略实验室", "Power Lab");
+        m.put("保活策略实验室", "Keep-alive Lab");
         m.put("按需开启", "Optional");
         m.put("实验", "Experimental");
         m.put("桌面悬浮球", "Floating ball");
@@ -6629,11 +6631,11 @@ final class I18nCatalog {
         m.put("API Key、私钥、Token 和密码以占位符发给厂商，回复里再还原", "API keys, private keys, tokens, and passwords are sent to providers as placeholders and restored in replies");
         m.put("脱敏个人信息", "Mask personal info");
         m.put("邮箱、手机号、身份证号和银行卡号也一并脱敏", "Email addresses, phone numbers, ID numbers, and bank card numbers are masked too");
-        m.put("脱敏词", "Masked words");
+        m.put("脱敏词", "Words to mask");
         m.put("不想让厂商看到的词，发出去前换掉，回复里还原", "Words you don't want providers to see are swapped before sending and restored in replies");
         m.put("添加", "Add");
         m.put("输入一个词", "Enter a word");
-        m.put("还没有脱敏词", "No masked words yet");
+        m.put("还没有脱敏词", "No words to mask yet");
         m.put("已关闭，点按开启", "​ Off, tap to turn on");
         m.put("已开启，点按关闭", "​ On, tap to turn off");
         m.put("总开关已关闭：先回脱敏页打开右上角总开关", "Master switch is off: turn it on in the top-right corner of the masking page first");
@@ -7354,7 +7356,7 @@ final class I18nCatalog {
         m.put("技能名称", "Skill name");
         m.put("相对技能目录的附件路径，如 references/x.md 或 scripts/x.sh", "Attachment path relative to the skill directory, e.g. references/x.md or scripts/x.sh");
         m.put("读取某个技能目录内的附件或脚本（只读，文本文件，最大 300KB）。", "Read an attachment or script inside a skill directory (read-only, text file, max 300KB).");
-        m.put("资源库里还没有技能：请先在Magpie控制后台 → 资源库 → 技能里安装。", "No skills in the library yet: install them in Magpie control panel → Library → Skills first.");
+        m.put("资源库里还没有技能：请先在Magpie控制后台 → 资源库 → 技能里安装。", "No skills in the library yet: install them in Magpie Console → Library → Skills first.");
         m.put("用 Magpie_skill_get(name=...) 读取选中技能的完整说明。", "Use Magpie_skill_get(name=...) to read the selected skill's full instructions.");
         m.put("(空)", "(empty)");
         m.put("找不到技能：", "Skill not found: ");
@@ -7875,7 +7877,7 @@ final class I18nCatalog {
         m.put("• 档位 B 点「停止守护 / 启动守护」后按钮文字不刷新 —— 现在操作完自动重建页面，状态立刻正确", "• After tapping “Stop watchdog / Start watchdog” in Tier B the button text didn't refresh — the page now rebuilds automatically after the action and the state is immediately correct");
         m.put("• 点「启动守护」会清掉之前的「主动停止」标记，避免守护明明开了却不干活", "• Tapping “Start watchdog” now clears the earlier “stopped by user” flag, so the watchdog doesn't sit there enabled without doing anything");
         m.put("• 守护每次尝试拉活都写进 keepalive-watcher.log，方便查「为什么没自动起来」", "• Every revival attempt by the watchdog is logged to keepalive-watcher.log, making it easy to check “why didn't it start automatically”");
-        m.put("• 菜单固定新增「后台保活中心」（打开控制后台 / 赞赏作者 / 设置 / 后台保活中心，四项固定不可去掉）：网关被杀是最高频问题，这一页要随手够得到", "• The menu now has a fixed “Background keep-alive center” entry (Open control background / Support the author / Settings / Background keep-alive center — four fixed items that can't be removed): the gateway being killed is the most frequent issue, so this page should be within easy reach");
+        m.put("• 菜单固定新增「后台保活中心」（打开控制后台 / 赞赏作者 / 设置 / 后台保活中心，四项固定不可去掉）：网关被杀是最高频问题，这一页要随手够得到", "• The menu now has a fixed “Background keep-alive center” entry (Open Console / Support the author / Settings / Background keep-alive center — four fixed items that can't be removed): the gateway being killed is the most frequent issue, so this page should be within easy reach");
         m.put("• Root 档位 B「独立守护」判定改为心跳：之前明明启动了却报「启动失败」，是因为普通 App 读不到 root 进程的 /proc；现在守护每 45 秒写一次心跳，App 按心跳判断是否在跑", "• Root Tier B “Standalone watchdog” detection now uses a heartbeat: it previously reported “failed to start” even when running because a normal app can't read a root process's /proc; the watchdog now writes a heartbeat every 45 s and the app judges from that whether it's running");
         m.put("• Root 档位 B「独立守护」修好三处：① 手动「停止网关」后守护不再把你刚停的网关又拉起来（先看 gateway.off 标记）② 进程被 SIGSTOP 冻住时用 kill -CONT 解冻（原来只查进程在不在，救不了冻结）③ pidof 不可用时用 /proc 兜底找进程，检查间隔降到 45 秒", "• Root Tier B “Standalone watchdog” got three fixes: ① after a manual “Stop gateway” the watchdog no longer restarts the gateway you just stopped (it checks the gateway.off flag first); ② a process frozen by SIGSTOP is unfrozen with kill -CONT (it used to only check whether the process existed, which couldn't rescue a frozen one); ③ when pidof is unavailable, /proc is used as a fallback to find the process, and the check interval is down to 45 s");
         m.put("• 「保活策略实验室」整个并进「后台保活中心」：当前状态、息屏省电、防冻结（静音音频 / 无障碍）、自动恢复、adb/Shizuku 命令、一键设为无限制，现在都在保活中心一页里，不用再单独开一个弹窗", "• The “Keep-alive policy lab” is fully merged into “Background keep-alive center”: current status, screen-off power saving, freeze prevention (silent audio / Accessibility), auto restore, adb/Shizuku commands, and set-to-unrestricted are all on the keep-alive center page now, with no separate dialog to open");
@@ -7940,7 +7942,7 @@ final class I18nCatalog {
         m.put("• 看板模式设置页下方新增教程「怎么找 k / 怎么固定 k」，附带可一键复制的 AI 文案（让 AI 直接帮你固定）；新增「从剪贴板粘贴链接」自动提取 k；密钥错误时提示去看教程", "• Added a tutorial at the bottom of the Dashboard mode settings page: \"How to find k / How to pin k\", with a one-tap-copy AI prompt (have an AI pin it for you); added \"Paste link from clipboard\" to extract k automatically; a wrong key now points you to the tutorial");
         m.put("• 看板模式说明文案改为「只读查看电脑或别处部署的 magpie 数据」", "• Dashboard mode description now reads \"Read-only view of magpie data on your computer or deployed elsewhere\"");
         m.put("• 通用插件网页登录协议：插件在请求文件里声明 provider、登录 URL、要抓的域名，壳内 WebView 完成验证后手点「保存登录态」，把该域全部 Cookie（含 httpOnly）和 UA 写回 token 文件；不再需要改壳源码或白名单，旧 mclaw / e2sci / chatexcel 登录保持自动抓取", "• Generic plugin web login protocol: plugins declare provider, login URL, and the domains to capture in the request file; after verification in the in-app WebView, tap \"Save login state\" to write all cookies for that domain (including httpOnly) and the UA back to the token file; no more app source or whitelist changes, and legacy mclaw / e2sci / chatexcel logins still capture automatically");
-        m.put("• 修复更新内核后打开控制后台白屏 / 闪退：网关未通过校验时不再硬加载页面（显示「还在启动，请重试」），退出控制后台后不会再因后台线程回调已销毁页面而空指针闪退", "• Fixed white screen / crash when opening the control panel after a kernel update: the page is no longer force-loaded when the gateway fails validation (shows \"Still starting, please retry\"), and exiting the control panel no longer crashes with a null pointer when a background thread callback hits a destroyed page");
+        m.put("• 修复更新内核后打开控制后台白屏 / 闪退：网关未通过校验时不再硬加载页面（显示「还在启动，请重试」），退出控制后台后不会再因后台线程回调已销毁页面而空指针闪退", "• Fixed white screen / crash when opening the Console after a kernel update: the page is no longer force-loaded when the gateway fails validation (shows \"Still starting, please retry\"), and exiting the Console no longer crashes with a null pointer when a background thread callback hits a destroyed page");
         m.put("• 兼容 Android 10+ 禁止 App 读 /proc/net/tcp 的机型：不再每次启动误报「网关端口 3425 迟迟没有监听者」，改用 HTTP 校验判断内核是否在服务", "• Compatible with Android 10+ devices that block apps from reading /proc/net/tcp: no longer falsely reports \"Gateway port 3425 has no listener\" on every launch; uses an HTTP check to determine whether the kernel is serving");
         m.put("优化", "Improvements");
         m.put("• 内核更新下载改为 4 连接分块并行 + 分块断点续传（对单连接限速的源实测能快 3~4 倍）", "• Kernel update downloads now use 4 parallel chunked connections + per-chunk resume (measured 3–4× faster on feeds that throttle per connection)");
@@ -7956,7 +7958,7 @@ final class I18nCatalog {
         m.put("• 模型连通性卡片按参考 App 重做视觉：大号连通测试 / 流式探测按钮、节点搜索按钮、抽屉卡片选项与搜索框", "• Redesigned the Model connectivity card to match the reference app: large connectivity test / streaming probe buttons, node search button, drawer card options, and search box");
         m.put("• 内核更新到 0.1.7756；内置 bun 版同步换用 0.1.7756 配套内核（bun 1.5.0）", "• Kernel updated to 0.1.7756; the Bundled Bun version now uses the matching 0.1.7756 kernel (bun 1.5.0)");
         m.put("• SKILL技能页的搜索框和「GitHub 链接 / 本地导入」两张快捷卡改为跟随技能列表一起滚动，顶部标题栏与「技能商店 / 已安装」分段保持固定", "• On the Skills page, the search box and the two shortcut cards (\"GitHub link / Local import\") now scroll with the skill list, while the top title bar and the \"Skill store / Installed\" tabs stay fixed");
-        m.put("• 修复更新内核后「控制后台」白屏：等待网关就绪时显示「正在启动网关…」，页面加载后自动隐藏；端口已开但密钥还没通过校验时自动从启动日志回读对齐", "• Fixed white screen in the \"Control panel\" after a kernel update: shows \"Starting gateway…\" while waiting for the gateway and hides it automatically once the page loads; if the port is open but the key hasn't been validated yet, it now reads back from the startup log to align");
+        m.put("• 修复更新内核后「控制后台」白屏：等待网关就绪时显示「正在启动网关…」，页面加载后自动隐藏；端口已开但密钥还没通过校验时自动从启动日志回读对齐", "• Fixed white screen in the \"Console\" after a kernel update: shows \"Starting gateway…\" while waiting for the gateway and hides it automatically once the page loads; if the port is open but the key hasn't been validated yet, it now reads back from the startup log to align");
         m.put("• 修复赞赏作者弹窗内容过高导致顶部按钮和底部「关闭」被裁切：改为统一居中卡片弹窗，内容区限定高度可滚动，关闭按钮固定完整显示", "• Fixed the top buttons and bottom \"Close\" being clipped when the Support the author dialog content was too tall: now a unified centered card dialog, content area height-limited and scrollable, Close button always fully visible");
         m.put("• 修复 App 更新弹窗按钮可能被遮挡：检查结果与自动更新提示改为统一的居中卡片弹窗，按钮不再被裁，选项也更清晰", "• Fixed buttons possibly being obscured in the App update dialog: check results and auto-update prompts now use unified centered card dialogs, so buttons are no longer clipped and options are clearer");
         m.put("• 全面检查并修复其它长内容弹窗的遮挡风险：诊断确认、错误诊断、AI 排查端口、查看日志、主题选择、缓存清理、文件管理器、更新包、弹窗选择/内容、后台引导、保活实验室等自定义弹窗内容统一限制最大高度并内部滚动", "• Thoroughly checked and fixed clipping risks in other long-content dialogs: diagnostics confirmation, error diagnostics, AI port troubleshooting, View log, theme selection, cache cleanup, file manager, update package, dialog selection/content, background guide, keep-alive lab and other custom dialogs now all limit max height and scroll internally");
@@ -8004,7 +8006,7 @@ final class I18nCatalog {
         m.put("• 玻璃主题：概览页「实时输出」卡片恢复卡片背景与左右边距", "• Glass theme: the Overview page's \"Live output\" card has its card background and side margins restored");
         m.put("• 账号页「签到站」「设置」按钮改成等宽等高、间距一致", "• The account page's \"Check-in center\" and \"Settings\" buttons now have equal width/height and consistent spacing");
         m.put("• 账户余额汇总弹窗改成主题底部卡片弹层（逐项列出积分与各币种余额），不再用系统白框", "• The account balance summary dialog is now a theme-colored bottom card sheet (listing credits and each currency balance item by item) instead of a system white box");
-        m.put("• 脱敏设置里的「开/关」按钮改为 on/off 滑动开关，并与下方脱敏词列表右缘对齐", "• The \"On/Off\" buttons in Masking settings are now on/off sliders, aligned with the right edge of the masked-words list below");
+        m.put("• 脱敏设置里的「开/关」按钮改为 on/off 滑动开关，并与下方脱敏词列表右缘对齐", "• The \"On/Off\" buttons in Masking settings are now on/off sliders, aligned with the right edge of the words-to-mask list below");
         m.put("• 天光主题输出速度卡片恢复该主题原有的卡片底与阴影（只保留两列并排的内部布局与首字平均计时）", "• Daylight theme's output speed card has its original card background and shadow restored (only keeping the two-column internal layout and average first-token timing)");
         m.put("• 脱敏页「没让厂商看到的」卡片所有主题统一使用玻璃精修版布局与配色（跟随各主题色板）", "• Masking page's \"What the vendor didn't see\" card now uses the Glass polished layout and colors in all themes (following each theme's palette)");
         m.put("• 天光主题输出速度卡片改为玻璃同款两列并排布局，右上角增加「首字平均耗时 · N 次计时」", "• Daylight theme's output speed card now uses the same two-column layout as Glass, with \"Avg. first-token time · N timings\" added at the top right");
@@ -8047,7 +8049,7 @@ final class I18nCatalog {
         m.put("• 网页登录页（MClaw）Cookie 读取的耗时和线程会写进系统日志，方便确认它已经不在主线程跑（普通使用感觉不到差别，登录页不再卡顿就是效果）", "• On the web login page (MClaw), the timing and thread of Cookie reads are written to the system log so you can confirm it's no longer running on the main thread (you won't notice a difference in normal use; the result is that the login page no longer stutters)");
         m.put("• 网页登录页（MClaw）不再每秒在主线程读一次 Cookie 数据库：读取挪到后台线程，结果回主线程处理，登录页不该再一顿一顿", "• The web login page (MClaw) no longer reads the Cookie database on the main thread every second: reads moved to a background thread and results are handled back on the main thread, so the login page should no longer stutter");
         m.put("• 网页登录页：返回键先在网页里后退，退到头才关掉登录页（以前按一下就整个关掉，点错了要重新授权）", "• Web login page: Back now goes back inside the page first and only closes the login page at the start of history (previously one press closed everything, and a mis-tap meant re-authorizing)");
-        m.put("• 控制后台网页里的 alert / confirm 弹窗改用 App 统一风格（白底 + 发丝边 + 大圆角），不再冒系统默认直角白框", "• alert / confirm dialogs in the control panel web page now use the app's unified style (white background + hairline border + large radius) instead of system default square white boxes");
+        m.put("• 控制后台网页里的 alert / confirm 弹窗改用 App 统一风格（白底 + 发丝边 + 大圆角），不再冒系统默认直角白框", "• alert / confirm dialogs in the Console web page now use the app's unified style (white background + hairline border + large radius) instead of system default square white boxes");
         m.put("• 保活续期：一个账号刷新失败不再连累其他账号。以前是「任一失败就整体放弃、不写回」，而前面已刷新成功的账号服务端已经发过新令牌（旧的作废），不写回就会接着掉登录。现在失败的跳过、成功的写回，写前还会重读文件合并，避免盖掉内核刚写入的内容", "• Keep-alive renewal: one account failing to refresh no longer affects the others. Previously \"any failure abandons the whole batch and writes nothing back\", but accounts that had already refreshed had new tokens issued server-side (old ones invalidated), so not writing back caused more logouts. Now failed ones are skipped and successful ones written back; before writing, the file is re-read and merged to avoid overwriting what the kernel just wrote");
         m.put("• 签到记录：手动和自动任务同时写会互相覆盖，现在串行写入；同时只保留最近 3 天的记录，不再堆死数据", "• Check-in records: manual and auto tasks writing at the same time used to overwrite each other; writes are now serialized, and only the last 3 days of records are kept so data no longer piles up");
         m.put("• 账号页自动签到开关：网关不通时开关会来回跳、反复刷提示，已修（失败回拨不再触发请求）", "• Auto check-in switch on the account page: when the gateway is unreachable the switch bounced back and forth and kept showing messages — fixed (a failed rollback no longer triggers a request)");
@@ -8075,7 +8077,7 @@ final class I18nCatalog {
         m.put("• 纯图标形态不再放大图标（上一版 13→20dp，放大后圆底变大、比例失衡，反而更丑）。图标保持原尺寸", "• Icon-only mode no longer enlarges the icon (the previous version went 13→20dp, which enlarged the circular background and unbalanced the proportions, looking worse). The icon keeps its original size");
         m.put("顶栏调整", "Top bar adjustments");
         m.put("• 「● 运行中」挪到喜鹊图标下面（原来挂在 Magpie 文字下面，离图标太远）", "• \"● Running\" moved below the magpie icon (it used to hang below the Magpie text, too far from the icon)");
-        m.put("• 胶囊挤不下时的顺序改了：先按重要性藏（控制后台 → 局域网），藏到只剩网关和插件还放不下，才让它们只显示图标。原来一上来就全部变纯图标，一排小圆圈很难看", "• Changed the order when pills don't fit: first hide by importance (Control panel → LAN), and only if the gateway and plugin pills still don't fit do they switch to icon-only. Previously everything immediately became icon-only, and a row of little circles looked bad");
+        m.put("• 胶囊挤不下时的顺序改了：先按重要性藏（控制后台 → 局域网），藏到只剩网关和插件还放不下，才让它们只显示图标。原来一上来就全部变纯图标，一排小圆圈很难看", "• Changed the order when pills don't fit: first hide by importance (Console → LAN), and only if the gateway and plugin pills still don't fit do they switch to icon-only. Previously everything immediately became icon-only, and a row of little circles looked bad");
         m.put("• 只显示图标时图标放大一号（13dp → 20dp），胶囊不会再缩成一个小点、四周留一圈空白", "• Icon-only pills now use a larger icon (13dp → 20dp), so pills no longer shrink to a dot with empty space around them");
         m.put("• 应用图标（桌面上的）也换成这只喜鹊了：奶油底圆角 + 网页那只鸟", "• The launcher icon now uses this magpie too: cream rounded background + the bird from the web");
         m.put("顶栏图标", "Top bar icon");
@@ -8084,7 +8086,7 @@ final class I18nCatalog {
         m.put("• 现在顶栏恢复原来的样子：头像 34dp、胶囊带文字、⋮ 在右边缘", "• The top bar is now back to its original look: 34dp avatar, pills with text, ⋮ at the right edge");
         m.put("顶栏重做", "Top bar redesign");
         m.put("• 顶栏抽成独立组件（三区布局）：左区头像+标题、中区胶囊、右区 ⋮。右上角 ⋮ 在任何情况下都不会再被挤出去 —— 窄屏、字体放大、四个胶囊全开都试过了", "• The top bar is now a standalone component (three-zone layout): left zone avatar + title, middle zone pills, right zone ⋮. The top-right ⋮ can never be pushed out again — tested with narrow screens, larger fonts, and all four pills enabled");
-        m.put("• 放不下时按顺序降级：先收紧胶囊间距 → 只显示图标 → 按重要性藏胶囊（先藏控制后台，再藏局域网，再藏插件，网关永远保留）→ 最后才让胶囊区横向滚动", "• When space runs out, degrade in order: tighten pill spacing → show icons only → hide pills by importance (Control panel first, then LAN, then plugins; the gateway is always kept) → only then allow the pill area to scroll horizontally");
+        m.put("• 放不下时按顺序降级：先收紧胶囊间距 → 只显示图标 → 按重要性藏胶囊（先藏控制后台，再藏局域网，再藏插件，网关永远保留）→ 最后才让胶囊区横向滚动", "• When space runs out, degrade in order: tighten pill spacing → show icons only → hide pills by importance (Console first, then LAN, then plugins; the gateway is always kept) → only then allow the pill area to scroll horizontally");
         m.put("• 折叠屏展开/收起、分屏改变宽度时会实时重新排，不会残留错位", "• Foldable expand/collapse and split-screen width changes re-layout in real time without leftover misalignment");
         m.put("• 自定义顶栏的开关改成船型开关（原来是「隐藏/显示」按钮），切换立刻生效", "• The custom top bar switch is now a rocker switch (was a \"Hide/Show\" button) and takes effect immediately");
         m.put("• 新增「Magpie 文字」开关：可以隐藏顶栏左上角那个 Magpie 英文，只留喜鹊图标和运行状态", "• New \"Magpie text\" switch: hide the English Magpie word at the top left, keeping only the magpie icon and running status");
@@ -8134,17 +8136,17 @@ final class I18nCatalog {
         m.put("• 每一项都有下载按钮，缺的可以直接在这一页补齐：内核走内核更新（装完不用重装 App）、App 走检查更新（下完自动拉起安装器）", "• Every item has a download button, so missing ones can be completed right on this page: kernel goes through kernel update (no need to reinstall the app), App goes through Check for updates (downloads then launches the installer automatically)");
         m.put("• bun 运行时：内置 bun 版的 bun 是打包在安装包里的，这里不支持单独下载，点了会提示；非内置版由内核在装插件时自行准备，这一页会回读真实状态，不假装能下载", "• bun runtime: in the Bundled Bun version, bun is packaged in the installer, so it can't be downloaded separately and tapping says so; in non-bundled versions the kernel prepares it when installing plugins. This page reads back the real status instead of pretending it can download");
         m.put("细节", "Details");
-        m.put("• 设置里的「控制后台跳转浏览器」下面加了一行小字说明这个开关干什么用的（原来只有标题，看不出影响什么）", "• Added a small line of text under \"Open control panel in browser\" in Settings explaining what the switch does (previously only the title, so its effect wasn't clear)");
+        m.put("• 设置里的「控制后台跳转浏览器」下面加了一行小字说明这个开关干什么用的（原来只有标题，看不出影响什么）", "• Added a small line of text under \"Open Console in browser\" in Settings explaining what the switch does (previously only the title, so its effect wasn't clear)");
         m.put("• 「正在检查更新」「正在下载新版本」两个弹窗改成和 App 一致的样式（原来是系统默认的白底方角框，深色主题下特别突兀），检查时转圈、下载时显示进度条", "• \"Checking for updates\" and \"Downloading new version\" dialogs now match the app style (previously system default white square boxes, jarring in dark themes); shows a spinner while checking and a progress bar while downloading");
         m.put("• 下载更新包时显示百分比进度，不再一直转圈等", "• Downloading the update package now shows a percentage instead of spinning indefinitely");
         m.put("新开关", "New switch");
-        m.put("• 设置 → 控制台 新增「控制后台跳转浏览器」：如果后台页面打不开（旧机型上会排版错乱、按钮挤成一行），打开这个开关，软件里所有「打开控制后台」的入口都改用系统浏览器打开", "• Settings → Console has a new \"Open control panel in browser\": if the control panel page won't open properly (layout breaks and buttons squeeze into one line on older devices), turn this on and every \"Open control panel\" entry opens in the system browser");
+        m.put("• 设置 → 控制台 新增「控制后台跳转浏览器」：如果后台页面打不开（旧机型上会排版错乱、按钮挤成一行），打开这个开关，软件里所有「打开控制后台」的入口都改用系统浏览器打开", "• Settings → Console has a new \"Open Console in browser\": if the Console page won't open properly (layout breaks and buttons squeeze into one line on older devices), turn this on and every \"Open Console\" entry opens in the system browser");
         m.put("• 跳转到浏览器时自动带上登录密钥、并直接落到你点的那一页（比如点「插件」就落在插件页），不用再登录一次", "• When jumping to the browser it automatically includes the login key and lands on the page you tapped (e.g. tap \"Plugins\" and land on the Plugins page), so you don't need to log in again");
         m.put("• 没有可用浏览器时会提示，并自动回退到 App 内打开，不会点了没反应", "• If no browser is available it shows a message and falls back to opening in the app, instead of doing nothing");
         m.put("• 默认关闭；关掉后恢复原来的 App 内打开", "• Off by default; turn it off to go back to opening in the app");
         m.put("回退", "Revert");
-        m.put("• 撤销上一版对「控制后台」页面缩放的改动：那个改动是基于错误判断做的（以为是 viewport 宽度问题），在安卓 10 的旧机型上实测并没有效果，反而可能影响其它机型，所以先撤回", "• Reverted the previous version's change to control panel page scaling: that change was based on a wrong diagnosis (assumed a viewport width issue), had no effect in tests on old Android 10 devices, and could affect other devices, so it's withdrawn for now");
-        m.put("• 控制后台在旧机型上「底部按钮挤成一行、文字被截断」的问题还没解决 —— 原因已经查清方向和预期不同（不是页面宽度算错，是底部栏把全部按钮都画出来了），等确认后再修", "• The control panel issue where bottom buttons squeeze into one line and text gets truncated on older devices is still unsolved — the cause is now understood and differs from expectations (it's not page width miscalculation; the bottom bar draws all buttons), and it will be fixed after confirmation");
+        m.put("• 撤销上一版对「控制后台」页面缩放的改动：那个改动是基于错误判断做的（以为是 viewport 宽度问题），在安卓 10 的旧机型上实测并没有效果，反而可能影响其它机型，所以先撤回", "• Reverted the previous version's change to Console page scaling: that change was based on a wrong diagnosis (assumed a viewport width issue), had no effect in tests on old Android 10 devices, and could affect other devices, so it's withdrawn for now");
+        m.put("• 控制后台在旧机型上「底部按钮挤成一行、文字被截断」的问题还没解决 —— 原因已经查清方向和预期不同（不是页面宽度算错，是底部栏把全部按钮都画出来了），等确认后再修", "• The Console issue where bottom buttons squeeze into one line and text gets truncated on older devices is still unsolved — the cause is now understood and differs from expectations (it's not page width miscalculation; the bottom bar draws all buttons), and it will be fixed after confirmation");
         m.put("检查更新有反馈了", "Update checks now give feedback");
         m.put("• 点「检查 App 更新」立刻弹出转圈提示，不再点完等一两秒没反应（检查要连 CDN、GitHub 页面、镜像好几个地方，慢的时候确实要等一下）", "• Tapping \"Check for app updates\" immediately shows a spinner instead of waiting a second or two with no response (checking connects to the CDN, GitHub pages, and mirrors, so it can take a while)");
         m.put("• 结果来得太快时转圈会至少显示 0.4 秒，避免只闪一下就消失", "• When results come back too fast, the spinner now shows for at least 0.4s so it doesn't just flash and vanish");
@@ -8194,7 +8196,7 @@ final class I18nCatalog {
         m.put("• 升级后自动介绍本版新功能：第一次打开会弹一个气泡指向新功能的位置，点「知道了」或点空白处即关，之后不再弹（本次指向新加的「长按底栏」）", "• After an update, new features in this version are introduced automatically: the first time, a bubble points at the new feature; tap \"Got it\" or the blank area to close, and it won't show again (this time pointing at the new \"Long-press the bottom bar\")");
         m.put("• 以后每加一个新功能，都会自动提示一次，不用等你自己发现", "• From now on, each new feature gets an automatic one-time prompt, so you don't have to discover it yourself");
         m.put("• 修「更新说明每次安装都一样」：以前每一版都把同一份累积清单换个版本号，所以内容从没变过；现在每版只列本版的改动", "• Fixed \"What's New is the same on every install\": every version used to take the same cumulative list and just change the version number, so the content never changed; now each version lists only its own changes");
-        m.put("• 长按底栏约 0.3 秒直接呼出菜单（打开控制后台 / 设置 / 备份 / 关于），不用先点右上角的 ⋮", "• Long-pressing the bottom bar for about 0.3s now opens the menu directly (Open control panel / Settings / Backup / About) without tapping ⋮ at the top right first");
+        m.put("• 长按底栏约 0.3 秒直接呼出菜单（打开控制后台 / 设置 / 备份 / 关于），不用先点右上角的 ⋮", "• Long-pressing the bottom bar for about 0.3s now opens the menu directly (Open Console / Settings / Backup / About) without tapping ⋮ at the top right first");
         m.put("• 新手引导新增「长按底栏呼出菜单」一步", "• Onboarding has a new step, \"Long-press the bottom bar to open the menu\"");
         m.put("更新说明", "What's New");
         m.put("开始使用", "Get started");
@@ -8393,6 +8395,8 @@ final class I18nCatalog {
         m.put("• 底栏底边距改用真实 WindowInsets 计算（不再用 navigation_bar_height 资源值），边距 12dp、白卡高 56、容器 64；底部渐隐罩改 pageBg 色不起白雾，三处高度公式统一", "• Bottom bar bottom margin now uses the real WindowInsets (no longer the navigation_bar_height resource), side margins 12dp, card height 56, container 64; the bottom fade mask now uses pageBg (no white haze) and the three height formulas are unified");
         m.put("• 底栏支持左右滑动：拖动时选中页的蓝色凸起圆钮跟手移动，松手后跳到最近的页签", "• The bottom bar now supports horizontal swiping: the selected blue circle follows your finger while dragging, and on release jumps to the nearest tab");
         m.put("• 底栏滑动改为：滑到哪一格哪格图标凸起（只高亮预览，不切页），松手才跳到该页签", "• Bottom bar swipe now highlights the tab under your finger with the raised icon (preview only, no page switch) and jumps to that tab on release");
+        m.put("• 按 Muse 审计首批：英文模式 Zh 词表不再把英文译中文、AddProvider 的 zh/en 字段按当前语言取值、术语统一（Console / Words to mask / Keep-alive Lab）", "• First Muse-audit batch: Zh table no longer turns English into Chinese in English mode; AddProvider picks zh/en fields by current language; terminology unified (Console / Words to mask / Keep-alive Lab)");
+        m.put("• 底部沉浸：installDialogInsets 不再把 inset=0 当无效回退资源值（并计入 IME）、SheetPanel 底部弹层改全屏窗口+内层 scrim 布局贴底", "• Bottom immersion: installDialogInsets no longer treats inset=0 as invalid (and accounts for IME); SheetPanel now uses a full-screen window with an inner scrim and an in-layout bottom sheet");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");

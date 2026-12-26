@@ -4124,4 +4124,6 @@
     <string name="i18n_4121" formatted="false">"• 底栏底边距改用真实 WindowInsets 计算（不再用 navigation_bar_height 资源值），边距 12dp、白卡高 56、容器 64；底部渐隐罩改 pageBg 色不起白雾，三处高度公式统一"</string>
     <string name="i18n_4122" formatted="false">"• 底栏支持左右滑动：拖动时选中页的蓝色凸起圆钮跟手移动，松手后跳到最近的页签"</string>
     <string name="i18n_4123" formatted="false">"• 底栏滑动改为：滑到哪一格哪格图标凸起（只高亮预览，不切页），松手才跳到该页签"</string>
+    <string name="i18n_4124" formatted="false">"• 按 Muse 审计首批：英文模式 Zh 词表不再把英文译中文、AddProvider 的 zh/en 字段按当前语言取值、术语统一（Console / Words to mask / Keep-alive Lab）"</string>
+    <string name="i18n_4125" formatted="false">"• 底部沉浸：installDialogInsets 不再把 inset=0 当无效回退资源值（并计入 IME）、SheetPanel 底部弹层改全屏窗口+内层 scrim 布局贴底"</string>
 </resources>

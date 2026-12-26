@@ -488,6 +488,11 @@ final class WhatsNew {
                 "• 移除概览页网关卡片里的「测速与健康」按钮（已由模型连通性卡片替代）",
                 "• 模型连通性卡片按参考 App 重做视觉：大号连通测试 / 流式探测按钮、节点搜索按钮、抽屉卡片选项与搜索框",
         });
+        NOTES.put(18513, new String[]{
+                "修复",
+                "• 按 Muse 审计首批：英文模式 Zh 词表不再把英文译中文、AddProvider 的 zh/en 字段按当前语言取值、术语统一（Console / Words to mask / Keep-alive Lab）",
+                "• 底部沉浸：installDialogInsets 不再把 inset=0 当无效回退资源值（并计入 IME）、SheetPanel 底部弹层改全屏窗口+内层 scrim 布局贴底",
+        });
         NOTES.put(18512, new String[]{
                 "调整",
                 "• 底栏滑动改为：滑到哪一格哪格图标凸起（只高亮预览，不切页），松手才跳到该页签",

@@ -79,6 +79,9 @@ final class Zh {
         if (s == null) {
             return "";
         }
+        if (I18n.isEnglish()) {
+            return s;   // 英文模式：英文原词不该被译成中文（Muse 审计）
+        }
         String t = s.trim();
         if (t.isEmpty()) {
             return t;

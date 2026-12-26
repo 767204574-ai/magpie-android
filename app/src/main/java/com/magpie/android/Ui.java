@@ -709,9 +709,13 @@ final class Ui {
         }
         root.setOnApplyWindowInsetsListener((v, ins) -> {
             int[] b = systemBarInsets(ins);
-            int top = b[0] > 0 ? b[0] : MainActivity.barHeightOf(ui.ctx, "status_bar_height");
-            int bottom = b[3] > 0 ? b[3]
-                    : MainActivity.barHeightOf(ui.ctx, "navigation_bar_height");
+            // 0 也是合法值：不要再回退 navigation_bar_height 资源值（手势导航多白 30-48dp）
+            int top = b[0];
+            int ime = 0;
+            if (Build.VERSION.SDK_INT >= 30) {
+                ime = ins.getInsets(android.view.WindowInsets.Type.ime()).bottom;
+            }
+            int bottom = Math.max(b[3], ime);
             root.setPadding(ui.dp(sideDp), top + ui.dp(topPadDp), ui.dp(sideDp),
                     bottom + ui.dp(bottomPadDp));
             return ins;
@@ -728,8 +732,11 @@ final class Ui {
         }
         root.setOnApplyWindowInsetsListener((v, ins) -> {
             int[] b = systemBarInsets(ins);
-            int bottom = b[3] > 0 ? b[3]
-                    : MainActivity.barHeightOf(ui.ctx, "navigation_bar_height");
+            int ime = 0;
+            if (Build.VERSION.SDK_INT >= 30) {
+                ime = ins.getInsets(android.view.WindowInsets.Type.ime()).bottom;
+            }
+            int bottom = Math.max(b[3], ime);   // 0 是合法值，不再回退资源值
             root.setPadding(ui.dp(sideDp), ui.dp(topDp), ui.dp(sideDp),
                     bottom + ui.dp(bottomPadDp));
             return ins;

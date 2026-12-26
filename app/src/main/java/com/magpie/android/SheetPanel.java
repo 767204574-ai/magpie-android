@@ -7,6 +7,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -37,15 +38,21 @@ final class SheetPanel {
     static Dialog show(Activity act, Ui ui, String title, String subtitle, Body body) {
         Dialog dlg = new Dialog(act, R.style.Theme_Magpie_Sheet);
 
+        // 全屏窗口 + 内层 scrim：弹层在布局里贴底，不再靠浮动窗口的底边锚点（手势导航底边
+        // 锚不到物理屏幕底 → 露灰条）。Muse 底部沉浸文档。
+        android.widget.FrameLayout scrim = new android.widget.FrameLayout(act);
+        scrim.setBackgroundColor(0x66000000);
+        scrim.setOnClickListener(v -> dlg.dismiss());
+
         LinearLayout root = new LinearLayout(act);
         root.setOrientation(LinearLayout.VERTICAL);
+        root.setClickable(true);
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(ui.pageBg());
         float r = ui.dp(28);
         bg.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
         root.setBackground(bg);
-        root.setPadding(ui.dp(16), ui.dp(12), ui.dp(16),
-                ui.dp(16) + MainActivity.barHeightOf(act, "navigation_bar_height"));
+        root.setPadding(ui.dp(16), ui.dp(12), ui.dp(16), ui.dp(16));
 
         // 拖拽条：整条可点，点一下关闭统一面板
         android.widget.FrameLayout handleWrap = new android.widget.FrameLayout(act);
@@ -97,34 +104,36 @@ final class SheetPanel {
         ui.autoPressScale(root);
         Ui.enableSwipeToDismiss(dlg, root, handleWrap);
 
-        dlg.setContentView(root);
+        android.widget.FrameLayout.LayoutParams rlp = new android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rlp.gravity = Gravity.BOTTOM;
+        scrim.addView(root, rlp);
+        dlg.setContentView(scrim);
+        Ui.setupImmersiveDialog(dlg, ui);
+        Ui.installDialogBottomInset(root, ui, 16, 12, 16);
+
         Window w = dlg.getWindow();
         if (w != null) {
             w.setBackgroundDrawableResource(android.R.color.transparent);
             w.setGravity(Gravity.BOTTOM);
-            // 沉浸必需：系统会在透明的状态栏/导航条底下垫一层「对比度遮罩」，
-            // 浅色弹层上显成一条黑边。系统栏区域由身后的 Activity 绘制，
-            // 不关掉这层遮罩，弹层自己的底色再白也透不出来。
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
                 w.setStatusBarContrastEnforced(false);
                 w.setNavigationBarContrastEnforced(false);
             }
-            // 高度自适应：内容少时按内容高度（WRAP_CONTENT），
-            // 超过屏幕 88% 才限制为 88% 并滚动。
-            int hp = Ui.windowHeightPx(act);
-            int maxH = (int) (hp * 0.88f);
-            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            final int maxHeight = maxH;
-            root.post(() -> {
-                if (dlg.isShowing() && root.getHeight() > maxHeight) {
-                    Window ww = dlg.getWindow();
-                    if (ww != null) {
-                        ww.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, maxHeight);
-                    }
-                }
-            });
+            w.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            w.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+                    | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
+            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         }
         dlg.show();
+        final int maxH = (int) (Ui.windowHeightPx(act) * 0.88f);
+        root.post(() -> {
+            if (dlg.isShowing() && root.getHeight() > maxH) {
+                ViewGroup.LayoutParams lp = root.getLayoutParams();
+                lp.height = maxH;
+                root.setLayoutParams(lp);
+            }
+        });
         return dlg;
     }
 }
