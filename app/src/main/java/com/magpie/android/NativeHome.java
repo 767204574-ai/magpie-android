@@ -147,7 +147,7 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
     private TopBarView topBar;
 
     private FrameLayout pageHost;
-    private LinearLayout tabBar;
+    private android.view.View tabBar;
     /** 极简模式：独立四页壳（概览/路由/用量/请求），本次进程内不再改变。 */
     private boolean minimal;
     /** 看板模式：不启动本机网关，只读查看远端（电脑）magpie 的数据。 */
@@ -199,8 +199,14 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
     private final List<TextView> tabViews = new ArrayList<>();
     /** 底栏每个 tab 的图标字，选中时一起变色。 */
     private final List<android.widget.ImageView> tabGlyphs = new ArrayList<>();
-    /** 底栏每个 tab 的整块视图，选中时给它挂胶囊底。 */
-    private final List<android.widget.LinearLayout> tabItems = new ArrayList<>();
+    /** 底栏每个 tab 的整块视图（选中/触摸反馈）。 */
+    private final List<android.view.View> tabItems = new ArrayList<>();
+    /** 非极简底栏：每个 tab 的图标徽章容器（控制上移凸起 translationY）。 */
+    private final List<android.view.View> tabBadgeBoxes = new ArrayList<>();
+    /** 图标徽章外层浅色切环（选中时缩放显现）。 */
+    private final List<android.view.View> tabBadgeHalos = new ArrayList<>();
+    /** 蓝色实心圆底（选中时缩放显现，图标变白色）。 */
+    private final List<android.view.View> tabBadgeDots = new ArrayList<>();
     /** 系统导航条高度：底栏要抬到它上面，内容则铺到它下面（真沉浸）。 */
     private int navHeight;
     /** 同一个值给 NativePage 用（页面算底部留白）。 */
@@ -1263,24 +1269,25 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
 
     /** 极简模式底栏：白色悬浮胶囊，选中项带淡青胶囊底（四 tab）。 */
     private View buildMinimalTabBar() {
-        tabBar = new LinearLayout(this);
-        tabBar.setOrientation(LinearLayout.HORIZONTAL);
-        tabBar.setGravity(Gravity.CENTER_VERTICAL);
-        tabBar.setBackground(Minimal.pillStroke(ui, Minimal.navBg(this),
+        LinearLayout bar = new LinearLayout(this);
+        tabBar = bar;
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setBackground(Minimal.pillStroke(ui, Minimal.navBg(this),
                 Minimal.navStroke(this)));
-        tabBar.setElevation(ui.dp(8));
-        tabBar.setClipToOutline(false);
-        tabBar.setOutlineProvider(new android.view.ViewOutlineProvider() {
+        bar.setElevation(ui.dp(8));
+        bar.setClipToOutline(false);
+        bar.setOutlineProvider(new android.view.ViewOutlineProvider() {
             @Override
             public void getOutline(View v, android.graphics.Outline o) {
                 o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), v.getHeight() / 2f);
             }
         });
         int padH = ui.dp(8), padV = ui.dp(7);
-        tabBar.setPadding(padH, padV, padH, padV);
+        bar.setPadding(padH, padV, padH, padV);
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        tabBar.setLayoutParams(blp);
+        bar.setLayoutParams(blp);
 
         String[] names = {"概览", "路由", "用量", "请求"};
         int[] glyphs = {R.drawable.ic_layout_dashboard, R.drawable.ic_route,
@@ -1288,6 +1295,9 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
         tabViews.clear();
         tabGlyphs.clear();
         tabItems.clear();
+        tabBadgeBoxes.clear();
+        tabBadgeHalos.clear();
+        tabBadgeDots.clear();
         for (int i = 0; i < names.length; i++) {
             final int index = i;
             LinearLayout item = new LinearLayout(this);
@@ -1324,12 +1334,12 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             lp.setMargins(ui.dp(2), 0, ui.dp(2), 0);
-            tabBar.addView(item, lp);
+            bar.addView(item, lp);
             tabViews.add(t);
             tabGlyphs.add(glyph);
             tabItems.add(item);
         }
-        tabBar.setOnLongClickListener(v -> {
+        bar.setOnLongClickListener(v -> {
             showMenu();
             return true;
         });
@@ -1486,119 +1496,137 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
      * 内容；四个 tab 平分宽度，选中的那颗带一块更亮的胶囊底。
      * 胶囊本身是一层半透明的亮色玻璃（{@link M3#SURFACE_BRIGHT} + alpha）。
      */
+    /** 圆角白卡 + 选中图标凸起 Dock 底栏（非极简模式）。 */
     private View buildTabBar() {
-        tabBar = new LinearLayout(this);
-        tabBar.setOrientation(LinearLayout.HORIZONTAL);
-        tabBar.setGravity(Gravity.CENTER);
+        android.widget.FrameLayout wrap = new android.widget.FrameLayout(this);
+        wrap.setClipChildren(false);
+        wrap.setClipToPadding(false);
+        tabBar = wrap;
 
-        // ===== 液态玻璃（Liquid Glass）底栏 =====
-        //
-        // Android 没有「view 的背景模糊」API（RenderEffect 会把自身内容一起糊掉，
-        // 图标就成马赛克），WindowManager 的 blurBehind 只对整窗口生效。所以用
-        // 多层叠加模拟玻璃质感，四层：
-        //   ① 基础层：SURFACE_BRIGHT 高透明（约 82%），内容能从底下透出来
-        //   ② 渐变层：上亮下暗的垂直渐变，模拟玻璃的厚度与光折射
-        //   ③ 高光描边：顶部亮线 + 1dp 半透明外描边，玻璃边缘的折光
-        //   ④ 悬浮阴影：elevation，从内容上浮起
-        //
-        // 为什么用 SURFACE_BRIGHT：它随明暗主题自动切换（浅色近纯白/深色近黑），
-        // alpha 控制通透度，两套主题都成立，不用另写深色分支。
-        int bright = ui.col(M3.SURFACE_BRIGHT);
-        int rgb = bright & 0x00FFFFFF;
-
-        // ① 基础层：82% 不透明，页面内容从底下隐约透出
-        GradientDrawable base = ui.round(rgb | 0xD2000000, 999);
-        // ③ 外描边：极淡的亮边，玻璃边缘
-        base.setStroke(Math.max(1, ui.dp(1)), rgb | 0x70000000);
-
-        // ② 渐变层：顶部更亮（受光面）、底部略暗（背光面），做出玻璃厚度
-        GradientDrawable sheen = new GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{rgb | 0x38000000, rgb | 0x08000000, 0x00000000});
-        sheen.setCornerRadius(ui.dp(999));
-
-        android.graphics.drawable.LayerDrawable layers =
-                new android.graphics.drawable.LayerDrawable(
-                        new android.graphics.drawable.Drawable[]{base, sheen});
-        // 内边距调整让高光贴在边缘（inset 0 表示不缩）
-        layers.setLayerInset(0, 0, 0, 0, 0);
-        layers.setLayerInset(1, 1, 1, 1, 1);
-
-        tabBar.setBackground(layers);
-        // ④ 悬浮阴影
-        tabBar.setElevation(ui.dp(12));
-        tabBar.setClipToOutline(false);
-        tabBar.setOutlineProvider(new android.view.ViewOutlineProvider() {
+        // 底栏白卡：总容器 62dp = 上方透明空间 8dp（留给微凸起圆钮）+ 白卡 54dp。
+        final float bodyH = 54f, bodyTop = 8f, corner = 22f;
+        android.view.View bodyCard = new android.view.View(this);
+        int surface = ui.col(M3.SURFACE);
+        GradientDrawable bodyBg = new GradientDrawable();
+        bodyBg.setColor(surface);
+        bodyBg.setCornerRadius(ui.dp(corner));
+        // 不加描边：1dp 描边在底沿会形成一条明显的硬横线。只靠柔和 elevation 阴影浮起。
+        bodyCard.setBackground(bodyBg);
+        bodyCard.setElevation(ui.dp(5));
+        bodyCard.setClipToOutline(false);
+        bodyCard.setOutlineProvider(new android.view.ViewOutlineProvider() {
             @Override
             public void getOutline(android.view.View v, android.graphics.Outline o) {
-                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), v.getHeight() / 2f);
+                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), ui.dp(corner));
             }
         });
+        FrameLayout.LayoutParams cblp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(bodyH));
+        cblp.topMargin = ui.dp(bodyTop);
+        wrap.addView(bodyCard, cblp);
 
-        int padH = ui.dp(8), padV = ui.dp(8);
-        tabBar.setPadding(padH, padV, padH, padV);
-
-        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        tabBar.setLayoutParams(blp);
+        LinearLayout row = ui.row();
+        row.setGravity(Gravity.TOP);
+        row.setClipChildren(false);
+        row.setClipToPadding(false);
+        // bodyCard 带 elevation 画阴影，在 Android 里 Z 序高于 elevation=0 的兄弟 View，
+        // 会把无 elevation 的 row（图标/文字）整层盖在白卡底下（1.8.494 空白底栏的原因）。
+        // 把 row 提到更高 Z（12dp > 白卡 8dp），同时给它空 outline 不投自身阴影。
+        row.setElevation(ui.dp(12));
+        row.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(android.view.View v, android.graphics.Outline o) {
+                o.setEmpty();
+            }
+        });
+        FrameLayout.LayoutParams rlp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(62));
+        rlp.topMargin = 0;
+        wrap.addView(row, rlp);
 
         String[] names = {"概览", "用量", "账号", "脱敏", "路由"};
-        // Lucide 矢量图标（替换原来的 ◉ ≡ ◑ ◇ ⇄ 字符符号）
         int[] glyphs = {R.drawable.ic_layout_dashboard, R.drawable.ic_chart_column,
                 R.drawable.ic_circle_user_round, R.drawable.ic_shield_check,
                 R.drawable.ic_route};
         tabViews.clear();
         tabGlyphs.clear();
+        tabItems.clear();
+        tabBadgeBoxes.clear();
+        tabBadgeHalos.clear();
+        tabBadgeDots.clear();
+
         for (int i = 0; i < names.length; i++) {
             final int index = i;
+            android.widget.FrameLayout item = new android.widget.FrameLayout(this);
+            item.setClipChildren(false);
+            item.setClipToPadding(false);
 
-            LinearLayout item = ui.column();
-            item.setGravity(Gravity.CENTER);
-            item.setPadding(0, ui.dp(4), 0, ui.dp(4));
+            android.widget.FrameLayout badgeBox = new android.widget.FrameLayout(this);
+
+            android.view.View halo = new android.view.View(this);
+            GradientDrawable haloBg = new GradientDrawable();
+            haloBg.setShape(GradientDrawable.OVAL);
+            haloBg.setColor(ui.pageBg());
+            halo.setBackground(haloBg);
+
+            android.view.View dot = new android.view.View(this);
+            GradientDrawable dotBg = new GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    new int[]{0xFF3D8DFF, 0xFF1E6FE0});
+            dotBg.setShape(GradientDrawable.OVAL);
+            dot.setBackground(dotBg);
+            FrameLayout.LayoutParams dlp = new FrameLayout.LayoutParams(ui.dp(32), ui.dp(32));
+            dlp.gravity = Gravity.CENTER;
+            badgeBox.addView(halo, new FrameLayout.LayoutParams(ui.dp(40), ui.dp(40)));
+            badgeBox.addView(dot, dlp);
 
             android.widget.ImageView glyph = ui.icon(glyphs[i], M3.ON_SURFACE_VARIANT, 22);
-            item.addView(glyph);
+            FrameLayout.LayoutParams glp = new FrameLayout.LayoutParams(ui.dp(22), ui.dp(22));
+            glp.gravity = Gravity.CENTER;
+            badgeBox.addView(glyph, glp);
+
+            FrameLayout.LayoutParams bblp = new FrameLayout.LayoutParams(ui.dp(40), ui.dp(40));
+            bblp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+            bblp.topMargin = ui.dp(8);   // 中心基准 y=28，加 translationY 后精确落位
+            item.addView(badgeBox, bblp);
 
             TextView t = ui.textFixed(names[i], Ui.SP_CAPTION, M3.ON_SURFACE_VARIANT, true);
             t.setGravity(Gravity.CENTER);
             t.setIncludeFontPadding(false);
-            LinearLayout.LayoutParams tlp = ui.wrap();
-            tlp.topMargin = ui.dp(4);
+            FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            tlp.topMargin = ui.dp(43);
             item.addView(t, tlp);
 
-            // 按压反馈用「缩小」而不是系统无边框涟漪 —— 那个在某些 ROM 上
-            // 画出来是一整块灰色方块（用户截图反馈），很难看。
-            // 缩放并进 LongPress300 的 onTouch 里（不能另设 OnTouchListener，
-            // 会把这个长按监听顶掉）。
             final LongPress300 longPress = new LongPress300(this, this::showMenu);
             item.setOnTouchListener(longPress);
             item.setOnClickListener(v -> {
-                // 长按已经弹过菜单：这次抬手不要再当点击处理
                 if (longPress.consumeIfFired()) {
                     return;
                 }
-                // 已在这个 tab 上时再点：收起展开的卡片并回到顶部初始位置
                 if (index == tab) {
                     currentPage().collapseAndScrollTop();
                     return;
                 }
                 selectTab(index, true);
             });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            lp.setMargins(ui.dp(2), 0, ui.dp(2), 0);
-            tabBar.addView(item, lp);
+
+            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+            row.addView(item, ilp);
             tabViews.add(t);
             tabGlyphs.add(glyph);
             tabItems.add(item);
+            tabBadgeBoxes.add(badgeBox);
+            tabBadgeHalos.add(halo);
+            tabBadgeDots.add(dot);
         }
-        // 整条底栏也支持长按：点在 tab 之间的缝隙上也能弹菜单。
-        // 这里用系统的长按（约 500ms）兜底，主要入口仍是每个 tab 上的 300ms。
-        tabBar.setOnLongClickListener(v -> {
+
+        wrap.setOnLongClickListener(v -> {
             showMenu();
             return true;
         });
-        return tabBar;
+        return wrap;
     }
 
     // ------------------------------------------------------------------
@@ -1671,19 +1699,44 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
                 }
                 continue;
             }
-            int hue = Pastel.tabHue(i);
-            boolean pol = ui.polished;
-            int activeColor = pol ? ui.col(M3.PRIMARY) : Pastel.fg(this, hue);
+            int activeColor = ui.col(M3.PRIMARY);
             TextView t = tabViews.get(i);
             t.setTextColor(on ? activeColor : ui.col(M3.ON_SURFACE_VARIANT));
-            if (i < tabGlyphs.size()) {
-                tabGlyphs.get(i).setColorFilter(on
-                        ? activeColor : (pol ? 0xFF7B879C : ui.col(M3.ON_SURFACE_VARIANT)));
-                tabGlyphs.get(i).setAlpha(on ? 1f : (pol ? 1f : 0.72f));
-            }
-            if (i < tabItems.size()) {
-                tabItems.get(i).setBackground((on && !pol)
-                        ? ui.round(Pastel.fill(this, hue, 0x4A), 999) : null);
+            t.setTypeface(Ui.sansTypeface(on));
+            android.widget.ImageView glyph = tabGlyphs.get(i);
+            glyph.setAlpha(1f);
+            glyph.setColorFilter(on ? 0xFFFFFFFF : ui.col(M3.ON_SURFACE_VARIANT));
+
+            // 选中：蓝色圆底 + 外圈 pageBg 切环显现，整枚徽章向上凸起
+            android.view.View box = tabBadgeBoxes.get(i);
+            android.view.View halo = tabBadgeHalos.get(i);
+            android.view.View dot = tabBadgeDots.get(i);
+            // 首次布局前直接落位，避免启动时圆钮飞一下
+            boolean anim = box.getWidth() > 0 && resumed;
+            // 选中蓝圆 32dp 中心落在 y=20dp（范围 y=4..36），微凸出白卡上沿(y=8)仅 4dp；
+            // 外圈切环 40dp 范围 y=0..40 正好在容器内不越界。未选中图标中心 y=24dp。
+            float boxTy = on ? -ui.dp(8) : -ui.dp(4);
+            float scale = on ? 1f : 0f;
+            float dotScale = on ? 1f : 0.45f;
+            android.view.animation.Interpolator interp =
+                    new android.view.animation.PathInterpolator(0.22f, 1f, 0.36f, 1f);
+            box.animate().cancel();
+            halo.animate().cancel();
+            dot.animate().cancel();
+            if (anim) {
+                box.animate().translationY(boxTy).setDuration(280L).setInterpolator(interp).start();
+                halo.animate().scaleX(scale).scaleY(scale).alpha(on ? 1f : 0f)
+                        .setDuration(280L).setInterpolator(interp).start();
+                dot.animate().scaleX(dotScale).scaleY(dotScale).alpha(on ? 1f : 0f)
+                        .setDuration(280L).setInterpolator(interp).start();
+            } else {
+                box.setTranslationY(boxTy);
+                halo.setScaleX(scale);
+                halo.setScaleY(scale);
+                halo.setAlpha(on ? 1f : 0f);
+                dot.setScaleX(dotScale);
+                dot.setScaleY(dotScale);
+                dot.setAlpha(on ? 1f : 0f);
             }
         }
         // 上一个页如果挂着常驻轮询，先收掉，别在后台空转；

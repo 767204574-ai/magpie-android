@@ -4183,6 +4183,17 @@ final class I18nCatalog {
         m.put("• 修复英文模式下更新说明、菜单卡片小字、后台保活状态行等位置的中文残留与半翻：整句优先翻译，词典全部词条参与动态拼接兜底；更新说明不再先删项目符号再翻译，菜单卡片先翻译再缩短", R.string.i18n_4102);
         m.put("• 修正「SKILL技能」生硬英文页名为 Skills，并修正 npm 搜索提示的引号配对；网页注入的「原生菜单」按钮提示也会跟随 App 语言", R.string.i18n_4103);
         m.put("原生菜单", R.string.i18n_4104);
+        m.put("• 底栏换新设计：干净圆润的哑光白悬浮 Dock，不再透出底下文字；当前页图标变成蓝色圆钮向上凸起并带平滑切换动画，去掉压在底栏上方的白色渐隐雾罩", R.string.i18n_4105);
+        m.put("• 修复底栏白卡层级盖住图标和文字导致底栏空白的问题，正常显示选中图标凸起效果", R.string.i18n_4106);
+        m.put("• 底栏圆钮凸起幅度收小、尺寸更精致，不再顶到上方卡片；底栏下方恢复与页面底色一致、从下往上渐渐变淡的过渡遮罩，去掉底部白边", R.string.i18n_4107);
+        m.put("• 去掉底栏卡片 1dp 描边硬边和底部透出的白条：底栏下方恢复纯页面底色、上方柔和渐隐，过渡干净无痕", R.string.i18n_4108);
+        m.put("• 底栏下方过渡彻底恢复原版的 SURFACE 纯白渐隐遮罩（之前误改为灰蓝底色导致白卡底边切出硬线），底部与手势导航区完全融为一体", R.string.i18n_4109);
+        m.put("• 还原底栏原版的底部几何：bottomInset 90dp、底边距 8dp+导航条、左右 8dp、卡片阴影高度；底部渐隐层与原版完全一致，边界线消除", R.string.i18n_4110);
+        m.put("• 底栏改为无背景悬浮样式：去掉白色底卡和底部渐隐遮罩，只有图标和文字浮在页面上，内容一路铺到屏幕最底（沉浸）", R.string.i18n_4111);
+        m.put("• 恢复白色胶囊条底栏：胶囊背景保留，只把胶囊四周（气泡外区域）做成透明并一路铺到屏幕底边，不再垫渐隐遮罩", R.string.i18n_4112);
+        m.put("• 悬浮胶囊底栏：胶囊改全圆头（半高圆角），左右 16dp、底部 14dp 留白，四周透明透出页面；悬浮阴影不变", R.string.i18n_4113);
+        m.put("• 底栏回退到 1.8.493 原版液态玻璃胶囊样式，撤销 1.8.494–1.8.502 的底栏改版", R.string.i18n_4114);
+        m.put("• 底栏胶囊换成白色圆角胶囊 + 选中图标蓝色圆钮凸起样式（图2 样式）；其余保持 1.8.493 原版", R.string.i18n_4115);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -8355,6 +8366,17 @@ final class I18nCatalog {
         m.put("• 修复英文模式下更新说明、菜单卡片小字、后台保活状态行等位置的中文残留与半翻：整句优先翻译，词典全部词条参与动态拼接兜底；更新说明不再先删项目符号再翻译，菜单卡片先翻译再缩短", "• Fixed leftover Chinese and partial translations in English mode across update notes, menu card captions, background keep-alive status lines and more: whole sentences are translated first and every dictionary entry now participates in concatenation fallback; update notes no longer strip the bullet before translating, and menu cards translate before shortening");
         m.put("• 修正「SKILL技能」生硬英文页名为 Skills，并修正 npm 搜索提示的引号配对；网页注入的「原生菜单」按钮提示也会跟随 App 语言", "• Renamed the awkward English page title “SKILL skills” to “Skills”, fixed quote pairing in the npm search hint, and the injected “Native menu” button tooltip now follows the app language");
         m.put("原生菜单", "Native menu");
+        m.put("• 底栏换新设计：干净圆润的哑光白悬浮 Dock，不再透出底下文字；当前页图标变成蓝色圆钮向上凸起并带平滑切换动画，去掉压在底栏上方的白色渐隐雾罩", "• New bottom bar design: a clean, rounded matte-white floating dock that no longer shows content through it; the active tab's icon lifts up into a raised blue circle with smooth switching animations, and the white fade veil above the bar is removed");
+        m.put("• 修复底栏白卡层级盖住图标和文字导致底栏空白的问题，正常显示选中图标凸起效果", "• Fixed the bottom bar card layer covering its icons and labels, which made the bar appear blank; the raised icon indicator now displays properly");
+        m.put("• 底栏圆钮凸起幅度收小、尺寸更精致，不再顶到上方卡片；底栏下方恢复与页面底色一致、从下往上渐渐变淡的过渡遮罩，去掉底部白边", "• Reduced the raised icon protrusion and badge size so it no longer crowds the card above; restored a bottom-up fading gradient overlay matching the page background below the dock to remove the hard white edge");
+        m.put("• 去掉底栏卡片 1dp 描边硬边和底部透出的白条：底栏下方恢复纯页面底色、上方柔和渐隐，过渡干净无痕", "• Removed the 1dp border hard edge on the dock and the pale card strip showing beneath it: the area below the dock now blends into the pure page background with a soft fade above");
+        m.put("• 底栏下方过渡彻底恢复原版的 SURFACE 纯白渐隐遮罩（之前误改为灰蓝底色导致白卡底边切出硬线），底部与手势导航区完全融为一体", "• Restored the exact original SURFACE white bottom fade gradient below the dock (it had been switched to grey page background, which cut a hard line against the white card above), blending seamlessly into the gesture bar area");
+        m.put("• 还原底栏原版的底部几何：bottomInset 90dp、底边距 8dp+导航条、左右 8dp、卡片阴影高度；底部渐隐层与原版完全一致，边界线消除", "• Restored the original bottom-bar bottom geometry: bottomInset 90dp, bottom margin 8dp + navigation bar, side margins 8dp, card shadow elevation; the bottom fade layer now matches the original exactly and the boundary line is gone");
+        m.put("• 底栏改为无背景悬浮样式：去掉白色底卡和底部渐隐遮罩，只有图标和文字浮在页面上，内容一路铺到屏幕最底（沉浸）", "• Bottom bar is now a background-free floating style: the white card and the bottom fade overlay are removed; only the icons and labels float over the page, and content runs all the way to the bottom of the screen (immersive)");
+        m.put("• 恢复白色胶囊条底栏：胶囊背景保留，只把胶囊四周（气泡外区域）做成透明并一路铺到屏幕底边，不再垫渐隐遮罩", "• Restored the white capsule bottom bar: the capsule keeps its background while the area around it is transparent all the way to the screen bottom, with no fade veil");
+        m.put("• 悬浮胶囊底栏：胶囊改全圆头（半高圆角），左右 16dp、底部 14dp 留白，四周透明透出页面；悬浮阴影不变", "• Floating capsule bottom bar: the capsule now has fully rounded ends (half-height radius) with 16dp side and 14dp bottom margins; transparent around and shows the page; floating shadow kept");
+        m.put("• 底栏回退到 1.8.493 原版液态玻璃胶囊样式，撤销 1.8.494–1.8.502 的底栏改版", "• Reverted the bottom bar to the original 1.8.493 liquid-glass capsule style, undoing the 1.8.494–1.8.502 bottom-bar redesign");
+        m.put("• 底栏胶囊换成白色圆角胶囊 + 选中图标蓝色圆钮凸起样式（图2 样式）；其余保持 1.8.493 原版", "• Bottom bar capsule now uses the white rounded capsule with a raised blue circle on the selected tab (the style in screenshot 2); everything else stays as in 1.8.493");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");

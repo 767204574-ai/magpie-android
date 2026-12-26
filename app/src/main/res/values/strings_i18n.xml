@@ -4105,4 +4105,15 @@
     <string name="i18n_4102" formatted="false">"• 修复英文模式下更新说明、菜单卡片小字、后台保活状态行等位置的中文残留与半翻：整句优先翻译，词典全部词条参与动态拼接兜底；更新说明不再先删项目符号再翻译，菜单卡片先翻译再缩短"</string>
     <string name="i18n_4103" formatted="false">"• 修正「SKILL技能」生硬英文页名为 Skills，并修正 npm 搜索提示的引号配对；网页注入的「原生菜单」按钮提示也会跟随 App 语言"</string>
     <string name="i18n_4104" formatted="false">"原生菜单"</string>
+    <string name="i18n_4105" formatted="false">"• 底栏换新设计：干净圆润的哑光白悬浮 Dock，不再透出底下文字；当前页图标变成蓝色圆钮向上凸起并带平滑切换动画，去掉压在底栏上方的白色渐隐雾罩"</string>
+    <string name="i18n_4106" formatted="false">"• 修复底栏白卡层级盖住图标和文字导致底栏空白的问题，正常显示选中图标凸起效果"</string>
+    <string name="i18n_4107" formatted="false">"• 底栏圆钮凸起幅度收小、尺寸更精致，不再顶到上方卡片；底栏下方恢复与页面底色一致、从下往上渐渐变淡的过渡遮罩，去掉底部白边"</string>
+    <string name="i18n_4108" formatted="false">"• 去掉底栏卡片 1dp 描边硬边和底部透出的白条：底栏下方恢复纯页面底色、上方柔和渐隐，过渡干净无痕"</string>
+    <string name="i18n_4109" formatted="false">"• 底栏下方过渡彻底恢复原版的 SURFACE 纯白渐隐遮罩（之前误改为灰蓝底色导致白卡底边切出硬线），底部与手势导航区完全融为一体"</string>
+    <string name="i18n_4110" formatted="false">"• 还原底栏原版的底部几何：bottomInset 90dp、底边距 8dp+导航条、左右 8dp、卡片阴影高度；底部渐隐层与原版完全一致，边界线消除"</string>
+    <string name="i18n_4111" formatted="false">"• 底栏改为无背景悬浮样式：去掉白色底卡和底部渐隐遮罩，只有图标和文字浮在页面上，内容一路铺到屏幕最底（沉浸）"</string>
+    <string name="i18n_4112" formatted="false">"• 恢复白色胶囊条底栏：胶囊背景保留，只把胶囊四周（气泡外区域）做成透明并一路铺到屏幕底边，不再垫渐隐遮罩"</string>
+    <string name="i18n_4113" formatted="false">"• 悬浮胶囊底栏：胶囊改全圆头（半高圆角），左右 16dp、底部 14dp 留白，四周透明透出页面；悬浮阴影不变"</string>
+    <string name="i18n_4114" formatted="false">"• 底栏回退到 1.8.493 原版液态玻璃胶囊样式，撤销 1.8.494–1.8.502 的底栏改版"</string>
+    <string name="i18n_4115" formatted="false">"• 底栏胶囊换成白色圆角胶囊 + 选中图标蓝色圆钮凸起样式（图2 样式）；其余保持 1.8.493 原版"</string>
 </resources>
