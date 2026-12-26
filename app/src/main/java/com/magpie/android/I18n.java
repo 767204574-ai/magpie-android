@@ -189,10 +189,13 @@ final class I18n {
         return m;
     }
 
+    private static boolean isHan(char c) {
+        return c >= 0x4e00 && c <= 0x9fff;
+    }
+
     private static boolean hasHan(String s) {
         for (int i = 0; i < s.length(); i++) {
-            char c = s.charAt(i);
-            if (c >= 0x4e00 && c <= 0x9fff) {
+            if (isHan(s.charAt(i))) {
                 return true;
             }
         }
@@ -258,11 +261,21 @@ final class I18n {
             String replacement = null;
             if (cands != null) {
                 for (Phrase p : cands) {
-                    if (z.startsWith(p.zh, i)) {
-                        matched = p.zh.length();
-                        replacement = p.en;
-                        break;
+                    if (!z.startsWith(p.zh, i)) {
+                        continue;
                     }
+                    // 单字中文词（是/否/关/开…）只有独立成词时才替换：
+                    // 否则会钻进「是否」「开启」这类词中间，翻出 “yes否” 这种残句。
+                    if (p.zh.length() == 1 && isHan(p.zh.charAt(0))) {
+                        boolean leftHan = i > 0 && isHan(z.charAt(i - 1));
+                        boolean rightHan = i + 1 < n && isHan(z.charAt(i + 1));
+                        if (leftHan || rightHan) {
+                            continue;
+                        }
+                    }
+                    matched = p.zh.length();
+                    replacement = p.en;
+                    break;
                 }
             }
             if (matched > 0) {

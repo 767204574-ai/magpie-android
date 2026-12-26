@@ -877,11 +877,11 @@ public final class MenuSheet {
 
     private static Map<String, Entry> buildPool(Activity act) {
         Map<String, Entry> pool = new LinkedHashMap<>();
-        pool.put(K_CONSOLE, mk(K_CONSOLE, "打开控制后台", "控制后台", "网页完整功能",
+        pool.put(K_CONSOLE, mkLocalized(K_CONSOLE, "打开控制后台", "控制后台", "网页完整功能",
                 R.drawable.ic_monitor_cog, null));
-        pool.put(K_SETTINGS, mk(K_SETTINGS, "设置", "设置", "全部功能入口",
+        pool.put(K_SETTINGS, mkLocalized(K_SETTINGS, "设置", "设置", "全部功能入口",
                 R.drawable.ic_settings, null));
-        pool.put(K_KEEPALIVE, mk(K_KEEPALIVE, "后台保活中心", "保活中心", "防杀后台守护",
+        pool.put(K_KEEPALIVE, mkLocalized(K_KEEPALIVE, "后台保活中心", "保活中心", "防杀后台守护",
                 R.drawable.ic_shield_check, null));
 
         List<MenuAllSheet.Item> cat = MenuAllSheet.catalog(act);
@@ -891,11 +891,19 @@ public final class MenuSheet {
             }
             String title = it.title == null ? it.key : it.title;
             String sub = MenuAllSheet.desc(it.key);
-            String tileSub = shortSub(sub);
-            String shortT = title.length() > 6 ? title.substring(0, 6) : title;
+            // 先把完整标题/描述翻译成所选语言，再按语言做短标题/小字：
+            // 先截断中文再查词典只能得到「从手机存储选文件夹或」这种半句，永远翻不出来。
+            String tileSub = shortSub(I18n.t(sub));
+            String shortT = shortTitle(I18n.t(title));
             pool.put(it.key, mk(it.key, title, shortT, tileSub, it.icon, it));
         }
         return pool;
+    }
+
+    /** 固定入口的短标题/小字同样先翻译再缩短（模式切换时保持与原有一致）。 */
+    private static Entry mkLocalized(String key, String title, String shortRaw, String subRaw,
+                                     int icon, MenuAllSheet.Item item) {
+        return mk(key, title, shortTitle(I18n.t(shortRaw)), shortSub(I18n.t(subRaw)), icon, item);
     }
 
     private static Entry mk(String key, String title, String shortT, String tileSub,
@@ -911,20 +919,40 @@ public final class MenuSheet {
         return e;
     }
 
+    private static String shortTitle(String s) {
+        if (s == null) {
+            return "";
+        }
+        String t = s.trim();
+        if (I18n.isEnglish()) {
+            // 英文单词不能按字数硬切；超出时交给单行 TextView 自己 ellipsize
+            return t;
+        }
+        return t.length() > 6 ? t.substring(0, 6) : t;
+    }
+
     private static String shortSub(String s) {
         if (s == null || s.isEmpty()) {
             return "";
         }
         String t = s.trim();
-        int cut = t.indexOf('：');
-        if (cut < 0) {
-            cut = t.indexOf('，');
-        }
-        if (cut < 0) {
-            cut = t.indexOf('(');
+        int cut = -1;
+        for (String sep : new String[]{"：", "，", "(", ":", ",", ";", "；"}) {
+            int idx = t.indexOf(sep);
+            if (idx > 0 && (cut < 0 || idx < cut)) {
+                cut = idx;
+            }
         }
         if (cut > 0) {
-            t = t.substring(0, cut);
+            t = t.substring(0, cut).trim();
+        }
+        if (I18n.isEnglish()) {
+            int limit = 28;
+            if (t.length() > limit) {
+                int sp = t.lastIndexOf(' ', limit);
+                t = (sp > 0 ? t.substring(0, sp) : t.substring(0, limit)).trim() + "…";
+            }
+            return t;
         }
         return t.length() > 10 ? t.substring(0, 10) : t;
     }

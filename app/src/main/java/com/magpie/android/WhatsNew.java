@@ -488,6 +488,11 @@ final class WhatsNew {
                 "• 移除概览页网关卡片里的「测速与健康」按钮（已由模型连通性卡片替代）",
                 "• 模型连通性卡片按参考 App 重做视觉：大号连通测试 / 流式探测按钮、节点搜索按钮、抽屉卡片选项与搜索框",
         });
+        NOTES.put(18493, new String[]{
+                "修复",
+                "• 修复英文模式下更新说明、菜单卡片小字、后台保活状态行等位置的中文残留与半翻：整句优先翻译，词典全部词条参与动态拼接兜底；更新说明不再先删项目符号再翻译，菜单卡片先翻译再缩短",
+                "• 修正「SKILL技能」生硬英文页名为 Skills，并修正 npm 搜索提示的引号配对；网页注入的「原生菜单」按钮提示也会跟随 App 语言",
+        });
         NOTES.put(18492, new String[]{
                 "调整",
                 "• 语言切换入口移到主菜单「设置」页：位于「App 设置」与「关于」之间，点击弹出三选一语言卡片，选择后立即生效",
@@ -1072,10 +1077,14 @@ final class WhatsNew {
                                 continue;
                             }
                             boolean isBullet = line.startsWith("•");
+                            // 整句先翻译，再拆项目符号。词典里的词条是带「• 」的整句；
+                            // 若先 substring(2) 再交给 u.text，整句查不到词条，只能走
+                            // 碎片兜底，翻出「Now: / Restore」这类残句。
+                            String shown = I18n.t(line);
                             if (!isBullet) {
                                 // 分类小标签：修复=绿，其它=主色浅底
                                 boolean fix = line.contains("修复") || line.contains("修");
-                                TextView tag = u.text(line, 10.5f,
+                                TextView tag = u.text(shown, 10.5f,
                                         fix ? M3.ON_TERTIARY_CONTAINER : M3.ON_PRIMARY_CONTAINER, true);
                                 tag.setTypeface(android.graphics.Typeface.create("sans-serif",
                                         android.graphics.Typeface.BOLD));
@@ -1088,7 +1097,9 @@ final class WhatsNew {
                                 tlp.bottomMargin = u.dp(7);
                                 list.addView(tag, tlp);
                             } else {
-                                String text = line.startsWith("• ") ? line.substring(2) : line.substring(1).trim();
+                                String text = shown.startsWith("• ") ? shown.substring(2)
+                                        : shown.startsWith("•") ? shown.substring(1).trim()
+                                        : shown;
                                 LinearLayout row = u.row();
                                 row.setGravity(android.view.Gravity.TOP);
                                 TextView dot = u.text("•", 13.5f, M3.PRIMARY, true);

@@ -375,7 +375,7 @@
     <string name="i18n_0372" formatted="false">"Enter a package name or github:owner/repo first"</string>
     <string name="i18n_0373" formatted="false">"npm search"</string>
     <string name="i18n_0374" formatted="false">"Import local plugin"</string>
-    <string name="i18n_0375" formatted="false">"npm search 「"</string>
+    <string name="i18n_0375" formatted="false">"npm search \""</string>
     <string name="i18n_0376" formatted="false">"Try another keyword, or enter a package name to install"</string>
     <string name="i18n_0377" formatted="false">"No results"</string>
     <string name="i18n_0378" formatted="false">"Loading plugin list…"</string>
@@ -444,7 +444,7 @@
     <string name="i18n_0441" formatted="false">"Plugin · "</string>
     <string name="i18n_0442" formatted="false">"Installed plugin · "</string>
     <string name="i18n_0443" formatted="false">"Installed ("</string>
-    <string name="i18n_0444" formatted="false">"No results for 「"</string>
+    <string name="i18n_0444" formatted="false">"No results for \""</string>
     <string name="i18n_0445" formatted="false">"Try another keyword, or paste an address + key to add directly."</string>
     <string name="i18n_0446" formatted="false">"Enter a keyword above first, then tap npm search"</string>
     <string name="i18n_0447" formatted="false">"Searching npm…"</string>
@@ -1753,7 +1753,7 @@
     <string name="i18n_1750" formatted="false">"Customize top bar"</string>
     <string name="i18n_1751" formatted="false">"Install Antigravity CLI"</string>
     <string name="i18n_1752" formatted="false">"MCP skill service"</string>
-    <string name="i18n_1753" formatted="false">"SKILL skills"</string>
+    <string name="i18n_1753" formatted="false">"Skills"</string>
     <string name="i18n_1754" formatted="false">"Toolbox"</string>
     <string name="i18n_1755" formatted="false">"Files &amp; storage"</string>
     <string name="i18n_1756" formatted="false">"Backup"</string>
@@ -3690,7 +3690,7 @@
     <string name="i18n_3687" formatted="false">"• Removed the \"Speed test &amp; health\" button from the gateway card on the Overview page (now replaced by the Model connectivity card)"</string>
     <string name="i18n_3688" formatted="false">"• Redesigned the Model connectivity card to match the reference app: large connectivity test / streaming probe buttons, node search button, drawer card options, and search box"</string>
     <string name="i18n_3689" formatted="false">"• Kernel updated to 0.1.7756; the Bundled Bun version now uses the matching 0.1.7756 kernel (bun 1.5.0)"</string>
-    <string name="i18n_3690" formatted="false">"• On the SKILL skills page, the search box and the two shortcut cards (\"GitHub link / Local import\") now scroll with the skill list, while the top title bar and the \"Skill store / Installed\" tabs stay fixed"</string>
+    <string name="i18n_3690" formatted="false">"• On the Skills page, the search box and the two shortcut cards (\"GitHub link / Local import\") now scroll with the skill list, while the top title bar and the \"Skill store / Installed\" tabs stay fixed"</string>
     <string name="i18n_3691" formatted="false">"• Fixed white screen in the \"Control panel\" after a kernel update: shows \"Starting gateway…\" while waiting for the gateway and hides it automatically once the page loads; if the port is open but the key hasn't been validated yet, it now reads back from the startup log to align"</string>
     <string name="i18n_3692" formatted="false">"• Fixed the top buttons and bottom \"Close\" being clipped when the Support the author dialog content was too tall: now a unified centered card dialog, content area height-limited and scrollable, Close button always fully visible"</string>
     <string name="i18n_3693" formatted="false">"• Fixed buttons possibly being obscured in the App update dialog: check results and auto-update prompts now use unified centered card dialogs, so buttons are no longer clipped and options are clearer"</string>
@@ -3699,9 +3699,9 @@
     <string name="i18n_3696" formatted="false">"• The \"Provider / Model\" filters on the Overview and Usage pages now expand in place downward: tapping opens the option panel right below the filter bar and pushes cards down, instead of showing a floating window"</string>
     <string name="i18n_3697" formatted="false">"• While expanded, you can switch directly between the two filters; tap again or tap \"Collapse\" to close; shows at most 6 full rows with in-panel scrolling; selecting an option collapses and refreshes"</string>
     <string name="i18n_3698" formatted="false">"• Fixed search box background being too close to the page background on the Settings and Skills pages — now white with a border; fixed English text being replaced by the system theme font and rendered in serif"</string>
-    <string name="i18n_3699" formatted="false">"• The SKILL skills page now supports tapping a skill card to view details: full description, source and install count, original/translated toggle; for installed skills you can view and copy the full SKILL.md text"</string>
+    <string name="i18n_3699" formatted="false">"• The Skills page now supports tapping a skill card to view details: full description, source and install count, original/translated toggle; for installed skills you can view and copy the full SKILL.md text"</string>
     <string name="i18n_3700" formatted="false">"• Added an \"Auto-translate\" switch and model selector next to \"Refresh\" in the top-right: choose to follow the most recently called model or pick any available model to translate English skill descriptions into Chinese"</string>
-    <string name="i18n_3701" formatted="false">"• Settings' \"Skills\" group has a new native \"SKILL skills\" page: browse and search the Magpie skill store, install with one tap, and view installed skills"</string>
+    <string name="i18n_3701" formatted="false">"• Settings' \"Skills\" group has a new native \"Skills\" page: browse and search the Magpie skill store, install with one tap, and view installed skills"</string>
     <string name="i18n_3702" formatted="false">"• Paste a GitHub link to automatically detect SKILL.md candidates in the repository and select them to install; supports local import of a zip archive or a skill folder"</string>
     <string name="i18n_3703" formatted="false">"• Fixed \"Toolbox\" appearing in the menu even when not checked in Custom menu: menu visibility and Custom menu checkmarks now sync both ways"</string>
     <string name="i18n_3704" formatted="false">"• Moved the menu's \"Custom layout\" button to the bottom of the list so it scrolls with the list instead of taking its own bottom bar; removed redundant explanatory text in Custom layout"</string>
@@ -3970,4 +3970,139 @@
     <string name="i18n_3967" formatted="false">"Settings now has a Language option: Follow system, 简体中文, or English. Switching takes effect immediately in the native UI; the web console still follows the language of the kernel web UI."</string>
     <string name="i18n_3968" formatted="false">"• Settings now has a Language option: Follow system, 简体中文, or English; switching takes effect immediately in the native UI"</string>
     <string name="i18n_3969" formatted="false">"• Native UI copy (including dialogs, notifications, the home-screen widget, and accessibility descriptions) is now localized in English; the web console still follows the language of the kernel web UI"</string>
+    <string name="i18n_3970" formatted="false">"Failed to read the existing ADB key, regenerating: "</string>
+    <string name="i18n_3971" formatted="false">"Failed to save the ADB key: "</string>
+    <string name="i18n_3972" formatted="false">"loadChinaMirror start, chinaMirror="</string>
+    <string name="i18n_3973" formatted="false">"GET /api/plugins returned = "</string>
+    <string name="i18n_3974" formatted="false">"GET /api/plugins threw an exception"</string>
+    <string name="i18n_3975" formatted="false">"Failed to parse mirror"</string>
+    <string name="i18n_3976" formatted="false">"Couldn't fetch /api/plugins; leaving the switch unchanged"</string>
+    <string name="i18n_3977" formatted="false">"Read failed: leaving the switch unchanged and not writing cache"</string>
+    <string name="i18n_3978" formatted="false">"UI setChecked("</string>
+    <string name="i18n_3979" formatted="false">"Thread body exception"</string>
+    <string name="i18n_3980" formatted="false">"Tap → write "</string>
+    <string name="i18n_3981" formatted="false">"Install failed: "</string>
+    <string name="i18n_3982" formatted="false">"Network/IO error: "</string>
+    <string name="i18n_3983" formatted="false">"Install failed (unknown): "</string>
+    <string name="i18n_3984" formatted="false">"Failed to restart app: "</string>
+    <string name="i18n_3985" formatted="false">"[Auto-revive] Kernel is in its boot/warm-up grace period; the alarm self-check will not restart it"</string>
+    <string name="i18n_3986" formatted="false">"[Auto-revive] Alarm probe got no response; handing off to the service self-check"</string>
+    <string name="i18n_3987" formatted="false">"[Auto-revive] Web port is still listening; handing off to the service self-check (not force-killing the kernel)"</string>
+    <string name="i18n_3988" formatted="false">"[Auto-revive] Two consecutive HTTP probes failed ("</string>
+    <string name="i18n_3989" formatted="false">"[Auto-revive] Kernel is still in its boot/warm-up grace period; not restarting"</string>
+    <string name="i18n_3990" formatted="false">"[Auto-revive] Kernel process is alive and the port is listening; treating it as busy rather than hung, not restarting"</string>
+    <string name="i18n_3991" formatted="false">"[Auto-revive] Less than 5 minutes since the last auto-restart; skipping this force-kill"</string>
+    <string name="i18n_3992" formatted="false">"[Auto-revive] Kernel process is alive but the port is unreachable; restarting it"</string>
+    <string name="i18n_3993" formatted="false">"Scheduled cleanup: "</string>
+    <string name="i18n_3994" formatted="false">" items, freed "</string>
+    <string name="i18n_3995" formatted="false">"B is occupied by a regular file: "</string>
+    <string name="i18n_3996" formatted="false">"Could not move B aside to "</string>
+    <string name="i18n_3997" formatted="false">"; aborting migration (data stays where it is)"</string>
+    <string name="i18n_3998" formatted="false">"Symlink failed and B could not be restored; staging directory still at: "</string>
+    <string name="i18n_3999" formatted="false">"Migration failed"</string>
+    <string name="i18n_4000" formatted="false">"Removed the symlink left by the previous version: "</string>
+    <string name="i18n_4001" formatted="false">"Verification failed after moving; keeping B. B="</string>
+    <string name="i18n_4002" formatted="false">"B was moved to "</string>
+    <string name="i18n_4003" formatted="false">" (could not be deleted; kept under a new name)"</string>
+    <string name="i18n_4004" formatted="false">"B could neither be deleted nor moved; left as is: "</string>
+    <string name="i18n_4005" formatted="false">"B was deleted and all data merged into A: "</string>
+    <string name="i18n_4006" formatted="false">"Failed to merge the full-version directories"</string>
+    <string name="i18n_4007" formatted="false">"Could not create the parent directory: "</string>
+    <string name="i18n_4008" formatted="false">"Symlink created: "</string>
+    <string name="i18n_4009" formatted="false">"Failed to create the symlink"</string>
+    <string name="i18n_4010" formatted="false">"Merge JSON: "</string>
+    <string name="i18n_4011" formatted="false">"Backed up the original file: "</string>
+    <string name="i18n_4012" formatted="false">"Merge "</string>
+    <string name="i18n_4013" formatted="false">": appended "</string>
+    <string name="i18n_4014" formatted="false">"Keep both: "</string>
+    <string name="i18n_4015" formatted="false">"Write-back failed: "</string>
+    <string name="i18n_4016" formatted="false">"Copy failed "</string>
+    <string name="i18n_4017" formatted="false">"Diagnostics port is up: "</string>
+    <string name="i18n_4018" formatted="false">"Diagnostics port failed to start: "</string>
+    <string name="i18n_4019" formatted="false">"accept failed: "</string>
+    <string name="i18n_4020" formatted="false">"Floating ball shown size="</string>
+    <string name="i18n_4021" formatted="false">"Keep-alive window shown "</string>
+    <string name="i18n_4022" formatted="false">"Posted the background restriction check guidance notification"</string>
+    <string name="i18n_4023" formatted="false">"Background "</string>
+    <string name="i18n_4024" formatted="false">" s, but already reminded recently; skipping"</string>
+    <string name="i18n_4025" formatted="false">" s later and returned; posted a recovery notification"</string>
+    <string name="i18n_4026" formatted="false">"Failed to post reminder notification: "</string>
+    <string name="i18n_4027" formatted="false">"Gateway ready, syncing LAN settings now="</string>
+    <string name="i18n_4028" formatted="false">"LAN sync succeeded want="</string>
+    <string name="i18n_4029" formatted="false">"LAN sync failed (attempt "</string>
+    <string name="i18n_4030" formatted="false">") want="</string>
+    <string name="i18n_4031" formatted="false">"LAN sync error (attempt "</string>
+    <string name="i18n_4032" formatted="false">"): "</string>
+    <string name="i18n_4033" formatted="false">"LAN sync still failed after 3 retries; marked as pending sync (will retry when the gateway is ready or when entering Settings)"</string>
+    <string name="i18n_4034" formatted="false">"Local proxy is up: http://127.0.0.1:"</string>
+    <string name="i18n_4035" formatted="false">"accept failed: "</string>
+    <string name="i18n_4036" formatted="false">"Local proxy stopped"</string>
+    <string name="i18n_4037" formatted="false">"Upstream "</string>
+    <string name="i18n_4038" formatted="false">" via "</string>
+    <string name="i18n_4039" formatted="false">"Connection closed: "</string>
+    <string name="i18n_4040" formatted="false">"Forwarding interrupted (no half-close): "</string>
+    <string name="i18n_4041" formatted="false">" failed: "</string>
+    <string name="i18n_4042" formatted="false">"Background page release timer started: "</string>
+    <string name="i18n_4043" formatted="false">"WebView renderer process ended (didCrash="</string>
+    <string name="i18n_4044" formatted="false">"); rebuilding"</string>
+    <string name="i18n_4045" formatted="false">"Background timeout: releasing WebView; the gateway keeps running"</string>
+    <string name="i18n_4046" formatted="false">"Failed to destroy WebView"</string>
+    <string name="i18n_4047" formatted="false">"Failed to rebuild WebView"</string>
+    <string name="i18n_4048" formatted="false">"loadUrl failed"</string>
+    <string name="i18n_4049" formatted="false">"Jump action failed ("</string>
+    <string name="i18n_4050" formatted="false">"Jumped to "</string>
+    <string name="i18n_4051" formatted="false">" (round "</string>
+    <string name="i18n_4052" formatted="false">" confirmed)"</string>
+    <string name="i18n_4053" formatted="false">"Verify jump failed ("</string>
+    <string name="i18n_4054" formatted="false">"Silent update check did not succeed: "</string>
+    <string name="i18n_4055" formatted="false">"Couldn't schedule the background task: "</string>
+    <string name="i18n_4056" formatted="false">"Gateway service couldn't start"</string>
+    <string name="i18n_4057" formatted="false">"Quota is still loading; ask again shortly"</string>
+    <string name="i18n_4058" formatted="false">"Import plugin failed: "</string>
+    <string name="i18n_4059" formatted="false">"Failed to open the confirmation dialog"</string>
+    <string name="i18n_4060" formatted="false">"Failed to read bgControl: "</string>
+    <string name="i18n_4061" formatted="false">"Failed to set unlimited: "</string>
+    <string name="i18n_4062" formatted="false">"su execution failed: "</string>
+    <string name="i18n_4063" formatted="false">"Failed to download APK: "</string>
+    <string name="i18n_4064" formatted="false">"Update package verification failed: "</string>
+    <string name="i18n_4065" formatted="false">"Failed to launch the installer: "</string>
+    <string name="i18n_4066" formatted="false">"Failed to check for app updates: "</string>
+    <string name="i18n_4067" formatted="false">"Ignoring non-https update source prefix: "</string>
+    <string name="i18n_4068" formatted="false">"requestPermission failed: "</string>
+    <string name="i18n_4069" formatted="false">"Shizuku authorization result: "</string>
+    <string name="i18n_4070" formatted="false">"Failed to register the authorization listener: "</string>
+    <string name="i18n_4071" formatted="false">"Shizuku exec failed: "</string>
+    <string name="i18n_4072" formatted="false">"Can't open Shizuku: "</string>
+    <string name="i18n_4073" formatted="false">"Silent audio keep-alive started"</string>
+    <string name="i18n_4074" formatted="false">"Failed to start silent audio keep-alive: "</string>
+    <string name="i18n_4075" formatted="false">"Silent audio keep-alive stopped"</string>
+    <string name="i18n_4076" formatted="false">"AudioTrack ready: STATIC 8000"</string>
+    <string name="i18n_4077" formatted="false">"AudioTrack ready: STATIC 44100"</string>
+    <string name="i18n_4078" formatted="false">"AudioTrack ready: STATIC 48000"</string>
+    <string name="i18n_4079" formatted="false">"AudioTrack ready: STREAM 44100"</string>
+    <string name="i18n_4080" formatted="false">"All AudioTrack attempts failed; switched to MediaPlayer + silent WAV"</string>
+    <string name="i18n_4081" formatted="false">" not initialized, state="</string>
+    <string name="i18n_4082" formatted="false">" write returned "</string>
+    <string name="i18n_4083" formatted="false">" state after play "</string>
+    <string name="i18n_4084" formatted="false">" threw: "</string>
+    <string name="i18n_4085" formatted="false">"MediaPlayer silent WAV failed: "</string>
+    <string name="i18n_4086" formatted="false">"Failed to post media notification: "</string>
+    <string name="i18n_4087" formatted="false">"Yielding: pausing silent playback (other music/call detected)"</string>
+    <string name="i18n_4088" formatted="false">"Resuming silent playback"</string>
+    <string name="i18n_4089" formatted="false">"Update failed"</string>
+    <string name="i18n_4090" formatted="false">"Failed to read local version: "</string>
+    <string name="i18n_4091" formatted="false">"Ignoring non-https kernel update source: "</string>
+    <string name="i18n_4092" formatted="false">"Update source "</string>
+    <string name="i18n_4093" formatted="false">"Fallback update source failed: "</string>
+    <string name="i18n_4094" formatted="false">"Backup failed; continuing with update: "</string>
+    <string name="i18n_4095" formatted="false">"Direct exec failed ("</string>
+    <string name="i18n_4096" formatted="false">"); falling back to linker64"</string>
+    <string name="i18n_4097" formatted="false">"• The language switch entry has moved to the main menu Settings page, between App settings and About; tap it to open a three-option language card and the change takes effect immediately"</string>
+    <string name="i18n_4098" formatted="false">"• The standalone language card in the old App settings page has been removed; the entry now lives in one place"</string>
+    <string name="i18n_4099" formatted="false">"• Fixed the control console showing “Starting gateway… not verified yet” on some devices/VPN setups: local loopback requests no longer go through the system HTTP proxy, and a lightweight endpoint is used for health checks"</string>
+    <string name="i18n_4100" formatted="false">"• Fixed Auto-revive falsely treating a starting kernel as “gateway not responding” and repeatedly killing it: added a startup grace period and a restart cooldown, and the kernel is no longer force-killed while its port is still listening"</string>
+    <string name="i18n_4101" formatted="false">"• The control console now shows a native loading hint while the page loads and hides it only after the first screen has actually rendered, removing the white screen during loading"</string>
+    <string name="i18n_4102" formatted="false">"• Fixed leftover Chinese and partial translations in English mode across update notes, menu card captions, background keep-alive status lines and more: whole sentences are translated first and every dictionary entry now participates in concatenation fallback; update notes no longer strip the bullet before translating, and menu cards translate before shortening"</string>
+    <string name="i18n_4103" formatted="false">"• Renamed the awkward English page title “SKILL skills” to “Skills”, fixed quote pairing in the npm search hint, and the injected “Native menu” button tooltip now follows the app language"</string>
+    <string name="i18n_4104" formatted="false">"Native menu"</string>
 </resources>

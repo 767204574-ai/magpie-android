@@ -1236,10 +1236,13 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
         if (web == null) {
             return;
         }
+        // 注入网页的按钮文字跟随 App 语言（网页自己的脚本不认识这几个字，不能靠 u.text）
+        final String menuLabel = I18n.t("原生菜单");
+        final String jsLabel = menuLabel == null ? "" : menuLabel.replace("\\", "\\\\").replace("'", "\\'");
         String js = "(function(){if(document.getElementById('magpie-native-menu-btn'))return;"
                 + "var b=document.createElement('button');b.id='magpie-native-menu-btn';b.type='button';"
                 + "b.className='icon';"
-                + "b.title='原生菜单';b.setAttribute('aria-label','原生菜单');"
+                + "b.title='" + jsLabel + "';b.setAttribute('aria-label','" + jsLabel + "');"
                 + "b.innerHTML='<svg viewBox=\"0 0 16 16\" width=\"15\" height=\"15\" aria-hidden=\"true\">'"
                 + "+'<path d=\"M2.75 7.2 8 2.75l5.25 4.45V13a.75.75 0 0 1-.75.75H3.5a.75.75 0 0 1-.75-.75Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>'"
                 + "+'<path d=\"M6.25 13.75v-4h3.5v4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>'"

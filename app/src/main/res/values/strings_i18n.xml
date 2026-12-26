@@ -3970,4 +3970,139 @@
     <string name="i18n_3967" formatted="false">"设置页新增「语言」：可以跟随系统、简体中文或 English。切换后原生界面立即生效；控制后台网页仍由内核网页决定语言。"</string>
     <string name="i18n_3968" formatted="false">"• 设置页新增「语言」：可跟随系统，或切换为简体中文 / English；切换后原生界面立即生效"</string>
     <string name="i18n_3969" formatted="false">"• 原生界面的界面文案（含弹窗、通知、桌面小部件与无障碍描述）已适配英文；控制后台网页仍由内核网页自己决定语言"</string>
+    <string name="i18n_3970" formatted="false">"读取已有 ADB 密钥失败，重新生成: "</string>
+    <string name="i18n_3971" formatted="false">"保存 ADB 密钥失败: "</string>
+    <string name="i18n_3972" formatted="false">"loadChinaMirror 开始, chinaMirror="</string>
+    <string name="i18n_3973" formatted="false">"GET /api/plugins 返回 = "</string>
+    <string name="i18n_3974" formatted="false">"GET /api/plugins 抛异常"</string>
+    <string name="i18n_3975" formatted="false">"解析 mirror 失败"</string>
+    <string name="i18n_3976" formatted="false">"拿不到 /api/plugins，保持开关原状"</string>
+    <string name="i18n_3977" formatted="false">"读取失败：保持开关原状、不写缓存"</string>
+    <string name="i18n_3978" formatted="false">"界面 setChecked("</string>
+    <string name="i18n_3979" formatted="false">"线程体异常"</string>
+    <string name="i18n_3980" formatted="false">"点击 → 写 "</string>
+    <string name="i18n_3981" formatted="false">"安装失败: "</string>
+    <string name="i18n_3982" formatted="false">"网络/IO 错误: "</string>
+    <string name="i18n_3983" formatted="false">"安装失败(未知): "</string>
+    <string name="i18n_3984" formatted="false">"重启 App 失败: "</string>
+    <string name="i18n_3985" formatted="false">"[自动恢复] 内核启动/预热宽限期内，闹钟自检不重启"</string>
+    <string name="i18n_3986" formatted="false">"[自动恢复] 闹钟探测无响应，交给服务自检"</string>
+    <string name="i18n_3987" formatted="false">"[自动恢复] 网页端口仍在监听，交由服务自检（不强制杀内核）"</string>
+    <string name="i18n_3988" formatted="false">"[自动恢复] 连续两次 HTTP 探测未通过（"</string>
+    <string name="i18n_3989" formatted="false">"[自动恢复] 内核仍在启动/预热宽限期，不重启"</string>
+    <string name="i18n_3990" formatted="false">"[自动恢复] 内核进程在、端口在监听，判定为繁忙而非假死，不重启"</string>
+    <string name="i18n_3991" formatted="false">"[自动恢复] 距上次自动重启不足 5 分钟，跳过本次强杀"</string>
+    <string name="i18n_3992" formatted="false">"[自动恢复] 内核进程还在且端口不通，重启它"</string>
+    <string name="i18n_3993" formatted="false">"定时清理: "</string>
+    <string name="i18n_3994" formatted="false">" 项, 释放 "</string>
+    <string name="i18n_3995" formatted="false">"B 被一个普通文件占着："</string>
+    <string name="i18n_3996" formatted="false">"无法把 B 暂存为 "</string>
+    <string name="i18n_3997" formatted="false">"，放弃迁移（数据保留原处）"</string>
+    <string name="i18n_3998" formatted="false">"软链失败且 B 无法恢复，暂存目录仍在："</string>
+    <string name="i18n_3999" formatted="false">"迁移失败"</string>
+    <string name="i18n_4000" formatted="false">"删掉上一版留下的软链："</string>
+    <string name="i18n_4001" formatted="false">"搬完后校验不通过，保留 B 不删。B="</string>
+    <string name="i18n_4002" formatted="false">"B 已挪到 "</string>
+    <string name="i18n_4003" formatted="false">"（删不掉，改名保留）"</string>
+    <string name="i18n_4004" formatted="false">"B 删不掉也挪不动，原样保留："</string>
+    <string name="i18n_4005" formatted="false">"B 已删除，数据全部并入 A："</string>
+    <string name="i18n_4006" formatted="false">"完整版目录合并失败"</string>
+    <string name="i18n_4007" formatted="false">"建不出父目录："</string>
+    <string name="i18n_4008" formatted="false">"已建软链 "</string>
+    <string name="i18n_4009" formatted="false">"建软链失败"</string>
+    <string name="i18n_4010" formatted="false">"合并 JSON："</string>
+    <string name="i18n_4011" formatted="false">"备份原文件："</string>
+    <string name="i18n_4012" formatted="false">"合并 "</string>
+    <string name="i18n_4013" formatted="false">"：追加 "</string>
+    <string name="i18n_4014" formatted="false">"保留双方："</string>
+    <string name="i18n_4015" formatted="false">"写回失败："</string>
+    <string name="i18n_4016" formatted="false">"复制失败 "</string>
+    <string name="i18n_4017" formatted="false">"诊断端口起来了: "</string>
+    <string name="i18n_4018" formatted="false">"诊断端口起不来: "</string>
+    <string name="i18n_4019" formatted="false">"accept 断了: "</string>
+    <string name="i18n_4020" formatted="false">"悬浮球已显示 size="</string>
+    <string name="i18n_4021" formatted="false">"保活窗口已显示 "</string>
+    <string name="i18n_4022" formatted="false">"已发后台限制检查引导通知"</string>
+    <string name="i18n_4023" formatted="false">"后台 "</string>
+    <string name="i18n_4024" formatted="false">" 秒，但近期已提醒过，跳过"</string>
+    <string name="i18n_4025" formatted="false">" 秒后回来，已发补救通知"</string>
+    <string name="i18n_4026" formatted="false">"发提醒通知失败: "</string>
+    <string name="i18n_4027" formatted="false">"网关就绪对齐局域网 now="</string>
+    <string name="i18n_4028" formatted="false">"局域网同步成功 want="</string>
+    <string name="i18n_4029" formatted="false">"局域网同步失败(第"</string>
+    <string name="i18n_4030" formatted="false">"次) want="</string>
+    <string name="i18n_4031" formatted="false">"局域网同步异常(第"</string>
+    <string name="i18n_4032" formatted="false">"次)："</string>
+    <string name="i18n_4033" formatted="false">"局域网同步重试 3 次仍失败，标记待同步（网关就绪/进设置页会再补）"</string>
+    <string name="i18n_4034" formatted="false">"本地代理起来了：http://127.0.0.1:"</string>
+    <string name="i18n_4035" formatted="false">"accept 失败: "</string>
+    <string name="i18n_4036" formatted="false">"本地代理停了"</string>
+    <string name="i18n_4037" formatted="false">"上游 "</string>
+    <string name="i18n_4038" formatted="false">" 走 "</string>
+    <string name="i18n_4039" formatted="false">"一条连接结束: "</string>
+    <string name="i18n_4040" formatted="false">"转发中断（不半关闭）: "</string>
+    <string name="i18n_4041" formatted="false">" 失败: "</string>
+    <string name="i18n_4042" formatted="false">"后台页面释放计时开始："</string>
+    <string name="i18n_4043" formatted="false">"WebView 渲染进程结束（didCrash="</string>
+    <string name="i18n_4044" formatted="false">"），准备重建"</string>
+    <string name="i18n_4045" formatted="false">"后台超时，释放 WebView；网关继续运行"</string>
+    <string name="i18n_4046" formatted="false">"销毁 WebView 失败"</string>
+    <string name="i18n_4047" formatted="false">"重建 WebView 失败"</string>
+    <string name="i18n_4048" formatted="false">"loadUrl 失败"</string>
+    <string name="i18n_4049" formatted="false">"跳转动作失败("</string>
+    <string name="i18n_4050" formatted="false">"已跳到 "</string>
+    <string name="i18n_4051" formatted="false">"（第 "</string>
+    <string name="i18n_4052" formatted="false">" 轮确认）"</string>
+    <string name="i18n_4053" formatted="false">"校验跳转失败("</string>
+    <string name="i18n_4054" formatted="false">"静默检查更新没成功: "</string>
+    <string name="i18n_4055" formatted="false">"后台任务没排上: "</string>
+    <string name="i18n_4056" formatted="false">"网关服务起不来"</string>
+    <string name="i18n_4057" formatted="false">"额度还在读，稍后再问"</string>
+    <string name="i18n_4058" formatted="false">"导入插件失败: "</string>
+    <string name="i18n_4059" formatted="false">"打开确认框失败"</string>
+    <string name="i18n_4060" formatted="false">"读 bgControl 失败: "</string>
+    <string name="i18n_4061" formatted="false">"设为无限制失败: "</string>
+    <string name="i18n_4062" formatted="false">"su 执行失败: "</string>
+    <string name="i18n_4063" formatted="false">"下载 APK 失败: "</string>
+    <string name="i18n_4064" formatted="false">"更新包校验不通过: "</string>
+    <string name="i18n_4065" formatted="false">"拉起安装器失败: "</string>
+    <string name="i18n_4066" formatted="false">"检查壳更新失败: "</string>
+    <string name="i18n_4067" formatted="false">"忽略非 https 的更新源前缀: "</string>
+    <string name="i18n_4068" formatted="false">"requestPermission 失败: "</string>
+    <string name="i18n_4069" formatted="false">"Shizuku 授权结果: "</string>
+    <string name="i18n_4070" formatted="false">"注册授权监听失败: "</string>
+    <string name="i18n_4071" formatted="false">"Shizuku exec 失败: "</string>
+    <string name="i18n_4072" formatted="false">"打不开 Shizuku: "</string>
+    <string name="i18n_4073" formatted="false">"静音音频保活已启动"</string>
+    <string name="i18n_4074" formatted="false">"启动静音音频保活失败："</string>
+    <string name="i18n_4075" formatted="false">"静音音频保活已停止"</string>
+    <string name="i18n_4076" formatted="false">"AudioTrack 就绪：STATIC 8000"</string>
+    <string name="i18n_4077" formatted="false">"AudioTrack 就绪：STATIC 44100"</string>
+    <string name="i18n_4078" formatted="false">"AudioTrack 就绪：STATIC 48000"</string>
+    <string name="i18n_4079" formatted="false">"AudioTrack 就绪：STREAM 44100"</string>
+    <string name="i18n_4080" formatted="false">"AudioTrack 全部失败，已改用 MediaPlayer + 静音 WAV"</string>
+    <string name="i18n_4081" formatted="false">" 未初始化，state="</string>
+    <string name="i18n_4082" formatted="false">" write 返回 "</string>
+    <string name="i18n_4083" formatted="false">" play 后状态 "</string>
+    <string name="i18n_4084" formatted="false">" 抛异常："</string>
+    <string name="i18n_4085" formatted="false">"MediaPlayer 静音 WAV 失败："</string>
+    <string name="i18n_4086" formatted="false">"媒体通知发送失败："</string>
+    <string name="i18n_4087" formatted="false">"避让：暂停静音播放（检测到其它音乐/通话）"</string>
+    <string name="i18n_4088" formatted="false">"恢复静音播放"</string>
+    <string name="i18n_4089" formatted="false">"更新失败"</string>
+    <string name="i18n_4090" formatted="false">"读本机版本失败: "</string>
+    <string name="i18n_4091" formatted="false">"忽略非 https 的内核更新源: "</string>
+    <string name="i18n_4092" formatted="false">"更新源 "</string>
+    <string name="i18n_4093" formatted="false">"备用更新源失败: "</string>
+    <string name="i18n_4094" formatted="false">"备份失败，继续更新: "</string>
+    <string name="i18n_4095" formatted="false">"直接 exec 失败（"</string>
+    <string name="i18n_4096" formatted="false">"），改走 linker64"</string>
+    <string name="i18n_4097" formatted="false">"• 语言切换入口移到主菜单「设置」页：位于「App 设置」与「关于」之间，点击弹出三选一语言卡片，选择后立即生效"</string>
+    <string name="i18n_4098" formatted="false">"• 原「App 设置」页面里的独立语言卡片已移除，入口集中在一处"</string>
+    <string name="i18n_4099" formatted="false">"• 修复部分机型/VPN 环境下控制后台一直显示「正在启动网关…还没通过校验」：本机接口请求不再走系统 HTTP 代理，并改用轻量接口探活"</string>
+    <string name="i18n_4100" formatted="false">"• 修复自动恢复误判「网关无响应」反复杀掉正在启动的内核：增加启动宽限期与重启冷却，端口仍在监听时不再强杀内核"</string>
+    <string name="i18n_4101" formatted="false">"• 控制后台加载期间显示原生加载提示，直到页面首屏真正画出后才隐藏，消除加载期白屏"</string>
+    <string name="i18n_4102" formatted="false">"• 修复英文模式下更新说明、菜单卡片小字、后台保活状态行等位置的中文残留与半翻：整句优先翻译，词典全部词条参与动态拼接兜底；更新说明不再先删项目符号再翻译，菜单卡片先翻译再缩短"</string>
+    <string name="i18n_4103" formatted="false">"• 修正「SKILL技能」生硬英文页名为 Skills，并修正 npm 搜索提示的引号配对；网页注入的「原生菜单」按钮提示也会跟随 App 语言"</string>
+    <string name="i18n_4104" formatted="false">"原生菜单"</string>
 </resources>
