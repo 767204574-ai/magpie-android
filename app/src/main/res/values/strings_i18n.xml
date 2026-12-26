@@ -4119,4 +4119,5 @@
     <string name="i18n_4116" formatted="false">"• 底栏胶囊改全圆头（27dp 圆角）并去掉卡片 elevation 阴影，消除角落阴影和边界线"</string>
     <string name="i18n_4117" formatted="false">"• 底部渐隐罩颜色改页面底色 pageBg，白胶囊重新与背景区分开（不靠描边/阴影）"</string>
     <string name="i18n_4118" formatted="false">"• 按预览稿对齐胶囊样式：圆角 42、恢复柔和投影、胶囊内部改哑光白（SURFACE_CONTAINER_LOWEST）"</string>
+    <string name="i18n_4119" formatted="false">"• 去掉底栏底部白色分界线：去掉胶囊投影，胶囊与页面之间用页面底色的渐变淡遮罩过渡；胶囊圆角改小（18）"</string>
 </resources>
