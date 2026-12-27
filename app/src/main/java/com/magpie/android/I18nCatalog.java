@@ -4319,6 +4319,8 @@ final class I18nCatalog {
         m.put("• 用量筛选现在同时作用于「最近请求」明细，不会再显示别的供应商/模型；脱敏总开关保存失败后控件也能重新操作", R.string.i18n_4235);
         m.put("• ZIP 恢复纳入维护互斥，系统备份还原同时确认网关与网页端口都释放才继续；归档未完成事务在网关启动前自动恢复", R.string.i18n_4236);
         m.put("• 修复回到前台后仍显示「启动中」不重新探测、固定暗色主题文字对比和纯货币余额标签等审查遗留问题", R.string.i18n_4237);
+        m.put("• 修复内置 Bun 数据迁移：同 scope 不同子包不再被整层跳过，复制失败会保留旧目录并中止删除", R.string.i18n_4238);
+        m.put("• 修复路由历史请求迟到后覆盖当前实时页的问题：切换标签后旧请求的回调不再改页面", R.string.i18n_4239);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -8627,6 +8629,8 @@ final class I18nCatalog {
         m.put("• 用量筛选现在同时作用于「最近请求」明细，不会再显示别的供应商/模型；脱敏总开关保存失败后控件也能重新操作", "• Usage filters now also apply to the Recent requests list, so rows from other providers or models are no longer shown; the masking master switch can be used again after a save failure");
         m.put("• ZIP 恢复纳入维护互斥，系统备份还原同时确认网关与网页端口都释放才继续；归档未完成事务在网关启动前自动恢复", "• ZIP restore now uses the maintenance lease; system backup restore confirms both gateway and web ports are released before continuing; an unfinished archive transaction is recovered before the gateway starts");
         m.put("• 修复回到前台后仍显示「启动中」不重新探测、固定暗色主题文字对比和纯货币余额标签等审查遗留问题", "• Fixed more review items: the foreground header no longer stays on “Starting…” without rechecking, fixed-dark theme text contrast, and the currency-only balance label");
+        m.put("• 修复内置 Bun 数据迁移：同 scope 不同子包不再被整层跳过，复制失败会保留旧目录并中止删除", "• Bun data migration: different packages under the same npm scope are no longer skipped; a copy failure preserves the old directory and stops deletion");
+        m.put("• 修复路由历史请求迟到后覆盖当前实时页的问题：切换标签后旧请求的回调不再改页面", "• Fixed late route-history responses overwriting the live page after switching tabs: stale callbacks can no longer draw over the current view");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");

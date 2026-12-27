@@ -188,7 +188,12 @@ final class DataDirMigration {
 
             // ④ / ⑤ 需要搬运：先把 B 并进 A（json 按键并集、jsonl 追加、
             //        其余保留双方），**合并完成且软链建成之后**才删 B。
+            mergeFailed = false;
             mergeInto(b, a);
+            if (mergeFailed) {
+                Log.w(TAG, "合并有读取/复制失败，保留 B 原目录，不建链不删除");
+                return Result.FAILED;
+            }
 
             // 建链前必须清掉 B 的原目录（软链要求目标不存在）
             File keep = null;
@@ -251,7 +256,12 @@ final class DataDirMigration {
 
             // ③ B 有数据 → 搬进 A
             Fingerprint before = fingerprint(b);
+            mergeFailed = false;
             mergeInto(b, a);
+            if (mergeFailed) {
+                Log.w(TAG, "合并有读取/复制失败，保留 B 原目录，不删除");
+                return Result.FAILED;
+            }
 
             // ④ 校验：A 必须覆盖 B 的全部内容
             Fingerprint after = fingerprint(a);
@@ -426,6 +436,8 @@ final class DataDirMigration {
                 || name.startsWith("vision-") || name.startsWith("honer-probe");
     }
 
+    private static volatile boolean mergeFailed;
+
     private static void mergeInto(File from, File to) {
         if (from == null || to == null || !from.isDirectory()) {
             return;
@@ -450,10 +462,7 @@ final class DataDirMigration {
                 // plugins/node_modules 下每个子目录就是一个包：两边同名的包
                 // 直接保留 A 的（版本可能不同，A 是当前在用的那份），
                 // 只把 A 没有的包整目录搬过去。避免 4726 次逐文件比对。
-                if (k.getParentFile() != null && "node_modules".equals(k.getParentFile().getName())
-                        && dst.isDirectory()) {
-                    continue;
-                }
+                // 同 scope 下还可能有不同的子包：递归比对，不再整层跳过。
                 mergeInto(k, dst);
             } else if (!dst.exists()) {
                 copyFile(k, dst);
@@ -646,6 +655,7 @@ final class DataDirMigration {
             }
             out.flush();
         } catch (Exception e) {
+            mergeFailed = true;
             Log.w(TAG, "复制失败 " + src.getName() + "：" + e.getMessage());
         }
     }

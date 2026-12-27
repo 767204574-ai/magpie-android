@@ -46,6 +46,8 @@ final class TraceLog {
     private final List<String[]> days = new ArrayList<>();  // [day, requests]
     /** 当前选中的标签：null=实时，否则是日期。 */
     private String selected;
+    /** 每次切换标签递增，迟到的历史回调不得覆盖当前画面。 */
+    private int dayGen;
 
     /** 实时的最近若干条。 */
     private JSONArray liveRoutes = new JSONArray();
@@ -210,6 +212,7 @@ final class TraceLog {
             if (day == null ? selected == null : day.equals(selected)) {
                 return;
             }
+            dayGen++;
             selected = day;
             paintTabs();
             if (day == null) {
@@ -288,6 +291,7 @@ final class TraceLog {
     }
 
     private void loadDay(final String day) {
+        final int myGen = ++dayGen;
         list.removeAllViews();
         TextView loading = ui.text("正在读取 " + day + " 的记录…", Ui.SP_CAPTION,
                 M3.ON_SURFACE_VARIANT, false);
@@ -299,6 +303,7 @@ final class TraceLog {
                     "/api/gateway/history?day=" + android.net.Uri.encode(day), 8000, 25000);
             if (!r.ok()) {
                 host.post(() -> {
+                    if (myGen != dayGen || selected == null || !day.equals(selected)) return;
                     list.removeAllViews();
                     TextView t = ui.text("读不到这一天的记录：" + r.why(), 11.5f,
                             M3.ERROR, false);
@@ -326,6 +331,7 @@ final class TraceLog {
             } catch (Throwable t) {
                 final String msg = t.getMessage() == null ? t.toString() : t.getMessage();
                 host.post(() -> {
+                    if (myGen != dayGen || selected == null || !day.equals(selected)) return;
                     list.removeAllViews();
                     TextView e = ui.text("记录解析失败：" + msg, Ui.SP_CAPTION, M3.ERROR, false);
                     e.setPadding(0, ui.dp(16), 0, 0);
@@ -334,6 +340,7 @@ final class TraceLog {
                 return;
             }
             host.post(() -> {
+                if (myGen != dayGen || selected == null || !day.equals(selected)) return;
                 list.removeAllViews();
                 if (last.length() == 0) {
                     TextView t = ui.text("这一天没有记录", Ui.SP_CAPTION,

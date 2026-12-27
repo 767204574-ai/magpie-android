@@ -4238,4 +4238,6 @@
     <string name="i18n_4235" formatted="false">"• Usage filters now also apply to the Recent requests list, so rows from other providers or models are no longer shown; the masking master switch can be used again after a save failure"</string>
     <string name="i18n_4236" formatted="false">"• ZIP restore now uses the maintenance lease; system backup restore confirms both gateway and web ports are released before continuing; an unfinished archive transaction is recovered before the gateway starts"</string>
     <string name="i18n_4237" formatted="false">"• Fixed more review items: the foreground header no longer stays on “Starting…” without rechecking, fixed-dark theme text contrast, and the currency-only balance label"</string>
+    <string name="i18n_4238" formatted="false">"• Bun data migration: different packages under the same npm scope are no longer skipped; a copy failure preserves the old directory and stops deletion"</string>
+    <string name="i18n_4239" formatted="false">"• Fixed late route-history responses overwriting the live page after switching tabs: stale callbacks can no longer draw over the current view"</string>
 </resources>

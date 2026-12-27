@@ -4238,4 +4238,6 @@
     <string name="i18n_4235" formatted="false">"• 用量筛选现在同时作用于「最近请求」明细，不会再显示别的供应商/模型；脱敏总开关保存失败后控件也能重新操作"</string>
     <string name="i18n_4236" formatted="false">"• ZIP 恢复纳入维护互斥，系统备份还原同时确认网关与网页端口都释放才继续；归档未完成事务在网关启动前自动恢复"</string>
     <string name="i18n_4237" formatted="false">"• 修复回到前台后仍显示「启动中」不重新探测、固定暗色主题文字对比和纯货币余额标签等审查遗留问题"</string>
+    <string name="i18n_4238" formatted="false">"• 修复内置 Bun 数据迁移：同 scope 不同子包不再被整层跳过，复制失败会保留旧目录并中止删除"</string>
+    <string name="i18n_4239" formatted="false">"• 修复路由历史请求迟到后覆盖当前实时页的问题：切换标签后旧请求的回调不再改页面"</string>
 </resources>
