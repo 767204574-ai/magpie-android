@@ -2432,6 +2432,13 @@ final class NativePageMasking extends NativePage {
 
         final android.widget.TextView lv = styleSandboxResultCard(leftCard, M3.PRIMARY, L("发送给上游的安全文本", "Safe text sent upstream"));
         final android.widget.TextView rv = styleSandboxResultCard(rightCard, M3.TERTIARY, L("客户端收到的还原明文", "Restored text received locally"));
+        LinearLayout.LayoutParams clpRow = new LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        clpRow.topMargin = ui.dp(8);
+        cards.setLayoutParams(clpRow);
+        cards.addView(leftCard);
+        cards.addView(rightCard);
         body.addView(cards);
 
         final boolean[] expanded = {true};

@@ -4289,4 +4289,5 @@
     <string name="i18n_4286" formatted="false">"• Personal data category items (SSN, passport, IBAN and the other 8) now show or hide with the Mask personal data switch, matching the web UI"</string>
     <string name="i18n_4287" formatted="false">"• Fixed deleting a masking word being saved without redrawing the list (showed saved while the old word stayed visible until reopening): the word list now refreshes immediately on success"</string>
     <string name="i18n_4288" formatted="false">"• Fixed excessive bottom whitespace and the dark-gray navigation bar strip below the Masking Settings sheet: now uses an immersive light background flush to the bottom gesture bar with only real bottom/IME insets instead of adding navigation_bar_height twice"</string>
+    <string name="i18n_4289" formatted="false">"• Fixed the two sandbox result cards (safe text sent upstream / restored text received locally) not appearing after running the simulation: they were never added to the horizontal row container"</string>
 </resources>
