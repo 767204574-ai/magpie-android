@@ -4165,4 +4165,30 @@
     <string name="i18n_4162" formatted="false">"⚠ 本次不创建备份，将删除所选类别的全部历史记录（不只是所选天数之前的）。删除后无法找回。"</string>
     <string name="i18n_4163" formatted="false">"直接清理全部历史记录（"</string>
     <string name="i18n_4164" formatted="false">"• 「用量与脱敏历史记录」原按钮下方新增「直接清理全部历史记录（不按所选时间）」按钮：无视保留天数，按当前勾选类别清掉全部历史，同样需要 5 秒倒计时确认后才会执行"</string>
+    <string name="i18n_4165" formatted="false">"不删数据"</string>
+    <string name="i18n_4166" formatted="false">"把超过保留天数的旧用量记录移入内核官方归档目录 usage-archive/，不写入 Download，也不删除任何记录。"</string>
+    <string name="i18n_4167" formatted="false">"保留最近（更早的进归档）"</string>
+    <string name="i18n_4168" formatted="false">"当前活跃文件 usage.jsonl"</string>
+    <string name="i18n_4169" formatted="false">"已有归档分片 usage-archive/"</string>
+    <string name="i18n_4170" formatted="false">"本次预计归档（早于保留天数）"</string>
+    <string name="i18n_4171" formatted="false">"正在归档（网关短暂重启中）…"</string>
+    <string name="i18n_4172" formatted="false">"自动按时间归档"</string>
+    <string name="i18n_4173" formatted="false">"默认关闭；开启后按下方时机自动检查"</string>
+    <string name="i18n_4174" formatted="false">"上次自动归档执行"</string>
+    <string name="i18n_4175" formatted="false">"还没执行过"</string>
+    <string name="i18n_4176" formatted="false">"下次回前台即可检查"</string>
+    <string name="i18n_4177" formatted="false">"下次可检查时间"</string>
+    <string name="i18n_4178" formatted="false">"下次可检查时间（当前关闭）"</string>
+    <string name="i18n_4179" formatted="false">"放哪"</string>
+    <string name="i18n_4180" formatted="false">"移到 data/usage-archive/ 成为下一号分片（内核会自动压缩成 .gz）。"</string>
+    <string name="i18n_4181" formatted="false">"能看吗"</string>
+    <string name="i18n_4182" formatted="false">"能。概览「30 天 / 全部」会自动连归档一起读，统计不减少；平时看「今天 / 7 天」时只读活跃数据，速度更快。"</string>
+    <string name="i18n_4183" formatted="false">"与下方「历史记录」不同：那里是按天删数据；这里只是搬家归档，数据永远还在。"</string>
+    <string name="i18n_4184" formatted="false">"归档时需短暂停止并重启网关（约几秒），期间请求会中断一下，建议避开正在运行的任务。"</string>
+    <string name="i18n_4185" formatted="false">"手动：点上方按钮立即执行。自动：App 启动或回到前台时检查，任意 24 小时内最多 3 次（两次间隔至少 30 分钟）；查到确有超期旧数据才归档，没有则不重启网关。"</string>
+    <string name="i18n_4186" formatted="false">"自定义归档保留天数"</string>
+    <string name="i18n_4187" formatted="false">"本次预计移入归档"</string>
+    <string name="i18n_4188" formatted="false">"执行时需要短暂停止并重启网关（约几秒），期间模型请求会中断一下。完成后索引会自动重建（首次读取略慢几秒）。"</string>
+    <string name="i18n_4189" formatted="false">"• 「存储与缓存」在「自动清理」上方新增「用量日志按时间归档」卡片：按 3/7/14/30 天或自定义天数，把旧记录移入内核官方 usage-archive/ 分片（不删数据、不写 Download），概览选 30 天/全部仍能自动统计到"</string>
+    <string name="i18n_4190" formatted="false">"• 支持「自动按时间归档」开关：App 启动或回到前台时检查，任意 24 小时内最多 3 次（两次至少间隔 30 分钟）；只有查到确有超期旧数据才停网关几秒执行归档，无旧数据则不重启网关"</string>
 </resources>

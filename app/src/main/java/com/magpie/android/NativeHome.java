@@ -802,6 +802,8 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
         // 补一条「为什么刚才卡」的提醒；时间戳为 0 时什么都不做。
         if (!dashboard) {
             FreezeGuard.checkAfterReturn(this, Prefs.freezeLeftAt(this));
+            // 自动用量归档：App 启动或回到前台检查一次（内部限频：24h 最多 3 次、间隔 ≥30 分钟）
+            UsageArchive.autoCheckIfDue(this);
         }
         // 前台才起这两条定时器：顶栏状态点每 2 秒、页面数据每 40 秒。
         // 放在 onResume 里成对启停，后台就一次唤醒都没有。

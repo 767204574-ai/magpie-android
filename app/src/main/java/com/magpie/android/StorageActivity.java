@@ -71,6 +71,8 @@ public class StorageActivity extends I18nActivity {
     private boolean selMaskHist = true;
     private boolean histBackup = true;
     private long usageTotal, usageClean, maskTotal, maskClean;
+    private UsageArchive.Info archInfo;
+    private boolean archiveRunning;
     private TextView histSummaryTv;
     private TextView histBtnTv;
     private LinearLayout histBtnBox;
@@ -209,6 +211,11 @@ public class StorageActivity extends I18nActivity {
                 dataBucket = Math.max(0, totalDataDir - totalCacheDir);
                 totalAll = cacheBucket + kernelBucket + dataBucket;
 
+                try {
+                    archInfo = UsageArchive.scan(this, UsageArchive.keepDays(this));
+                } catch (Throwable t) {
+                    archInfo = null;
+                }
                 long[] us = CacheCleaner.historySizeForKind(this, 1, kd);
                 usageTotal = us[0]; usageClean = us[1];
                 long[] ms = CacheCleaner.historySizeForKind(this, 2, kd);
@@ -301,6 +308,7 @@ public class StorageActivity extends I18nActivity {
     private void renderAll() {
         content.removeAllViews();
         content.addView(buildOverviewCard());
+        content.addView(buildArchiveCard());
         content.addView(buildAutoCard());
         content.addView(buildCacheListCard());
         content.addView(buildHistoryCard());
@@ -415,6 +423,159 @@ public class StorageActivity extends I18nActivity {
             listBtnBox.setEnabled(can);
         }
         updateHistorySummary();
+    }
+
+    private LinearLayout buildArchiveCard() {
+        LinearLayout c = card();
+        final int kd = UsageArchive.keepDays(this);
+        LinearLayout head = ui.row();
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.addView(ui.text(L("用量日志按时间归档", "Time-based usage archiving"), 14.5f, M3.ON_SURFACE, true), ui.weight(1));
+        TextView tag = ui.text(L("不删数据", "No data loss"), 10.5f, M3.ON_TERTIARY_CONTAINER, true);
+        tag.setBackground(ui.round(ui.col(M3.TERTIARY_CONTAINER), 6f));
+        tag.setPadding(ui.dp(7), ui.dp(2), ui.dp(7), ui.dp(2));
+        head.addView(tag);
+        c.addView(head);
+
+        c.addView(ui.text(L("把超过保留天数的旧用量记录移入内核官方归档目录 usage-archive/，不写入 Download，也不删除任何记录。",
+                "Moves records older than retention into the kernel's official usage-archive/ folder — never written to Download and nothing is deleted."),
+                11, M3.ON_SURFACE_VARIANT, false), ui.matchWrap(8));
+
+        TextView keepLabel = ui.text(L("保留最近（更早的进归档）", "Keep active for (older moves to archive)"), 11.5f, M3.ON_SURFACE, true);
+        c.addView(keepLabel, ui.matchWrap(2));
+        LinearLayout segs = ui.row();
+        int[] vals = {3, 7, 14, 30, 0};
+        String[] labels = {L("3 天", "3d"), L("7 天", "7d"), L("14 天", "14d"), L("30 天", "30d"), L("自定义", "Custom")};
+        for (int i = 0; i < vals.length; i++) {
+            final int v = vals[i];
+            boolean on = v > 0 ? kd == v : (kd != 3 && kd != 7 && kd != 14 && kd != 30);
+            TextView seg = segPill(v == 0 && on ? kd + L(" 天", "d") : labels[i], on);
+            seg.setOnClickListener(x -> {
+                if (archiveRunning) return;
+                if (v > 0) {
+                    UsageArchive.setKeepDays(this, v);
+                    refreshAllKeepPosition();
+                } else {
+                    showArchiveDaysSheet(kd);
+                }
+            });
+            segs.addView(seg, segLp(i));
+        }
+        c.addView(segs, ui.matchWrap(8));
+
+        UsageArchive.Info inf = archInfo;
+        long activeB = inf != null ? inf.activeBytes : 0;
+        long cutB = inf != null ? inf.cutoffBytes : 0;
+        long partB = inf != null ? inf.archiveSizeOnDisk : 0;
+        int partN = inf != null ? inf.partCount : 0;
+
+        c.addView(kvRow(L("当前活跃文件 usage.jsonl", "Active file usage.jsonl"), CacheCleaner.human(activeB)));
+        c.addView(kvRow(L("已有归档分片 usage-archive/", "Existing archive parts"), partN + L(" 个 · ", " parts · ") + CacheCleaner.human(partB)));
+        c.addView(kvRow(L("本次预计归档（早于保留天数）", "Estimated to archive"), cutB > 0 ? "≈ " + CacheCleaner.human(cutB) : "0 B", M3.PRIMARY));
+
+        LinearLayout runBtn = primaryBtn("", M3.PRIMARY, v -> {
+            if (archiveRunning) return;
+            showRunArchiveConfirm(kd);
+        });
+        ((TextView) runBtn.getChildAt(0)).setText(archiveRunning
+                ? L("正在归档（网关短暂重启中）…", "Archiving (gateway restarting)…")
+                : (cutB > 0 ? L("立即按 ", "Archive now · keep ") + kd + L(" 天归档（可移 ", "d (" )
+                    + CacheCleaner.human(cutB) + L("）", ")") + (I18n.isEnglish() ? "" : "") : L("立即按 ", "Archive now · keep ") + kd + L(" 天归档（不删数据）", "d (no data loss)")));
+        runBtn.setEnabled(!archiveRunning);
+        runBtn.setAlpha(archiveRunning ? 0.55f : 1f);
+        c.addView(runBtn, btnLp(10));
+
+        // 自动按时间归档
+        LinearLayout autoRow = ui.row();
+        autoRow.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout mid = ui.column();
+        mid.addView(ui.text(L("自动按时间归档", "Auto time-based archiving"), 12.5f, M3.ON_SURFACE, true));
+        mid.addView(ui.text(L("默认关闭；开启后按下方时机自动检查", "Off by default; checked automatically"), 10.5f, M3.ON_SURFACE_VARIANT, false), ui.matchWrap(2));
+        autoRow.addView(mid, ui.weight(1));
+        Switch sw = new Switch(this);
+        boolean autoOn = UsageArchive.autoEnabled(this);
+        sw.setChecked(autoOn);
+        sw.setOnCheckedChangeListener((b, on) -> {
+            UsageArchive.setAutoEnabled(this, on);
+            refreshAllKeepPosition();
+        });
+        autoRow.addView(sw);
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        alp.topMargin = ui.dp(10);
+        autoRow.setLayoutParams(alp);
+        c.addView(autoRow);
+
+        c.addView(kvRow(L("上次自动归档执行", "Last auto archive"),
+                UsageArchive.lastRunTs(this) == 0 ? L("还没执行过", "Never")
+                        : new SimpleDateFormat("MM-dd HH:mm", Locale.US).format(new Date(UsageArchive.lastRunTs(this)))));
+        long nextTs = UsageArchive.nextAutoCheckTs(this);
+        String nextS = nextTs <= System.currentTimeMillis() + 60_000L
+                ? L("下次回前台即可检查", "Next time you return to app")
+                : new SimpleDateFormat("MM-dd HH:mm", Locale.US).format(new Date(nextTs)) + L(" 之后回前台时", " (when returning to app)");
+        c.addView(kvRow(autoOn ? L("下次可检查时间", "Next eligible check") : L("下次可检查时间（当前关闭）", "Next check (currently off)"), nextS));
+
+        c.addView(noteBox(new String[][]{
+                {L("放哪", "Where"), "info", L("移到 data/usage-archive/ 成为下一号分片（内核会自动压缩成 .gz）。", "Becomes the next numbered part in data/usage-archive/ (the kernel compresses it to .gz automatically).")},
+                {L("能看吗", "Visible"), "ok", L("能。概览「30 天 / 全部」会自动连归档一起读，统计不减少；平时看「今天 / 7 天」时只读活跃数据，速度更快。", "Yes. \u201c30 days / All\u201d reads archive too so stats stay complete; \u201cToday / 7 days\u201d only reads active data, faster.")},
+                {L("区别", "Diff"), "warn", L("与下方「历史记录」不同：那里是按天删数据；这里只是搬家归档，数据永远还在。", "Unlike history cleanup below which deletes records, this only moves them — data is never deleted.")},
+                {L("注意", "Note"), "no", L("归档时需短暂停止并重启网关（约几秒），期间请求会中断一下，建议避开正在运行的任务。", "Archiving briefly stops and restarts the gateway (a few seconds), interrupting requests briefly.")},
+                {L("何时跑", "When"), "info", L("手动：点上方按钮立即执行。自动：App 启动或回到前台时检查，任意 24 小时内最多 3 次（两次间隔至少 30 分钟）；查到确有超期旧数据才归档，没有则不重启网关。", "Manual: tap the button above. Auto: checks when app starts or returns to foreground, at most 3 times per 24h (30 min apart); only archives (restarts gateway) when older data exists.")}
+        }));
+        return c;
+    }
+
+    private void showArchiveDaysSheet(int curDays) {
+        final EditText input = new EditText(this);
+        input.setInputType(InputType.TYPE_CLASS_NUMBER);
+        input.setText(String.valueOf(curDays));
+        input.setSelection(input.getText().length());
+        input.setTextColor(ui.col(M3.ON_SURFACE));
+        input.setTextSize(18);
+        input.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        input.setBackground(ui.roundStroke(ui.polishedCardFill(), 12f, ui.col(M3.PRIMARY), 1.4f));
+        input.setPadding(ui.dp(14), ui.dp(12), ui.dp(14), ui.dp(12));
+
+        SheetPanel.show(this, ui, L("自定义归档保留天数", "Custom archive retention"),
+                L("设置 usage.jsonl 保留最近多少天的记录（1–365 天），更早的移入 usage-archive，不删数据。",
+                        "Days to keep active in usage.jsonl (1–365). Older records move to usage-archive without being deleted."),
+                (list, dlg) -> {
+                    list.addView(input, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                    list.addView(sheetButtons(L("取消", "Cancel"), L("保存", "Save"), false, dlg, () -> {
+                        try {
+                            int v = Integer.parseInt(input.getText().toString().trim());
+                            v = Math.max(1, Math.min(365, v));
+                            UsageArchive.setKeepDays(this, v);
+                        } catch (Exception ignored) {
+                        }
+                        refreshAllKeepPosition();
+                    }));
+                });
+    }
+
+    private void showRunArchiveConfirm(final int kd) {
+        long cutB = archInfo != null ? archInfo.cutoffBytes : 0;
+        SheetPanel.show(this, ui, L("按 ", "Archive by ") + kd + L(" 天执行归档", " days retention"),
+                L("不删数据 · 记录移入 usage-archive · 30 天/全部统计仍能读到",
+                        "No data deleted · moved to usage-archive · still counted in 30-day / All stats"),
+                (list, dlg) -> {
+                    LinearLayout info = innerCard();
+                    info.addView(kvRow(L("本次预计移入归档", "To move into archive"), cutB > 0 ? "≈ " + CacheCleaner.human(cutB) : "0 B"));
+                    info.addView(ui.text(L("超过 ", "Older than ") + kd + L(" 天的记录会移入 data/usage-archive/，剩下的保留在 usage.jsonl。",
+                            "Records older than " + kd + " days move to data/usage-archive/; the rest stays in usage.jsonl."),
+                            11, M3.ON_SURFACE_VARIANT, false), ui.matchWrap(2));
+                    list.addView(info, cardInSheetLp());
+                    list.addView(plainTipBox(L("执行时需要短暂停止并重启网关（约几秒），期间模型请求会中断一下。完成后索引会自动重建（首次读取略慢几秒）。",
+                            "The gateway stops and restarts briefly (a few seconds), interrupting requests briefly. Indexes rebuild automatically."), false));
+                    list.addView(sheetButtons(L("取消", "Cancel"), L("立即归档", "Archive now"), false, dlg, () -> {
+                        archiveRunning = true;
+                        refreshAllKeepPosition();
+                        UsageArchive.runArchive(this, kd, false, (ok, msg, moved) -> {
+                            archiveRunning = false;
+                            I18n.toast(this, ok ? msg : ("归档未完成：" + msg), android.widget.Toast.LENGTH_LONG).show();
+                            scanAndRender();
+                        });
+                    }), cardInSheetLp(12));
+                });
     }
 
     private LinearLayout buildAutoCard() {

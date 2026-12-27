@@ -4165,4 +4165,30 @@
     <string name="i18n_4162" formatted="false">"No backup will be created. ALL history in the ticked types will be deleted (not just older than retention). Cannot be recovered."</string>
     <string name="i18n_4163" formatted="false">"Delete all history ("</string>
     <string name="i18n_4164" formatted="false">"• Added a \"Delete all history (ignores retention)\" button below the original one in Usage &amp; masking history: ignores retention, deletes all history in the ticked types, with the same 5-second countdown confirmation"</string>
+    <string name="i18n_4165" formatted="false">"No data loss"</string>
+    <string name="i18n_4166" formatted="false">"Moves records older than retention into the kernel's official usage-archive/ folder — never written to Download and nothing is deleted."</string>
+    <string name="i18n_4167" formatted="false">"Keep active for (older moves to archive)"</string>
+    <string name="i18n_4168" formatted="false">"Active file usage.jsonl"</string>
+    <string name="i18n_4169" formatted="false">"Existing archive parts"</string>
+    <string name="i18n_4170" formatted="false">"Estimated to archive"</string>
+    <string name="i18n_4171" formatted="false">"Archiving (gateway restarting)…"</string>
+    <string name="i18n_4172" formatted="false">"Auto time-based archiving"</string>
+    <string name="i18n_4173" formatted="false">"Off by default; checked automatically"</string>
+    <string name="i18n_4174" formatted="false">"Last auto archive"</string>
+    <string name="i18n_4175" formatted="false">"Never"</string>
+    <string name="i18n_4176" formatted="false">"Next time you return to app"</string>
+    <string name="i18n_4177" formatted="false">"Next eligible check"</string>
+    <string name="i18n_4178" formatted="false">"Next check (currently off)"</string>
+    <string name="i18n_4179" formatted="false">"Where"</string>
+    <string name="i18n_4180" formatted="false">"Becomes the next numbered part in data/usage-archive/ (the kernel compresses it to .gz automatically)."</string>
+    <string name="i18n_4181" formatted="false">"Visible"</string>
+    <string name="i18n_4182" formatted="false">"Yes. \"30 days / All\" reads archive too so stats stay complete; \"Today / 7 days\" only reads active data, faster."</string>
+    <string name="i18n_4183" formatted="false">"Unlike history cleanup below which deletes records, this only moves them — data is never deleted."</string>
+    <string name="i18n_4184" formatted="false">"Archiving briefly stops and restarts the gateway (a few seconds), interrupting requests briefly."</string>
+    <string name="i18n_4185" formatted="false">"Manual: tap the button above. Auto: checks when app starts or returns to foreground, at most 3 times per 24h (30 min apart); only archives (restarts gateway) when older data exists."</string>
+    <string name="i18n_4186" formatted="false">"Custom archive retention"</string>
+    <string name="i18n_4187" formatted="false">"To move into archive"</string>
+    <string name="i18n_4188" formatted="false">"The gateway stops and restarts briefly (a few seconds), interrupting requests briefly. Indexes rebuild automatically."</string>
+    <string name="i18n_4189" formatted="false">"• New \"Time-based usage archiving\" card above Auto-cleanup in Storage &amp; Cache: move older records into the kernel's official usage-archive/ parts by days (no data loss, no Download files); 30-day / All stats still count them"</string>
+    <string name="i18n_4190" formatted="false">"• Supports Auto time-based archiving: checks when the app starts or returns to foreground, at most 3 times per 24 hours (at least 30 min apart); only restarts the gateway briefly to archive when older data actually exists"</string>
 </resources>

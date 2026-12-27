@@ -1345,7 +1345,7 @@ final class CacheCleaner {
     }
 
     /** 从 jsonl 一行里抠 "t":"ISO" 的时间，失败返回 0。 */
-    private static long parseLineTime(String line) {
+    static long parseLineTime(String line) {
         int i = line.indexOf("\"t\"");
         if (i < 0) {
             return 0;

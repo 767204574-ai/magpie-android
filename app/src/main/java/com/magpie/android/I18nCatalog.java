@@ -4243,6 +4243,32 @@ final class I18nCatalog {
         m.put("⚠ 本次不创建备份，将删除所选类别的全部历史记录（不只是所选天数之前的）。删除后无法找回。", R.string.i18n_4162);
         m.put("直接清理全部历史记录（", R.string.i18n_4163);
         m.put("• 「用量与脱敏历史记录」原按钮下方新增「直接清理全部历史记录（不按所选时间）」按钮：无视保留天数，按当前勾选类别清掉全部历史，同样需要 5 秒倒计时确认后才会执行", R.string.i18n_4164);
+        m.put("不删数据", R.string.i18n_4165);
+        m.put("把超过保留天数的旧用量记录移入内核官方归档目录 usage-archive/，不写入 Download，也不删除任何记录。", R.string.i18n_4166);
+        m.put("保留最近（更早的进归档）", R.string.i18n_4167);
+        m.put("当前活跃文件 usage.jsonl", R.string.i18n_4168);
+        m.put("已有归档分片 usage-archive/", R.string.i18n_4169);
+        m.put("本次预计归档（早于保留天数）", R.string.i18n_4170);
+        m.put("正在归档（网关短暂重启中）…", R.string.i18n_4171);
+        m.put("自动按时间归档", R.string.i18n_4172);
+        m.put("默认关闭；开启后按下方时机自动检查", R.string.i18n_4173);
+        m.put("上次自动归档执行", R.string.i18n_4174);
+        m.put("还没执行过", R.string.i18n_4175);
+        m.put("下次回前台即可检查", R.string.i18n_4176);
+        m.put("下次可检查时间", R.string.i18n_4177);
+        m.put("下次可检查时间（当前关闭）", R.string.i18n_4178);
+        m.put("放哪", R.string.i18n_4179);
+        m.put("移到 data/usage-archive/ 成为下一号分片（内核会自动压缩成 .gz）。", R.string.i18n_4180);
+        m.put("能看吗", R.string.i18n_4181);
+        m.put("能。概览「30 天 / 全部」会自动连归档一起读，统计不减少；平时看「今天 / 7 天」时只读活跃数据，速度更快。", R.string.i18n_4182);
+        m.put("与下方「历史记录」不同：那里是按天删数据；这里只是搬家归档，数据永远还在。", R.string.i18n_4183);
+        m.put("归档时需短暂停止并重启网关（约几秒），期间请求会中断一下，建议避开正在运行的任务。", R.string.i18n_4184);
+        m.put("手动：点上方按钮立即执行。自动：App 启动或回到前台时检查，任意 24 小时内最多 3 次（两次间隔至少 30 分钟）；查到确有超期旧数据才归档，没有则不重启网关。", R.string.i18n_4185);
+        m.put("自定义归档保留天数", R.string.i18n_4186);
+        m.put("本次预计移入归档", R.string.i18n_4187);
+        m.put("执行时需要短暂停止并重启网关（约几秒），期间模型请求会中断一下。完成后索引会自动重建（首次读取略慢几秒）。", R.string.i18n_4188);
+        m.put("• 「存储与缓存」在「自动清理」上方新增「用量日志按时间归档」卡片：按 3/7/14/30 天或自定义天数，把旧记录移入内核官方 usage-archive/ 分片（不删数据、不写 Download），概览选 30 天/全部仍能自动统计到", R.string.i18n_4189);
+        m.put("• 支持「自动按时间归档」开关：App 启动或回到前台时检查，任意 24 小时内最多 3 次（两次至少间隔 30 分钟）；只有查到确有超期旧数据才停网关几秒执行归档，无旧数据则不重启网关", R.string.i18n_4190);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -8476,6 +8502,32 @@ final class I18nCatalog {
         m.put("⚠ 本次不创建备份，将删除所选类别的全部历史记录（不只是所选天数之前的）。删除后无法找回。", "No backup will be created. ALL history in the ticked types will be deleted (not just older than retention). Cannot be recovered.");
         m.put("直接清理全部历史记录（", "Delete all history (");
         m.put("• 「用量与脱敏历史记录」原按钮下方新增「直接清理全部历史记录（不按所选时间）」按钮：无视保留天数，按当前勾选类别清掉全部历史，同样需要 5 秒倒计时确认后才会执行", "• Added a \"Delete all history (ignores retention)\" button below the original one in Usage & masking history: ignores retention, deletes all history in the ticked types, with the same 5-second countdown confirmation");
+        m.put("不删数据", "No data loss");
+        m.put("把超过保留天数的旧用量记录移入内核官方归档目录 usage-archive/，不写入 Download，也不删除任何记录。", "Moves records older than retention into the kernel's official usage-archive/ folder — never written to Download and nothing is deleted.");
+        m.put("保留最近（更早的进归档）", "Keep active for (older moves to archive)");
+        m.put("当前活跃文件 usage.jsonl", "Active file usage.jsonl");
+        m.put("已有归档分片 usage-archive/", "Existing archive parts");
+        m.put("本次预计归档（早于保留天数）", "Estimated to archive");
+        m.put("正在归档（网关短暂重启中）…", "Archiving (gateway restarting)…");
+        m.put("自动按时间归档", "Auto time-based archiving");
+        m.put("默认关闭；开启后按下方时机自动检查", "Off by default; checked automatically");
+        m.put("上次自动归档执行", "Last auto archive");
+        m.put("还没执行过", "Never");
+        m.put("下次回前台即可检查", "Next time you return to app");
+        m.put("下次可检查时间", "Next eligible check");
+        m.put("下次可检查时间（当前关闭）", "Next check (currently off)");
+        m.put("放哪", "Where");
+        m.put("移到 data/usage-archive/ 成为下一号分片（内核会自动压缩成 .gz）。", "Becomes the next numbered part in data/usage-archive/ (the kernel compresses it to .gz automatically).");
+        m.put("能看吗", "Visible");
+        m.put("能。概览「30 天 / 全部」会自动连归档一起读，统计不减少；平时看「今天 / 7 天」时只读活跃数据，速度更快。", "Yes. \"30 days / All\" reads archive too so stats stay complete; \"Today / 7 days\" only reads active data, faster.");
+        m.put("与下方「历史记录」不同：那里是按天删数据；这里只是搬家归档，数据永远还在。", "Unlike history cleanup below which deletes records, this only moves them — data is never deleted.");
+        m.put("归档时需短暂停止并重启网关（约几秒），期间请求会中断一下，建议避开正在运行的任务。", "Archiving briefly stops and restarts the gateway (a few seconds), interrupting requests briefly.");
+        m.put("手动：点上方按钮立即执行。自动：App 启动或回到前台时检查，任意 24 小时内最多 3 次（两次间隔至少 30 分钟）；查到确有超期旧数据才归档，没有则不重启网关。", "Manual: tap the button above. Auto: checks when app starts or returns to foreground, at most 3 times per 24h (30 min apart); only archives (restarts gateway) when older data exists.");
+        m.put("自定义归档保留天数", "Custom archive retention");
+        m.put("本次预计移入归档", "To move into archive");
+        m.put("执行时需要短暂停止并重启网关（约几秒），期间模型请求会中断一下。完成后索引会自动重建（首次读取略慢几秒）。", "The gateway stops and restarts briefly (a few seconds), interrupting requests briefly. Indexes rebuild automatically.");
+        m.put("• 「存储与缓存」在「自动清理」上方新增「用量日志按时间归档」卡片：按 3/7/14/30 天或自定义天数，把旧记录移入内核官方 usage-archive/ 分片（不删数据、不写 Download），概览选 30 天/全部仍能自动统计到", "• New \"Time-based usage archiving\" card above Auto-cleanup in Storage & Cache: move older records into the kernel's official usage-archive/ parts by days (no data loss, no Download files); 30-day / All stats still count them");
+        m.put("• 支持「自动按时间归档」开关：App 启动或回到前台时检查，任意 24 小时内最多 3 次（两次至少间隔 30 分钟）；只有查到确有超期旧数据才停网关几秒执行归档，无旧数据则不重启网关", "• Supports Auto time-based archiving: checks when the app starts or returns to foreground, at most 3 times per 24 hours (at least 30 min apart); only restarts the gateway briefly to archive when older data actually exists");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");
@@ -8485,6 +8537,8 @@ final class I18nCatalog {
         m.put("—— 运行状态 ——\n", "—— Running state ——\n");
         m.put("# 进程名对照（pid -> name）\n", "# Process name map (pid -> name)\n");
         m.put("== data 根下的文件 ==\n", "== Files in data root ==\n");
+    }
+    private static void fillPhrases21(HashMap<String, String> m) {
         m.put("== cache/（> 1MB 的条目）==\n", "== cache/ (entries > 1MB) ==\n");
         m.put("== routing/（每日路由记录）==\n", "== routing/ (daily routing records) ==\n");
         m.put("（没有 magpie-bun 进程）\n", "(no magpie-bun process)\n");
@@ -8511,8 +8565,6 @@ final class I18nCatalog {
         m.put("后台策略：", "Background policy: ");
         m.put("最近日志：", "Recent log: ");
         m.put("守护脚本：跳过（权限未授权）", "Guard script: skipped (not authorized)");
-    }
-    private static void fillPhrases21(HashMap<String, String> m) {
         m.put("请确认网关正在运行，然后重新打开本页。", "Make sure the gateway is running, then reopen this page.");
         m.put("输出速度 ", "Output speed ");
         m.put("可点「更换更新源」换镜像后重试。", "Tap 'Change update source' to switch mirrors and try again.");
