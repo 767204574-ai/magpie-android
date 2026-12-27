@@ -4290,4 +4290,6 @@
     <string name="i18n_4287" formatted="false">"• 修复脱敏设置里删除脱敏词后实际已删但列表未实时刷新（显示状态已保存、旧词仍在原处，需重进才消失）的问题：删除保存成功后立即重绘词列表"</string>
     <string name="i18n_4288" formatted="false">"• 修复脱敏设置弹层底部留白过多及底部露出深灰色导航条的问题：改为沉浸式浅色底贴合屏幕底部手势条，只保留真实底部/键盘 inset，不再重复叠加导航栏高度"</string>
     <string name="i18n_4289" formatted="false">"• 修复实时隐私脱敏沙盒点「模拟脱敏与还原流」后下方两张结果卡（发送给上游的安全文本 / 客户端收到的还原明文）不显示的问题：子卡片漏加进横向容器"</string>
+    <string name="i18n_4290" formatted="false">"• 桌面图标换新：采用「白边贴纸 · 描边萌鹊」卡通设计（圆胖小喜鹊配橙色小嘴和干净长尾巴），替换自适应图标背景/前景与旧版圆角图标"</string>
+    <string name="i18n_4291" formatted="false">"• 版本号规则启用本地 -dev.N：本地测试用 1.8.542-dev.N 不占用正式号，versionCode 带 dev 序号可正常覆盖安装"</string>
 </resources>

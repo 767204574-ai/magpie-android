@@ -4290,4 +4290,6 @@
     <string name="i18n_4287" formatted="false">"• Fixed deleting a masking word being saved without redrawing the list (showed saved while the old word stayed visible until reopening): the word list now refreshes immediately on success"</string>
     <string name="i18n_4288" formatted="false">"• Fixed excessive bottom whitespace and the dark-gray navigation bar strip below the Masking Settings sheet: now uses an immersive light background flush to the bottom gesture bar with only real bottom/IME insets instead of adding navigation_bar_height twice"</string>
     <string name="i18n_4289" formatted="false">"• Fixed the two sandbox result cards (safe text sent upstream / restored text received locally) not appearing after running the simulation: they were never added to the horizontal row container"</string>
+    <string name="i18n_4290" formatted="false">"• New launcher icon: sticker-style outline cartoon magpie (plump body, orange beak and clean long tail); replaced adaptive background/foreground and legacy icons"</string>
+    <string name="i18n_4291" formatted="false">"• Local dev versioning enabled: local builds use 1.8.542-dev.N with a dev-aware versionCode that installs over previous builds without bumping release numbers"</string>
 </resources>

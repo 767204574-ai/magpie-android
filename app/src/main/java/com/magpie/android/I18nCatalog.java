@@ -4371,6 +4371,8 @@ final class I18nCatalog {
         m.put("• 修复脱敏设置里删除脱敏词后实际已删但列表未实时刷新（显示状态已保存、旧词仍在原处，需重进才消失）的问题：删除保存成功后立即重绘词列表", R.string.i18n_4287);
         m.put("• 修复脱敏设置弹层底部留白过多及底部露出深灰色导航条的问题：改为沉浸式浅色底贴合屏幕底部手势条，只保留真实底部/键盘 inset，不再重复叠加导航栏高度", R.string.i18n_4288);
         m.put("• 修复实时隐私脱敏沙盒点「模拟脱敏与还原流」后下方两张结果卡（发送给上游的安全文本 / 客户端收到的还原明文）不显示的问题：子卡片漏加进横向容器", R.string.i18n_4289);
+        m.put("• 桌面图标换新：采用「白边贴纸 · 描边萌鹊」卡通设计（圆胖小喜鹊配橙色小嘴和干净长尾巴），替换自适应图标背景/前景与旧版圆角图标", R.string.i18n_4290);
+        m.put("• 版本号规则启用本地 -dev.N：本地测试用 1.8.542-dev.N 不占用正式号，versionCode 带 dev 序号可正常覆盖安装", R.string.i18n_4291);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -8731,6 +8733,8 @@ final class I18nCatalog {
         m.put("• 修复脱敏设置里删除脱敏词后实际已删但列表未实时刷新（显示状态已保存、旧词仍在原处，需重进才消失）的问题：删除保存成功后立即重绘词列表", "• Fixed deleting a masking word being saved without redrawing the list (showed saved while the old word stayed visible until reopening): the word list now refreshes immediately on success");
         m.put("• 修复脱敏设置弹层底部留白过多及底部露出深灰色导航条的问题：改为沉浸式浅色底贴合屏幕底部手势条，只保留真实底部/键盘 inset，不再重复叠加导航栏高度", "• Fixed excessive bottom whitespace and the dark-gray navigation bar strip below the Masking Settings sheet: now uses an immersive light background flush to the bottom gesture bar with only real bottom/IME insets instead of adding navigation_bar_height twice");
         m.put("• 修复实时隐私脱敏沙盒点「模拟脱敏与还原流」后下方两张结果卡（发送给上游的安全文本 / 客户端收到的还原明文）不显示的问题：子卡片漏加进横向容器", "• Fixed the two sandbox result cards (safe text sent upstream / restored text received locally) not appearing after running the simulation: they were never added to the horizontal row container");
+        m.put("• 桌面图标换新：采用「白边贴纸 · 描边萌鹊」卡通设计（圆胖小喜鹊配橙色小嘴和干净长尾巴），替换自适应图标背景/前景与旧版圆角图标", "• New launcher icon: sticker-style outline cartoon magpie (plump body, orange beak and clean long tail); replaced adaptive background/foreground and legacy icons");
+        m.put("• 版本号规则启用本地 -dev.N：本地测试用 1.8.542-dev.N 不占用正式号，versionCode 带 dev 序号可正常覆盖安装", "• Local dev versioning enabled: local builds use 1.8.542-dev.N with a dev-aware versionCode that installs over previous builds without bumping release numbers");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");
