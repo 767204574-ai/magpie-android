@@ -488,6 +488,10 @@ final class WhatsNew {
                 "• 移除概览页网关卡片里的「测速与健康」按钮（已由模型连通性卡片替代）",
                 "• 模型连通性卡片按参考 App 重做视觉：大号连通测试 / 流式探测按钮、节点搜索按钮、抽屉卡片选项与搜索框",
         });
+        NOTES.put(18517, new String[]{
+                "调整",
+                "• 账号页签到站旁的小眼睛挪到最左（原签到站位），无外框只一个眼睛；已打码时图标换成带斜杠的 eye-off；签到站移到中间",
+        });
         NOTES.put(18516, new String[]{
                 "修复",
                 "• 修复「自动签到」弹窗的开关点不动：代码 new 的 SwitchPill(CompoundButton) 没设 clickable，补上 setClickable(true)+setFocusable(true)",

@@ -904,17 +904,14 @@ final class PolishedViews {
         stlp.leftMargin = ui.dp(7);
         barRow.addView(st, stlp);
 
-        LinearLayout wb = btnFixed(ui, "签到站", 68, 30, v -> onWbCenter.run());
-        barRow.addView(wb);
-        // 账号打码小眼睛：签到站旁边，点一下 toggle 账号页面的账号名打码
+        // 账号打码小眼睛：放最左（原签到站的位置），无外框只一个眼睛；打码时用带斜杠的 eye-off
         final boolean maskedNow = Prefs.accountsMasked(ui.ctx);
         LinearLayout eye = ui.row();
         eye.setGravity(Gravity.CENTER);
-        eye.setBackground(ui.roundStroke(ui.polishedCardFill(), 10f, ui.polishedLine(), 1f));
-        eye.addView(ui.icon(R.drawable.ic_eye,
-                maskedNow ? M3.PRIMARY : M3.ON_SURFACE_VARIANT, 18));
-        LinearLayout.LayoutParams eylp = new LinearLayout.LayoutParams(ui.dp(34), ui.dp(30));
-        eylp.leftMargin = ui.dp(6);
+        eye.setBackground(null);
+        eye.addView(ui.icon(maskedNow ? R.drawable.ic_eye_off : R.drawable.ic_eye,
+                maskedNow ? M3.PRIMARY : M3.ON_SURFACE_VARIANT, 20));
+        LinearLayout.LayoutParams eylp = new LinearLayout.LayoutParams(ui.dp(30), ui.dp(30));
         eye.setLayoutParams(eylp);
         eye.setClickable(true);
         eye.setFocusable(true);
@@ -922,6 +919,11 @@ final class PolishedViews {
         Motion.press(eye, 0.97f, false);
         eye.setOnClickListener(v -> { if (onAccountMask != null) onAccountMask.run(); });
         barRow.addView(eye);
+
+        LinearLayout wb = btnFixed(ui, "签到站", 68, 30, v -> onWbCenter.run());
+        LinearLayout.LayoutParams wblp = new LinearLayout.LayoutParams(ui.dp(68), ui.dp(30));
+        wblp.leftMargin = ui.dp(6);
+        barRow.addView(wb, wblp);
         LinearLayout set = btnFixed(ui, "设置", 68, 30, v -> onCheckinSettings.run());
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(ui.dp(68), ui.dp(30));
         slp.leftMargin = ui.dp(8);

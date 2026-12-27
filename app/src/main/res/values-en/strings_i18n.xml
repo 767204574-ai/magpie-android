@@ -4131,4 +4131,5 @@
     <string name="i18n_4128" formatted="false">"• Fixed \"no testable account\" in the model connectivity test for key-based providers (e.g. rely): /api/served/check only supports account-based sources; when accounts is empty, it now falls back to a real request through the gateway"</string>
     <string name="i18n_4129" formatted="false">"• Fixed the dead switches in the Auto check-in dialog: the code-created SwitchPill (a CompoundButton) never set clickable; added setClickable(true)+setFocusable(true)"</string>
     <string name="i18n_4130" formatted="false">"• New account-masking eye next to “Check-in center” on the Accounts page: tap to mask account names on the page with a “Accounts masked” toast (tap again to unmask)"</string>
+    <string name="i18n_4131" formatted="false">"• The account-masking eye moved to the far left (where 签到站 was), borderless bare eye; when masked it becomes a slashed eye-off icon; 签到站 moved to the middle"</string>
 </resources>
