@@ -4363,6 +4363,9 @@ final class I18nCatalog {
         m.put("• 脱敏设置补齐网页「隐私与安全」里的开关：保留密钥格式、11 类个人信息细分开关（SSN/护照/IBAN/生日/MAC/序列号/统一社会信用代码/主目录用户名/用户名和主机名/公网 IP/云存储桶）、脱敏词不区分大小写与仅完整单词匹配", R.string.i18n_4279);
         m.put("• 脱敏设置新增「自定义脱敏规则」：按前缀或正则添加、编辑、移除（走内核专用接口校验），保存失败自动回滚开关状态", R.string.i18n_4280);
         m.put("• 脱敏设置弹层限高为屏幕 88% 并内部滚动，新增多项开关后底部「脱敏词」与保存状态依然可到达", R.string.i18n_4281);
+        m.put("• 脱敏设置新增「中国身份证宽松识别规则」一键添加卡：一键写入宽松 18 位身份证自定义正则（包含未通过校验位的号码），自动同步到下方自定义规则列表", R.string.i18n_4282);
+        m.put("• 脱敏设置底部新增「实时隐私脱敏沙盒」：可折叠、本机调用内核本地预览接口测试文本，并排显示发送给上游的安全文本与客户端还原明文，不发送给任何厂商", R.string.i18n_4283);
+        m.put("• 脱敏词输入框改为常驻在词列表底部（「人名、代号、主机名…」+ 旁边「添加」），添加后保留焦点和输入法便于连续添加，保存失败不丢输入", R.string.i18n_4284);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -8715,6 +8718,9 @@ final class I18nCatalog {
         m.put("• 脱敏设置补齐网页「隐私与安全」里的开关：保留密钥格式、11 类个人信息细分开关（SSN/护照/IBAN/生日/MAC/序列号/统一社会信用代码/主目录用户名/用户名和主机名/公网 IP/云存储桶）、脱敏词不区分大小写与仅完整单词匹配", "• Added the Privacy & Security switches from the web UI to Masking Settings: preserve key shape, 11 personal-data category switches (SSN, passport, IBAN, birthday, MAC, serial, unified social credit code, home user, user/host, public IP, cloud buckets), case-insensitive and whole-word matching for masking words");
         m.put("• 脱敏设置新增「自定义脱敏规则」：按前缀或正则添加、编辑、移除（走内核专用接口校验），保存失败自动回滚开关状态", "• Added Custom Masking Rules to Masking Settings: add, edit and remove rules by prefix or regex via the kernel's dedicated validation endpoint; switch states roll back on save failure");
         m.put("• 脱敏设置弹层限高为屏幕 88% 并内部滚动，新增多项开关后底部「脱敏词」与保存状态依然可到达", "• Masking Settings sheet is now capped at 88% of screen height with internal scrolling, keeping masking words and save status reachable with all the new switches");
+        m.put("• 脱敏设置新增「中国身份证宽松识别规则」一键添加卡：一键写入宽松 18 位身份证自定义正则（包含未通过校验位的号码），自动同步到下方自定义规则列表", "• Added a one-tap loose China ID recognition card to Masking Settings: writes a loose 18-character custom regex (including IDs that fail checksum) straight into Custom rules below");
+        m.put("• 脱敏设置底部新增「实时隐私脱敏沙盒」：可折叠、本机调用内核本地预览接口测试文本，并排显示发送给上游的安全文本与客户端还原明文，不发送给任何厂商", "• Added a Live privacy masking sandbox at the bottom of Masking Settings: collapsible, runs the kernel's local preview endpoint and shows safe upstream text and locally restored text side by side without sending anything to a vendor");
+        m.put("• 脱敏词输入框改为常驻在词列表底部（「人名、代号、主机名…」+ 旁边「添加」），添加后保留焦点和输入法便于连续添加，保存失败不丢输入", "• Masking words input is now pinned at the bottom of the word list (hint plus an Add button right beside it), keeping focus and keyboard open for batch entry and preserving input on save failure");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");

@@ -1826,6 +1826,8 @@ final class NativePageMasking extends NativePage {
                 Ui.SP_CAPTION, M3.ON_SURFACE_VARIANT, false);
         catHint.setPadding(ui.dp(4), 0, 0, ui.dp(8));
         rows.addView(catHint);
+        final Runnable[] customRuleRefresh = {null};
+        buildIdRuleQuickCard(rows, settings, status, customRuleRefresh);
         String[][] cats = {
                 {"ssn", L("美国社会安全号", "US Social Security number"),
                         L("美国 SSN，只认实际会发放的号段", "US SSNs; only issued number ranges are matched")},
@@ -1890,6 +1892,39 @@ final class NativePageMasking extends NativePage {
 
         LinearLayout wordList = ui.column();
         rows.addView(wordList);
+
+        // 底部常驻输入行：不用往上够「添加」，连续输入完按回车或旁边的「添加」即可
+        LinearLayout bottomInputRow = ui.row();
+        bottomInputRow.setGravity(Gravity.CENTER_VERTICAL);
+        bottomInputRow.setLayoutParams(ui.matchWrap(8));
+        android.widget.EditText input = new android.widget.EditText(host);
+        input.setSingleLine(true);
+        input.setHint(I18n.t(L("人名、代号、主机名…", "Name, alias, host name…")));
+        input.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
+        input.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, ui.spPx(13.5f));
+        input.setTextColor(ui.col(M3.ON_SURFACE));
+        input.setHintTextColor(ui.col(M3.ON_SURFACE_VARIANT));
+        GradientDrawable ibg = new GradientDrawable();
+        ibg.setColor(ui.polishedInset());
+        ibg.setCornerRadius(ui.dp(12));
+        ibg.setStroke(ui.dp(1), ui.col(M3.OUTLINE_VARIANT));
+        input.setBackground(ibg);
+        input.setPadding(ui.dp(12), 0, ui.dp(12), 0);
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(0, ui.dp(48), 1f);
+        input.setLayoutParams(ilp);
+        bottomInputRow.addView(input);
+
+        TextView addBottom = ui.text(L("添加", "Add"), 14f, M3.ON_PRIMARY, true);
+        ((android.widget.TextView) addBottom).setText(L("添加", "Add"));
+        addBottom.setGravity(Gravity.CENTER);
+        addBottom.setBackground(ui.round(ui.col(M3.PRIMARY), 12f));
+        addBottom.setClickable(true);
+        addBottom.setFocusable(true);
+        LinearLayout.LayoutParams ablp = new LinearLayout.LayoutParams(ui.dp(68), ui.dp(48));
+        ablp.leftMargin = ui.dp(8);
+        bottomInputRow.addView(addBottom, ablp);
+        rows.addView(bottomInputRow);
+
         rows.addView(saveToggleRow(L("脱敏词不区分大小写", "Case-insensitive masking words"),
                 L("不区分大小写：Nightjar 也匹配 NIGHTJAR 和 nightjar",
                         "Case-insensitive: Nightjar also matches NIGHTJAR and nightjar"),
@@ -1898,22 +1933,6 @@ final class NativePageMasking extends NativePage {
                 L("只匹配完整的词：ABC 匹配 ABC 和 'ABC'，不匹配 XABCD；123456 不匹配 0.123456",
                         "Only matches whole words: ABC matches ABC and 'ABC', not XABCD; 123456 does not match 0.123456"),
                 NativeData.flag(settings, "redactWordsWhole"), settings, "redactWordsWhole", false, status));
-        android.widget.EditText input = new android.widget.EditText(host);
-        input.setSingleLine(true);
-        input.setHint(I18n.t("输入一个词"));
-        input.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, ui.spPx(13));
-        input.setTextColor(ui.col(M3.ON_SURFACE));
-        input.setHintTextColor(ui.col(M3.ON_SURFACE_VARIANT));
-        GradientDrawable ibg = new GradientDrawable();
-        ibg.setColor(ui.col(M3.SURFACE_CONTAINER_HIGHEST));
-        ibg.setCornerRadius(ui.dp(12));
-        ibg.setStroke(ui.dp(1), ui.col(M3.OUTLINE_VARIANT));
-        input.setBackground(ibg);
-        input.setPadding(ui.dp(12), ui.dp(12), ui.dp(12), ui.dp(12));
-        LinearLayout.LayoutParams ilp = ui.matchWrap(6);
-        input.setLayoutParams(ilp);
-        input.setVisibility(android.view.View.GONE);
-        rows.addView(input);
 
         // 画现有脱敏词
         Runnable[] redraw = new Runnable[1];
@@ -1921,90 +1940,124 @@ final class NativePageMasking extends NativePage {
             wordList.removeAllViews();
             org.json.JSONArray words = settings.optJSONArray("redactWords");
             if (words == null || words.length() == 0) {
-                TextView none = ui.text("还没有脱敏词", Ui.SP_BODY, M3.ON_SURFACE_VARIANT, false);
+                TextView none = ui.text(L("还没有脱敏词", "No masking words yet"), Ui.SP_BODY,
+                        M3.ON_SURFACE_VARIANT, false);
                 none.setPadding(ui.dp(4), ui.dp(8), 0, ui.dp(8));
                 wordList.addView(none);
                 return;
             }
             for (int i = 0; i < words.length(); i++) {
                 final String word = words.optString(i, "");
-                if (word.isEmpty()) {
-                    continue;
-                }
+                if (word.isEmpty()) continue;
                 LinearLayout row = ui.row();
                 row.setGravity(Gravity.CENTER_VERTICAL);
-                GradientDrawable rb = ui.round(ui.polishedCardFill(), 13);
-                row.setBackground(rb);
+                row.setBackground(ui.round(ui.polishedCardFill(), 13));
                 row.setPadding(ui.dp(14), ui.dp(12), ui.dp(10), ui.dp(12));
                 LinearLayout.LayoutParams rlp = ui.matchWrap(4);
                 row.setLayoutParams(rlp);
                 TextView tv = ui.text(word, Ui.SP_BODY, M3.ON_SURFACE, false);
+                tv.setText(word);
                 tv.setSingleLine(true);
                 tv.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
                 row.addView(tv, ui.weight(1));
-                TextView del = ui.text("删除", Ui.SP_CAPTION, M3.ERROR, true);
+                TextView del = ui.text(L("删除", "Remove"), Ui.SP_CAPTION, M3.ERROR, true);
+                ((android.widget.TextView) del).setText(L("删除", "Remove"));
                 del.setPadding(ui.dp(8), ui.dp(4), ui.dp(4), ui.dp(4));
                 del.setOnClickListener(v -> {
+                    org.json.JSONArray cur = settings.optJSONArray("redactWords");
+                    if (cur == null) return;
                     org.json.JSONArray next = new org.json.JSONArray();
-                    for (int j = 0; j < words.length(); j++) {
-                        String w = words.optString(j, "");
-                        if (!w.isEmpty() && !w.equals(word)) {
-                            next.put(w);
-                        }
+                    for (int j = 0; j < cur.length(); j++) {
+                        String w = cur.optString(j, "");
+                        if (!w.isEmpty() && !w.equals(word)) next.put(w);
                     }
-                    try {
-                        settings.put("redactWords", next);
-                    } catch (Exception ignored) {
-                    }
-                    saveMaskPrefs(settings, null, false, status);
-                    redraw[0].run();
+                    saveWords(settings, next, status, null);
                 });
                 row.addView(del);
                 wordList.addView(row);
             }
         };
-        redraw[0].run();
 
-        add.setOnClickListener(v -> {
-            boolean showing = input.getVisibility() == android.view.View.VISIBLE;
-            input.setVisibility(showing ? android.view.View.GONE : android.view.View.VISIBLE);
-            if (!showing) {
-                input.requestFocus();
-            }
-        });
-        input.setOnEditorActionListener((v, actionId, event) -> {
+        Runnable submitBottom = () -> {
             String word = input.getText().toString().trim();
             if (word.isEmpty()) {
-                return false;
+                status.setText(I18n.t(L("请先输入一个脱敏词", "Please enter a word to mask")));
+                return;
             }
             org.json.JSONArray words = settings.optJSONArray("redactWords");
             org.json.JSONArray next = new org.json.JSONArray();
+            boolean dup = false;
             if (words != null) {
                 for (int j = 0; j < words.length(); j++) {
-                    String w = words.optString(j, "");
-                    if (!w.isEmpty()) {
-                        next.put(w);
-                    }
+                    String w = words.optString(j, "").trim();
+                    if (w.isEmpty()) continue;
+                    if (w.equals(word)) dup = true;
+                    next.put(w);
                 }
             }
-            next.put(word);
-            try {
-                settings.put("redactWords", next);
-            } catch (Exception ignored) {
+            if (dup) {
+                status.setText(I18n.t(L("这个词已经在脱敏词列表里了", "This word is already in the list")));
+                input.setText("");
+                return;
             }
-            input.setText("");
-            input.setVisibility(android.view.View.GONE);
-            saveMaskPrefs(settings, null, false, status);
-            redraw[0].run();
+            next.put(word);
+            saveWords(settings, next, status, () -> {
+                input.setText("");
+                input.requestFocus();
+                android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager)
+                        host.getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
+                if (imm != null) imm.showSoftInput(input, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
+                redraw[0].run();
+            });
+        };
+        redraw[0].run();
+        addBottom.setOnClickListener(v -> submitBottom.run());
+        input.setOnEditorActionListener((v, actionId, event) -> {
+            if (event != null && event.getAction() != android.view.KeyEvent.ACTION_UP) return true;
+            submitBottom.run();
             return true;
         });
+        add.setOnClickListener(v -> {
+            input.requestFocus();
+            android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager)
+                    host.getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
+            if (imm != null) imm.showSoftInput(input, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
+        });
 
-        buildCustomRulesSection(rows, settings, status);
+        buildCustomRulesSection(rows, settings, status, customRuleRefresh);
+        buildSandboxSection(rows);
+    }
+
+    /** 脱敏词列表专用小 patch 保存：成功才更新本地列表，失败保留输入。 */
+    private void saveWords(JSONObject settings, org.json.JSONArray next,
+                           TextView status, Runnable onOk) {
+        if (!Prefs.maskMaster(host)) {
+            status.setText(I18n.t(L("总开关已关闭：先回脱敏页打开右上角总开关",
+                    "Master switch is off: turn on masking on the Masking page first")));
+            return;
+        }
+        status.setText(I18n.t(L("保存中…", "Saving…")));
+        org.json.JSONObject body = new org.json.JSONObject();
+        try { body.put("redactWords", next); } catch (Exception ignored) {}
+        host.bg(() -> {
+            MagpieApi.Result r = MagpieApi.post(host, "/api/settings", body.toString(), 20000);
+            host.post(() -> {
+                if (r.ok()) {
+                    try { settings.put("redactWords", next); } catch (Exception ignored) {}
+                    status.setText(I18n.t(L("已保存，下一个请求生效", "Saved. Takes effect on the next request")));
+                    if (onOk != null) onOk.run();
+                    refresh(true);
+                } else {
+                    status.setText(I18n.t(L("保存失败：", "Save failed: ") + r.why()));
+                }
+            });
+        });
     }
 
     // ---------- 自定义脱敏规则（redactRules，专用 /api/settings/redact-rules）----------
 
-    private void buildCustomRulesSection(LinearLayout rows, JSONObject settings, TextView status) {
+    private void buildCustomRulesSection(LinearLayout rows, JSONObject settings, TextView status,
+                                         Runnable[] refreshOut) {
         LinearLayout head = ui.row();
         LinearLayout.LayoutParams hlp = ui.matchWrap(8);
         hlp.topMargin = ui.dp(14);
@@ -2148,6 +2201,7 @@ final class NativePageMasking extends NativePage {
                 ruleList.addView(item);
             }
         };
+        if (refreshOut != null) refreshOut[0] = renderRules[0];
         renderRules[0].run();
 
         save.setOnClickListener(v -> {
@@ -2193,6 +2247,303 @@ final class NativePageMasking extends NativePage {
                 renderRules[0].run();
             });
         });
+    }
+
+    private static final String CN_ID_LOOSE_REGEX =
+            "([1-9]\\d{5}(?:18|19|20)\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])\\d{3}[\\dXx])";
+
+    /** 中国身份证宽松识别一键规则：直接写入自定义规则，跳过校验位过滤。 */
+    private void buildIdRuleQuickCard(LinearLayout rows, JSONObject settings,
+                                      TextView status, Runnable[] customRuleRefresh) {
+        LinearLayout cardBox = ui.column();
+        cardBox.setBackground(ui.round(ui.polishedCardFill(), 16f));
+        cardBox.setPadding(ui.dp(14), ui.dp(12), ui.dp(14), ui.dp(12));
+        LinearLayout.LayoutParams lp = ui.matchWrap(8);
+        cardBox.setLayoutParams(lp);
+
+        LinearLayout top = ui.row();
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title = ui.text(L("中国身份证宽松识别规则", "Loose China ID recognition rule"),
+                Ui.SP_BODY_LG, M3.ON_SURFACE, true);
+        top.addView(title, ui.weight(1));
+        TextView btn = ui.text("", 12f, M3.ON_PRIMARY, true);
+        btn.setGravity(Gravity.CENTER);
+        btn.setBackground(ui.round(ui.col(M3.PRIMARY), 999f));
+        btn.setPadding(ui.dp(12), ui.dp(7), ui.dp(12), ui.dp(7));
+        btn.setClickable(true);
+        btn.setFocusable(true);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(ui.dp(92), ui.dp(36));
+        blp.leftMargin = ui.dp(8);
+        top.addView(btn, blp);
+        cardBox.addView(top);
+
+        TextView sub = ui.text(L("内核默认只认校验位正确的身份证号。点此把宽松 18 位正则写入下方自定义规则（受「密钥脱敏」控制），保留“身份证号：”等标签原文。",
+                "Built-in rules only accept valid ID checksums. Tap to add a loose 18-character regex to Custom rules below (controlled by Mask secrets); labels like \"身份证号：\" stay visible."),
+                Ui.SP_CAPTION, M3.ON_SURFACE_VARIANT, false);
+        sub.setLineSpacing(ui.dp(1), 1f);
+        sub.setLayoutParams(ui.matchWrap(4));
+        cardBox.addView(sub);
+        rows.addView(cardBox);
+
+        Runnable updateBtn = () -> {
+            boolean exists = false;
+            org.json.JSONArray arr = settings.optJSONArray("redactRules");
+            if (arr != null) {
+                for (int i = 0; i < arr.length(); i++) {
+                    org.json.JSONObject r = arr.optJSONObject(i);
+                    if (r != null && CN_ID_LOOSE_REGEX.equals(r.optString("regex", ""))) {
+                        exists = true;
+                        break;
+                    }
+                }
+            }
+            btn.setText(L(exists ? "已添加" : "一键添加", exists ? "Added" : "Add now"));
+            btn.setBackground(ui.round(ui.col(exists ? M3.TERTIARY : M3.PRIMARY), 999f));
+        };
+        updateBtn.run();
+
+        btn.setOnClickListener(v -> {
+            org.json.JSONArray cur = settings.optJSONArray("redactRules");
+            org.json.JSONArray next = new org.json.JSONArray();
+            if (cur != null) {
+                for (int i = 0; i < cur.length(); i++) {
+                    org.json.JSONObject r = cur.optJSONObject(i);
+                    if (r != null && CN_ID_LOOSE_REGEX.equals(r.optString("regex", ""))) {
+                        status.setText(I18n.t(L("身份证宽松识别规则已在自定义规则列表中",
+                                "The loose ID rule is already in Custom rules")));
+                        updateBtn.run();
+                        return;
+                    }
+                    if (r != null) next.put(r);
+                }
+            }
+            try {
+                org.json.JSONObject rule = new org.json.JSONObject();
+                rule.put("kind", "ID_CARD");
+                rule.put("regex", CN_ID_LOOSE_REGEX);
+                next.put(rule);
+            } catch (Exception ignored) {}
+            saveCustomRules(settings, next, status, () -> {
+                updateBtn.run();
+                if (customRuleRefresh[0] != null) customRuleRefresh[0].run();
+            });
+        });
+    }
+
+    // ---------- 实时隐私脱敏沙盒（本机调用内核 /api/masking/preview，不发厂商）----------
+
+    private void buildSandboxSection(LinearLayout rows) {
+        LinearLayout cardBox = ui.column();
+        cardBox.setBackground(ui.round(ui.polishedCardFill(), 18f));
+        cardBox.setPadding(ui.dp(16), ui.dp(14), ui.dp(16), ui.dp(16));
+        LinearLayout.LayoutParams clp = ui.matchWrap(10);
+        clp.topMargin = ui.dp(14);
+        cardBox.setLayoutParams(clp);
+
+        LinearLayout head = ui.row();
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.addView(ui.icon(R.drawable.ic_zap, M3.PRIMARY, 20));
+        TextView title = ui.text(L("实时隐私脱敏沙盒", "Live privacy masking sandbox"),
+                Ui.SP_BODY_LG, M3.ON_SURFACE, true);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        tlp.leftMargin = ui.dp(8);
+        title.setLayoutParams(tlp);
+        head.addView(title, ui.weight(1));
+        TextView toggle = ui.text(L("收起  ▾", "Collapse  ▾"), Ui.SP_CAPTION, M3.ON_SURFACE_VARIANT, true);
+        toggle.setPadding(ui.dp(8), ui.dp(4), 0, ui.dp(4));
+        head.addView(toggle);
+        cardBox.addView(head);
+
+        TextView desc = ui.text(L("敏感密钥、邮箱和手机号会在离开手机前脱敏，回复时自动还原；结果受上方开关控制。此处只在本机计算，不会发给任何厂商。",
+                "Secrets, emails and phone numbers are masked locally before leaving the phone and restored in replies; results follow the switches above. Computed locally only — never sent to any vendor."),
+                Ui.SP_CAPTION, M3.ON_SURFACE_VARIANT, false);
+        desc.setLineSpacing(ui.dp(1), 1f);
+        desc.setPadding(0, ui.dp(6), 0, ui.dp(10));
+        cardBox.addView(desc);
+
+        LinearLayout body = ui.column();
+        cardBox.addView(body);
+
+        android.widget.EditText input = new android.widget.EditText(host);
+        input.setMinLines(3);
+        input.setMaxLines(6);
+        input.setGravity(Gravity.TOP | Gravity.START);
+        input.setHint(I18n.t(L("粘贴一段 Agent 可能发送的文本…", "Paste text an agent might send…")));
+        input.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, ui.spPx(13));
+        input.setTextColor(ui.col(M3.ON_SURFACE));
+        input.setHintTextColor(ui.col(M3.ON_SURFACE_VARIANT));
+        GradientDrawable ibg = new GradientDrawable();
+        ibg.setColor(ui.polishedInset());
+        ibg.setCornerRadius(ui.dp(12));
+        input.setBackground(ibg);
+        input.setPadding(ui.dp(12), ui.dp(10), ui.dp(12), ui.dp(10));
+        body.addView(input, ui.matchWrap(10));
+
+        TextView run = ui.text(L("模拟脱敏与还原流", "Simulate mask & restore flow"),
+                Ui.SP_BODY_LG, M3.ON_PRIMARY, true);
+        run.setGravity(Gravity.CENTER);
+        run.setBackground(ui.round(ui.col(M3.PRIMARY), 22f));
+        run.setClickable(true);
+        run.setFocusable(true);
+        body.addView(run, new LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(44)) {{
+            bottomMargin = ui.dp(10);
+        }});
+
+        TextView summary = ui.text(L("输入文本后点上方按钮开始测试", "Enter text and tap the button above to test"),
+                Ui.SP_BODY, M3.ON_SURFACE_VARIANT, false);
+        summary.setLineSpacing(ui.dp(1), 1f);
+        body.addView(summary, ui.matchWrap(8));
+
+        LinearLayout cards = ui.row();
+        LinearLayout leftCard = ui.column();
+        LinearLayout rightCard = ui.column();
+        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(0,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        llp.rightMargin = ui.dp(5);
+        leftCard.setLayoutParams(llp);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(0,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        rlp.leftMargin = ui.dp(5);
+        rightCard.setLayoutParams(rlp);
+
+        final android.widget.TextView lv = styleSandboxResultCard(leftCard, M3.PRIMARY, L("发送给上游的安全文本", "Safe text sent upstream"));
+        final android.widget.TextView rv = styleSandboxResultCard(rightCard, M3.TERTIARY, L("客户端收到的还原明文", "Restored text received locally"));
+        body.addView(cards);
+
+        final boolean[] expanded = {true};
+        head.setClickable(true);
+        head.setOnClickListener(v -> {
+            expanded[0] = !expanded[0];
+            body.setVisibility(expanded[0] ? android.view.View.VISIBLE : android.view.View.GONE);
+            toggle.setText(L(expanded[0] ? "收起  ▾" : "展开  ▾", expanded[0] ? "Collapse  ▾" : "Expand  ▾"));
+        });
+        toggle.setOnClickListener(v -> head.performClick());
+
+        run.setOnClickListener(v -> {
+            String text = input.getText().toString();
+            if (text.trim().isEmpty()) {
+                summary.setText(I18n.t(L("请先输入要测试的文本", "Please enter some text to test first")));
+                return;
+            }
+            run.setEnabled(false);
+            run.setText(L("模拟中…", "Simulating…"));
+            org.json.JSONObject req = new org.json.JSONObject();
+            try { req.put("text", text); } catch (Exception ignored) {}
+            host.bg(() -> {
+                MagpieApi.Result r = MagpieApi.post(host, "/api/masking/preview", req.toString(), 20000);
+                host.post(() -> {
+                    run.setEnabled(true);
+                    run.setText(L("模拟脱敏与还原流", "Simulate mask & restore flow"));
+                    if (!r.ok() || r.json() == null) {
+                        summary.setTextColor(ui.col(M3.ERROR));
+                        summary.setText(I18n.t(L("测试失败：", "Test failed: ") + (r != null ? r.why() : "")));
+                        return;
+                    }
+                    org.json.JSONObject j = r.json();
+                    String masked = j.optString("text", text);
+                    org.json.JSONArray hits = j.optJSONArray("hits");
+                    int n = hits == null ? 0 : hits.length();
+                    boolean off = j.optBoolean("off", false);
+                    String restored = simulateLocalRestore(text, masked, hits);
+                    lv.setText(masked);
+                    rv.setText(restored);
+                    if (n > 0 && !off) {
+                        summary.setTextColor(ui.col(M3.TERTIARY));
+                        summary.setText(I18n.t(L("已识别并脱敏 %d 处；右栏为本地模拟厂商回传占位符后还原的结果。",
+                                "Identified and masked %d item(s); right card shows local restore after placeholders return.").replace("%d", String.valueOf(n))));
+                    } else {
+                        summary.setTextColor(0xFFB4690E);
+                        String base = L("开关已开启，但这段文本里没有可脱敏的内容（当前受上方开关与规则控制）",
+                                "Enabled, but nothing in this text matched for masking (subject to the switches and rules above)");
+                        if (off) base = L("当前脱敏总开关是关闭的，此处按开启状态预览；这段文本没有可脱敏内容（或按当前规则未命中）。",
+                                "Masking is currently off; previewed as if enabled. Nothing in this text matched the current rules.");
+                        summary.setText(I18n.t(base));
+                    }
+                });
+            });
+        });
+        rows.addView(cardBox);
+    }
+
+    private android.widget.TextView styleSandboxResultCard(LinearLayout card, int dotRole, String label) {
+        card.setBackground(ui.round(ui.polishedInset(), 12f));
+        card.setPadding(ui.dp(10), ui.dp(10), ui.dp(10), ui.dp(10));
+        LinearLayout h = ui.row();
+        h.setGravity(Gravity.CENTER_VERTICAL);
+        android.view.View dot = new android.view.View(host);
+        dot.setBackground(ui.round(ui.col(dotRole), 999f));
+        h.addView(dot, new LinearLayout.LayoutParams(ui.dp(7), ui.dp(7)));
+        android.widget.TextView t = ui.text(label, 11f, M3.ON_SURFACE_VARIANT, true);
+        ((android.widget.TextView) t).setText(label);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        tlp.leftMargin = ui.dp(6);
+        t.setLayoutParams(tlp);
+        h.addView(t);
+        card.addView(h);
+        android.widget.TextView body = ui.text("—", Ui.SP_BODY, M3.ON_SURFACE, false);
+        body.setTextIsSelectable(true);
+        body.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, ui.spPx(12.5f));
+        body.setLayoutParams(ui.matchWrap(6));
+        card.addView(body);
+        return body;
+    }
+
+    /** 按 preview 返回的占位符在原输入中定位对应片段，在本地模拟回复还原（不外发数据）。 */
+    private String simulateLocalRestore(String input, String masked, org.json.JSONArray hits) {
+        if (input.equals(masked) || masked.isEmpty()) return input;
+        java.util.List<String> phs = new java.util.ArrayList<>();
+        if (hits != null) {
+            for (int i = 0; i < hits.length(); i++) {
+                org.json.JSONObject h = hits.optJSONObject(i);
+                if (h != null) {
+                    String p = h.optString("placeholder", "");
+                    if (!p.isEmpty() && !phs.contains(p)) phs.add(p);
+                }
+            }
+        }
+        if (phs.isEmpty()) return input;
+        java.util.List<int[]> spans = new java.util.ArrayList<>();
+        java.util.List<String> order = new java.util.ArrayList<>();
+        int pos = 0;
+        while (pos < masked.length()) {
+            int best = -1;
+            String bp = null;
+            for (String p : phs) {
+                int idx = masked.indexOf(p, pos);
+                if (idx >= 0 && (best < 0 || idx < best)) { best = idx; bp = p; }
+            }
+            if (best < 0) break;
+            spans.add(new int[]{best, best + bp.length()});
+            order.add(bp);
+            pos = best + bp.length();
+        }
+        if (spans.isEmpty()) return input;
+        try {
+            String lead = masked.substring(0, spans.get(0)[0]);
+            int leadPos = lead.isEmpty() ? 0 : input.indexOf(lead, 0);
+            if (leadPos < 0) return input;
+            StringBuilder sb = new StringBuilder(input.length());
+            sb.append(lead);
+            int inCur = leadPos + lead.length();
+            for (int i = 0; i < spans.size(); i++) {
+                int nextOut = i + 1 < spans.size() ? spans.get(i + 1)[0] : masked.length();
+                String after = masked.substring(spans.get(i)[1], nextOut);
+                int ap = after.isEmpty() ? inCur : input.indexOf(after, inCur);
+                if (ap < inCur) return input;
+                sb.append(input, inCur, ap).append(after);
+                inCur = ap + after.length();
+            }
+            if (inCur <= input.length()) sb.append(input, inCur, input.length());
+            String out = sb.toString();
+            return out.equals(input) ? out : input;
+        } catch (Throwable ignored) {
+            return input;
+        }
     }
 
     private android.widget.EditText ruleInput(String hint) {
