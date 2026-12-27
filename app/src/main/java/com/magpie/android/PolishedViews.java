@@ -796,7 +796,8 @@ final class PolishedViews {
     // ------------------------------------------------------------------
 
     static View accountSummary(Ui ui, JSONArray accounts, int providers, String totValue, String totNote,
-                               boolean anyCheckinOn, Runnable onWbCenter, Runnable onCheckinSettings) {
+                               boolean anyCheckinOn, Runnable onWbCenter, Runnable onCheckinSettings,
+                               Runnable onAccountMask) {
         LinearLayout card = card(ui);
         LinearLayout row = ui.row();
         row.setBaselineAligned(false);
@@ -905,6 +906,22 @@ final class PolishedViews {
 
         LinearLayout wb = btnFixed(ui, "签到站", 68, 30, v -> onWbCenter.run());
         barRow.addView(wb);
+        // 账号打码小眼睛：签到站旁边，点一下 toggle 账号页面的账号名打码
+        final boolean maskedNow = Prefs.accountsMasked(ui.ctx);
+        LinearLayout eye = ui.row();
+        eye.setGravity(Gravity.CENTER);
+        eye.setBackground(ui.roundStroke(ui.polishedCardFill(), 10f, ui.polishedLine(), 1f));
+        eye.addView(ui.icon(R.drawable.ic_eye,
+                maskedNow ? M3.PRIMARY : M3.ON_SURFACE_VARIANT, 18));
+        LinearLayout.LayoutParams eylp = new LinearLayout.LayoutParams(ui.dp(34), ui.dp(30));
+        eylp.leftMargin = ui.dp(6);
+        eye.setLayoutParams(eylp);
+        eye.setClickable(true);
+        eye.setFocusable(true);
+        eye.setContentDescription(I18n.t("账号打码"));
+        Motion.press(eye, 0.97f, false);
+        eye.setOnClickListener(v -> { if (onAccountMask != null) onAccountMask.run(); });
+        barRow.addView(eye);
         LinearLayout set = btnFixed(ui, "设置", 68, 30, v -> onCheckinSettings.run());
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(ui.dp(68), ui.dp(30));
         slp.leftMargin = ui.dp(8);

@@ -4129,4 +4129,6 @@
     <string name="i18n_4126" formatted="false">"It is also written back to the plugin together with the browser UA."</string>
     <string name="i18n_4127" formatted="false">"• English audit batch 2: Dashboard AI prompt now has an English version; plugin detail page request uses the current language (en/zh-CN); added missing WebLogin domain hint words; fixed mistranslations such as \"120 words\" and \"in person\", and removed 35 zero-width spaces from English strings"</string>
     <string name="i18n_4128" formatted="false">"• Fixed \"no testable account\" in the model connectivity test for key-based providers (e.g. rely): /api/served/check only supports account-based sources; when accounts is empty, it now falls back to a real request through the gateway"</string>
+    <string name="i18n_4129" formatted="false">"• Fixed the dead switches in the Auto check-in dialog: the code-created SwitchPill (a CompoundButton) never set clickable; added setClickable(true)+setFocusable(true)"</string>
+    <string name="i18n_4130" formatted="false">"• New account-masking eye next to “Check-in center” on the Accounts page: tap to mask account names on the page with a “Accounts masked” toast (tap again to unmask)"</string>
 </resources>

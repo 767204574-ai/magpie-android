@@ -488,6 +488,11 @@ final class WhatsNew {
                 "• 移除概览页网关卡片里的「测速与健康」按钮（已由模型连通性卡片替代）",
                 "• 模型连通性卡片按参考 App 重做视觉：大号连通测试 / 流式探测按钮、节点搜索按钮、抽屉卡片选项与搜索框",
         });
+        NOTES.put(18516, new String[]{
+                "修复",
+                "• 修复「自动签到」弹窗的开关点不动：代码 new 的 SwitchPill(CompoundButton) 没设 clickable，补上 setClickable(true)+setFocusable(true)",
+                "• 账号页「签到站」旁新增账号打码小眼睛：点一下把账号页面的账号名打码，并提示「账号已打码」（再点「已取消账号打码」）",
+        });
         NOTES.put(18515, new String[]{
                 "修复",
                 "• 修复 key 型供应商（如 rely）「模型连通性测试」报“没有可测试的账号”：/api/served/check 仅支持有账号的来源，accounts 为空时自动回退到走网关的真实请求测连通",

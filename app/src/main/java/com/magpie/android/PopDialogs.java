@@ -65,6 +65,10 @@ final class PopDialogs {
             setMinimumWidth(0);
             setMinHeight(0);
             setMinimumHeight(0);
+            // 代码 new 的 CompoundButton 子类没有 XML 样式带来的 android:clickable，
+            // 不显式设的话点击没反应（1.8.516 修）。
+            setClickable(true);
+            setFocusable(true);
             super.setChecked(on);
             knobPaint.setColor(0xFFFFFFFF);
             trackPaint.setColor(on ? ui.col(M3.PRIMARY) : offTrackColor());

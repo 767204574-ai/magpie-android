@@ -4207,6 +4207,8 @@ final class I18nCatalog {
         m.put("并连同浏览器 UA 一起写回给插件。", R.string.i18n_4126);
         m.put("• 英文审计第二批：看板模式 AI 提示词改英文版；插件详情页请求按当前语言（en/zh-CN）；补 WebLogin 域名提示缺词；修 120 words、in person 等错译并清掉英文文案的 35 处零宽空格", R.string.i18n_4127);
         m.put("• 修复 key 型供应商（如 rely）「模型连通性测试」报“没有可测试的账号”：/api/served/check 仅支持有账号的来源，accounts 为空时自动回退到走网关的真实请求测连通", R.string.i18n_4128);
+        m.put("• 修复「自动签到」弹窗的开关点不动：代码 new 的 SwitchPill(CompoundButton) 没设 clickable，补上 setClickable(true)+setFocusable(true)", R.string.i18n_4129);
+        m.put("• 账号页「签到站」旁新增账号打码小眼睛：点一下把账号页面的账号名打码，并提示「账号已打码」（再点「已取消账号打码」）", R.string.i18n_4130);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -8403,6 +8405,8 @@ final class I18nCatalog {
         m.put("并连同浏览器 UA 一起写回给插件。", "It is also written back to the plugin together with the browser UA.");
         m.put("• 英文审计第二批：看板模式 AI 提示词改英文版；插件详情页请求按当前语言（en/zh-CN）；补 WebLogin 域名提示缺词；修 120 words、in person 等错译并清掉英文文案的 35 处零宽空格", "• English audit batch 2: Dashboard AI prompt now has an English version; plugin detail page request uses the current language (en/zh-CN); added missing WebLogin domain hint words; fixed mistranslations such as \"120 words\" and \"in person\", and removed 35 zero-width spaces from English strings");
         m.put("• 修复 key 型供应商（如 rely）「模型连通性测试」报“没有可测试的账号”：/api/served/check 仅支持有账号的来源，accounts 为空时自动回退到走网关的真实请求测连通", "• Fixed \"no testable account\" in the model connectivity test for key-based providers (e.g. rely): /api/served/check only supports account-based sources; when accounts is empty, it now falls back to a real request through the gateway");
+        m.put("• 修复「自动签到」弹窗的开关点不动：代码 new 的 SwitchPill(CompoundButton) 没设 clickable，补上 setClickable(true)+setFocusable(true)", "• Fixed the dead switches in the Auto check-in dialog: the code-created SwitchPill (a CompoundButton) never set clickable; added setClickable(true)+setFocusable(true)");
+        m.put("• 账号页「签到站」旁新增账号打码小眼睛：点一下把账号页面的账号名打码，并提示「账号已打码」（再点「已取消账号打码」）", "• New account-masking eye next to “Check-in center” on the Accounts page: tap to mask account names on the page with a “Accounts masked” toast (tap again to unmask)");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");

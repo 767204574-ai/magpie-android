@@ -544,12 +544,28 @@ final class NativePageAccounts extends NativePage {
         });
     }
 
+    /** 账号页「小眼睛」：切换账号名打码，并提示「账号已打码」。 */
+    private void toggleAccountMask() {
+        boolean now = !Prefs.accountsMasked(host);
+        Prefs.setAccountsMasked(host, now);
+        host.toastPublic(now ? "账号已打码" : "已取消账号打码");
+        refresh(true);
+    }
+
+    /** 账号名打码：留首尾字符，中间 ***。 */
+    private static String maskAccountName(String s) {
+        if (s == null) return "";
+        String t = s.trim();
+        if (t.length() <= 2) return "***";
+        return t.charAt(0) + "***" + t.charAt(t.length() - 1);
+    }
+
     private View summaryBar(JSONArray accounts, int providers) {
         if (true) {
             QuotaAgg.Total tot = QuotaAgg.total(accounts);
             boolean anyOn = checkinState != null && anyCheckinOn(checkinState);
             return PolishedViews.accountSummary(ui, accounts, providers, tot.value, tot.note, anyOn,
-                    () -> WbCenter.show(host, ui), this::showCheckinSheet);
+                    () -> WbCenter.show(host, ui), this::showCheckinSheet, this::toggleAccountMask);
         }
         // 宽度必须和下面的供应商卡一致（用户实测「上宽下小不好看」）。
         //
@@ -2236,6 +2252,9 @@ final class NativePageAccounts extends NativePage {
         String kind = NativeData.str(q, "kind", "");
         String title = !alias.isEmpty() ? alias : !user.isEmpty() ? user
                 : !seat.isEmpty() ? seat : NativeData.pretty(providerId);
+        if (Prefs.accountsMasked(host)) {
+            title = maskAccountName(title);
+        }
         boolean providerOff = offProviders.containsKey(providerId);
 
         // 关闭的账号整体置灰：卡片降不透明度，名字用次要色

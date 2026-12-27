@@ -306,6 +306,15 @@ public final class Prefs {
         sp(ctx).edit().putString(MASK_SNAPSHOT, json).apply();
     }
 
+    /** 账号页「小眼睛」：把账号名打码显示。默认关。 */
+    public static boolean accountsMasked(Context ctx) {
+        return sp(ctx).getBoolean("accounts_masked", false);
+    }
+
+    public static void setAccountsMasked(Context ctx, boolean on) {
+        sp(ctx).edit().putBoolean("accounts_masked", on).apply();
+    }
+
     /** 上次发「设为无限制」提醒的时间（毫秒），控制提醒频率。 */
     public static final String FREEZE_NUDGE_AT = "freeze_nudge_at";
     /** 退到后台的时间（毫秒）：用它判断这次后台是不是长到会被冻结。 */
