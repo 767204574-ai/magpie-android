@@ -4368,6 +4368,8 @@ final class I18nCatalog {
         m.put("• 脱敏词输入框改为常驻在词列表底部（「人名、代号、主机名…」+ 旁边「添加」），添加后保留焦点和输入法便于连续添加，保存失败不丢输入", R.string.i18n_4284);
         m.put("• 修复单独开关个人信息类别、保存脱敏词或改子开关时，因小补丁未传密钥/个人信息字段导致内核把它们置为关闭、甚至把后台脱敏总状态判为关闭的问题：所有脱敏保存改为先读取完整最新设置再合并整份回传", R.string.i18n_4285);
         m.put("• 个人信息类别（SSN、护照、IBAN 等 11 项）的显示/隐藏跟随「脱敏个人信息」开关：开启才显示，关闭隐藏，与网页「隐私与安全」一致", R.string.i18n_4286);
+        m.put("• 修复脱敏设置里删除脱敏词后实际已删但列表未实时刷新（显示状态已保存、旧词仍在原处，需重进才消失）的问题：删除保存成功后立即重绘词列表", R.string.i18n_4287);
+        m.put("• 修复脱敏设置弹层底部留白过多及底部露出深灰色导航条的问题：改为沉浸式浅色底贴合屏幕底部手势条，只保留真实底部/键盘 inset，不再重复叠加导航栏高度", R.string.i18n_4288);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -8725,6 +8727,8 @@ final class I18nCatalog {
         m.put("• 脱敏词输入框改为常驻在词列表底部（「人名、代号、主机名…」+ 旁边「添加」），添加后保留焦点和输入法便于连续添加，保存失败不丢输入", "• Masking words input is now pinned at the bottom of the word list (hint plus an Add button right beside it), keeping focus and keyboard open for batch entry and preserving input on save failure");
         m.put("• 修复单独开关个人信息类别、保存脱敏词或改子开关时，因小补丁未传密钥/个人信息字段导致内核把它们置为关闭、甚至把后台脱敏总状态判为关闭的问题：所有脱敏保存改为先读取完整最新设置再合并整份回传", "• Fixed turning individual personal-data category items, masking words or sub-switches off causing the kernel to zero out secret and personal masking (and appear as masking off in the web UI): saves now fetch the full current settings first and send a merged update");
         m.put("• 个人信息类别（SSN、护照、IBAN 等 11 项）的显示/隐藏跟随「脱敏个人信息」开关：开启才显示，关闭隐藏，与网页「隐私与安全」一致", "• Personal data category items (SSN, passport, IBAN and the other 8) now show or hide with the Mask personal data switch, matching the web UI");
+        m.put("• 修复脱敏设置里删除脱敏词后实际已删但列表未实时刷新（显示状态已保存、旧词仍在原处，需重进才消失）的问题：删除保存成功后立即重绘词列表", "• Fixed deleting a masking word being saved without redrawing the list (showed saved while the old word stayed visible until reopening): the word list now refreshes immediately on success");
+        m.put("• 修复脱敏设置弹层底部留白过多及底部露出深灰色导航条的问题：改为沉浸式浅色底贴合屏幕底部手势条，只保留真实底部/键盘 inset，不再重复叠加导航栏高度", "• Fixed excessive bottom whitespace and the dark-gray navigation bar strip below the Masking Settings sheet: now uses an immersive light background flush to the bottom gesture bar with only real bottom/IME insets instead of adding navigation_bar_height twice");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");

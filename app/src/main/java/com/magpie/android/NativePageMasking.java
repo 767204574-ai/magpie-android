@@ -1724,8 +1724,7 @@ final class NativePageMasking extends NativePage {
         bg.setCornerRadii(new float[]{
                 ui.dp(28), ui.dp(28), ui.dp(28), ui.dp(28), 0, 0, 0, 0});
         root.setBackground(bg);
-        root.setPadding(ui.dp(16), ui.dp(16), ui.dp(16),
-                ui.dp(16) + MainActivity.barHeightOf(host, "navigation_bar_height"));
+        root.setPadding(ui.dp(16), ui.dp(14), ui.dp(16), ui.dp(12));
         final int sheetMaxH = (int) (Ui.windowHeightPx(host) * 0.88f);
 
         root.addView(ui.text("脱敏设置", Ui.SP_SUBTITLE, M3.ON_SURFACE, true));
@@ -1753,7 +1752,7 @@ final class NativePageMasking extends NativePage {
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         TextView status = ui.text("", Ui.SP_CAPTION, M3.ON_SURFACE_VARIANT, false);
-        status.setPadding(ui.dp(4), ui.dp(8), 0, 0);
+        status.setPadding(ui.dp(4), ui.dp(2), 0, 0);
         // status 必须加入视图：之前只创建不添加，保存中/成功/失败全部不可见
         root.addView(status);
 
@@ -1762,6 +1761,8 @@ final class NativePageMasking extends NativePage {
         rows.addView(loading);
 
         dlg.setContentView(root);
+        Ui.setupImmersiveDialog(dlg, ui);
+        Ui.installDialogBottomInset(root, ui, 16, 14, 12);
         android.view.Window w = dlg.getWindow();
         if (w != null) {
             w.setBackgroundDrawableResource(android.R.color.transparent);
@@ -1771,6 +1772,8 @@ final class NativePageMasking extends NativePage {
         dlg.show();
         android.view.Window sw = dlg.getWindow();
         if (sw != null) {
+            Ui.setupImmersiveDialog(dlg, ui);
+            Ui.installDialogBottomInset(root, ui, 16, 14, 12);
             sw.setBackgroundDrawableResource(android.R.color.transparent);
             sw.setGravity(Gravity.BOTTOM);
             sw.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, sheetMaxH);
@@ -1991,7 +1994,7 @@ final class NativePageMasking extends NativePage {
                         String w = cur.optString(j, "");
                         if (!w.isEmpty() && !w.equals(word)) next.put(w);
                     }
-                    saveWords(settings, next, status, null);
+                    saveWords(settings, next, status, redraw[0]);
                 });
                 row.addView(del);
                 wordList.addView(row);
