@@ -4139,4 +4139,18 @@
     <string name="i18n_4136" formatted="false">"• Fixed old dialog issues: masking model pre-checked even while masking is on, icon cache deleted by auto-cleanup, re-enabling auto-cleanup resetting interval to 7 days, and inconsistent storage totals"</string>
     <string name="i18n_4137" formatted="false">"• Fixed crash opening Storage &amp; Cache (a raw colour was passed as a colour-role index; now uses ui.textColor)"</string>
     <string name="i18n_4138" formatted="false">"• The settings home page now shows File manager and Storage &amp; Cache directly; the Files &amp; storage subpage is gone"</string>
+    <string name="i18n_4139" formatted="false">"Old Bun runtime"</string>
+    <string name="i18n_4140" formatted="false">"Model catalog cache"</string>
+    <string name="i18n_4141" formatted="false">"Lab data cache"</string>
+    <string name="i18n_4142" formatted="false">"Bun install cache"</string>
+    <string name="i18n_4143" formatted="false">"AI images (agent home)"</string>
+    <string name="i18n_4144" formatted="false">"AI videos (agent home)"</string>
+    <string name="i18n_4145" formatted="false">"AI images (Pictures/Magpie)"</string>
+    <string name="i18n_4146" formatted="false">"Plugin temp workspace"</string>
+    <string name="i18n_4147" formatted="false">"Provider icon cache"</string>
+    <string name="i18n_4148" formatted="false">"Vision recognition cache"</string>
+    <string name="i18n_4149" formatted="false">" will be re-downloaded or rebuilt when needed."</string>
+    <string name="i18n_4150" formatted="false">"• Storage &amp; Cache dialogs now use rounded bottom sheets instead of system white boxes; round checkboxes replace system checkboxes; fixed legend wrapping and clipped \"can free\" badge"</string>
+    <string name="i18n_4151" formatted="false">"• Usage and masking history can now be ticked separately, with optional backup or direct deletion; direct deletion without backup requires a 5-second countdown confirmation"</string>
+    <string name="i18n_4152" formatted="false">"• Fixed a risk where usage records were deleted even if backup writing failed; backup falls back to a permission-free app-specific folder and shows the actual path"</string>
 </resources>

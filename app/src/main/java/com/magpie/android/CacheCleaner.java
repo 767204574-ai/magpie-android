@@ -306,33 +306,81 @@ final class CacheCleaner {
         return new long[]{total, clean};
     }
 
-    /** 历史记录清理目标（kind 1/2，供 runCleanAsync 走「备份成功才删」流程）。 */
-    static List<Target> historyTargets(Context ctx, int keepDays) {
+    /** 历史记录清理目标（kind 1/2）。useUsage / useMask 分别控制是否包含用量 / 脱敏。 */
+    static List<Target> historyTargets(Context ctx, int keepDays, boolean useUsage, boolean useMask) {
         List<Target> out = new ArrayList<>();
         if (keepDays <= 0) {
             return out;
         }
-        File usageFile = new File(GatewayService.dataDir(ctx), "usage.jsonl");
-        if (usageFile.isFile()) {
-            Target t = new Target("用量记录", "", usageFile, false, 1, keepDays, false);
-            t.size = cleanableSize(t);
-            out.add(t);
+        if (useUsage) {
+            File usageFile = new File(GatewayService.dataDir(ctx), "usage.jsonl");
+            if (usageFile.isFile()) {
+                Target t = new Target("用量记录", "", usageFile, false, 1, keepDays, false);
+                t.size = cleanableSize(t);
+                out.add(t);
+            }
         }
-        File maskingDir = new File(GatewayService.dataDir(ctx), "masking");
-        if (maskingDir.isDirectory()) {
-            Target t = new Target("脱敏记录", "", maskingDir, true, 2, keepDays, false);
-            t.size = cleanableSize(t);
-            out.add(t);
+        if (useMask) {
+            File maskingDir = new File(GatewayService.dataDir(ctx), "masking");
+            if (maskingDir.isDirectory()) {
+                Target t = new Target("脱敏记录", "", maskingDir, true, 2, keepDays, false);
+                t.size = cleanableSize(t);
+                out.add(t);
+            }
         }
         return out;
+    }
+
+    /** 单独统计某一种历史记录（kind 1=用量 / 2=脱敏）的总大小与按 keepDays 可清理大小。 */
+    static long[] historySizeForKind(Context ctx, int kind, int keepDays) {
+        long total = 0, clean = 0;
+        try {
+            File dataDir = GatewayService.dataDir(ctx);
+            if (kind == 1) {
+                File f = new File(dataDir, "usage.jsonl");
+                if (f.isFile()) {
+                    total = f.length();
+                    if (keepDays > 0) {
+                        clean = cleanableSize(new Target("用量记录", "", f, false, 1, keepDays, false));
+                    }
+                }
+            } else {
+                File dir = new File(dataDir, "masking");
+                File[] fs = dir.isDirectory() ? dir.listFiles() : null;
+                if (fs != null) {
+                    for (File f : fs) {
+                        if (f.isFile() && f.getName().matches("\\d{4}-\\d{2}-\\d{2}\\.jsonl")) {
+                            total += f.length();
+                        }
+                    }
+                }
+                if (keepDays > 0) {
+                    clean = cleanableSize(new Target("脱敏记录", "", dir, true, 2, keepDays, false));
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return new long[]{total, clean};
     }
 
     interface CleanCallback {
         void done(String summary);
     }
 
-    /** 统一的后台清理执行器：kind 0 直接删；kind 1/2 先备份到 Download 再删（用量先停网关）。 */
     static void runCleanAsync(final Activity act, final List<Target> picked, final CleanCallback cb) {
+        runCleanAsync(act, picked, true, cb);
+    }
+
+    /** 上次备份实际写入的目录（供完成提示告诉用户具体位置）。 */
+    static volatile String lastBackupDir = "";
+
+    /**
+     * 统一的后台清理执行器。
+     *
+     * @param backup true = 先备份（备份失败绝不删原数据）；false = 不备份直接清理（永久删除）。
+     */
+    static void runCleanAsync(final Activity act, final List<Target> picked, final boolean backup,
+                              final CleanCallback cb) {
         boolean hasUsage = false;
         for (Target t : picked) {
             if (t.kind == 1) {
@@ -377,19 +425,15 @@ final class CacheCleaner {
                         m++;
                     }
                 } else if (t.kind == 1) {
-                    long[] r = cleanUsage(act, t.keepDays);
+                    long[] r = cleanUsage(act, t.keepDays, backup);
                     freed += r[0];
-                    m++;
-                    if (r[1] == 0) {
-                        backupFailed = true;
-                    }
+                    if (r[1] == 1) m++;
+                    if (r[1] == 0) backupFailed = true;
                 } else if (t.kind == 2) {
-                    long[] r = cleanMasking(act, t.keepDays);
+                    long[] r = cleanMasking(act, t.keepDays, backup);
                     freed += r[0];
-                    m++;
-                    if (r[1] == 0) {
-                        backupFailed = true;
-                    }
+                    if (r[1] == 1) m++;
+                    if (r[1] == 0) backupFailed = true;
                 }
             }
             if (fk1) {
@@ -407,9 +451,16 @@ final class CacheCleaner {
                 }
             }
             StringBuilder sb = new StringBuilder();
-            sb.append("已清理 ").append(m).append(" 项，释放 ").append(human(freed));
-            if (backupFailed) {
-                sb.append("（备份失败，部分旧记录已保留）");
+            if (m == 0 && freed == 0) {
+                sb.append(backupFailed ? "备份失败，未删除任何原记录" : "没有可清理的旧记录（0 B）");
+            } else {
+                sb.append("已清理 ").append(m).append(" 项，释放 ").append(human(freed));
+            }
+            if (backupFailed && m > 0) {
+                sb.append("（部分项备份失败已保留原文件）");
+            }
+            if (backup && freed > 0 && lastBackupDir.length() > 0) {
+                sb.append("\n备份位置：").append(lastBackupDir);
             }
             if (fk1) {
                 sb.append("；网关已重启");
@@ -970,14 +1021,14 @@ final class CacheCleaner {
                                     m++;
                                 }
                             } else if (t.kind == 1) {
-                                long[] r = cleanUsage(act, t.keepDays);
+                                long[] r = cleanUsage(act, t.keepDays, true);
                                 freed += r[0];
                                 m++;
                                 if (r[1] == 0) {
                                     backupFailed = true;
                                 }
                             } else if (t.kind == 2) {
-                                long[] r = cleanMasking(act, t.keepDays);
+                                long[] r = cleanMasking(act, t.keepDays, true);
                                 freed += r[0];
                                 m++;
                                 if (r[1] == 0) {
@@ -1142,10 +1193,37 @@ final class CacheCleaner {
         return 0;
     }
 
-    /** kind=1：裁剪 usage.jsonl 里早于 cutoff 的行，备份后原子写回。返回 {释放字节, 备份ok(1/0)}。 */
-    private static long[] cleanUsage(Activity act, int keepDays) {
+    /** 备份根目录候选：优先公共 Download/magpie-backup，写不了退回 App 专属外部目录，再不行退回私有 files 目录。 */
+    private static File resolveBackupDir(Context ctx) {
+        File[] cands = {
+                new File("/sdcard/Download/magpie-backup"),
+                ctx.getExternalFilesDir("Download") != null
+                        ? new File(ctx.getExternalFilesDir("Download"), "magpie-backup") : null,
+                new File(ctx.getFilesDir(), "magpie-backup")
+        };
+        for (File d : cands) {
+            if (d == null) continue;
+            try {
+                if (!d.isDirectory() && !d.mkdirs()) continue;
+                File probe = new File(d, ".wprobe");
+                try (java.io.FileOutputStream o = new java.io.FileOutputStream(probe)) {
+                    o.write(1);
+                }
+                //noinspection ResultOfMethodCallIgnored
+                probe.delete();
+                lastBackupDir = d.getAbsolutePath().replace("/storage/emulated/0/", "内部存储/");
+                return d;
+            } catch (Throwable ignored) {
+            }
+        }
+        lastBackupDir = "";
+        return null;
+    }
+
+    /** kind=1：裁剪 usage.jsonl 里早于 cutoff 的行。backup=true 时先备份成功才写回（备份失败保留原文件）。 */
+    private static long[] cleanUsage(Context act, int keepDays, boolean backup) {
         long freed = 0;
-        boolean backupOk = true;
+        boolean ok = true;
         try {
             File f = new File(GatewayService.dataDir(act), "usage.jsonl");
             if (!f.isFile()) {
@@ -1154,15 +1232,12 @@ final class CacheCleaner {
             long cutoff = System.currentTimeMillis() - (long) keepDays * 86_400_000L;
             StringBuilder keep = new StringBuilder();
             StringBuilder removed = new StringBuilder();
-            // 逐行读，避免大文件全量进内存（OOM）
             java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(
                     new java.io.FileInputStream(f), java.nio.charset.StandardCharsets.UTF_8));
             try {
                 String line;
                 while ((line = br.readLine()) != null) {
-                    if (line.isEmpty()) {
-                        continue;
-                    }
+                    if (line.isEmpty()) continue;
                     long ts = parseLineTime(line);
                     if (ts > 0 && ts < cutoff) {
                         removed.append(line).append('\n');
@@ -1174,29 +1249,34 @@ final class CacheCleaner {
             } finally {
                 br.close();
             }
-            if (removed.length() > 0) {
-                backupOk = backupToDownload("usage-archive", removed.toString());
+            if (removed.length() == 0) {
+                return new long[]{0, 1};
+            }
+            if (backup) {
+                File bdir = resolveBackupDir(act);
+                if (bdir == null || !writeText(new File(bdir,
+                        "usage-archive-" + stamp() + ".jsonl"), removed.toString())) {
+                    return new long[]{0, 0};   // 备份失败：绝不改原文件！
+                }
             }
             File tmp = new File(f.getAbsolutePath() + ".tmp");
-            java.io.FileOutputStream o = new java.io.FileOutputStream(tmp);
-            try {
+            try (java.io.FileOutputStream o = new java.io.FileOutputStream(tmp)) {
                 o.write(keep.toString().getBytes("UTF-8"));
-            } finally {
-                o.close();
             }
             if (!tmp.renameTo(f)) {
                 tmp.delete();
+                ok = false;
             }
         } catch (Exception e) {
-            backupOk = false;
+            ok = false;
         }
-        return new long[]{freed, backupOk ? 1 : 0};
+        return new long[]{ok ? freed : 0, ok ? 1 : 0};
     }
 
-    /** kind=2：把 masking/ 下早于 cutoff 的 YYYY-MM-DD.jsonl 移入备份（失败则删）。返回 {释放字节, 备份ok}。 */
-    private static long[] cleanMasking(Activity act, int keepDays) {
+    /** kind=2：处理 masking/ 下早于 cutoff 的 YYYY-MM-DD.jsonl。backup=true 时备份成功才删源文件。 */
+    private static long[] cleanMasking(Context act, int keepDays, boolean backup) {
         long freed = 0;
-        boolean backupOk = true;
+        boolean ok = true;
         try {
             File dir = new File(GatewayService.dataDir(act), "masking");
             File[] fs = dir.listFiles();
@@ -1204,41 +1284,63 @@ final class CacheCleaner {
                 return new long[]{0, 1};
             }
             long cutoff = System.currentTimeMillis() - (long) keepDays * 86_400_000L;
-            File bdir = new File("/sdcard/Download/magpie-backup");
-            for (File f : fs) {
-                if (!f.isFile()) {
-                    continue;
-                }
-                String n = f.getName();
-                if (!n.matches("\\d{4}-\\d{2}-\\d{2}\\.jsonl")) {
-                    continue;
-                }
-                long day = parseDay(n);
-                if (day <= 0 || day >= cutoff) {
-                    continue;
-                }
-                long len = f.length();
-                boolean copied = false;
-                try {
-                    if (!bdir.isDirectory()) {
-                        bdir.mkdirs();
+            File bdir = null;
+            if (backup) {
+                for (File f : fs) {
+                    String n = f.getName();
+                    if (f.isFile() && n.matches("\\d{4}-\\d{2}-\\d{2}\\.jsonl")
+                            && parseDay(n) > 0 && parseDay(n) < cutoff) {
+                        if (bdir == null) {
+                            bdir = resolveBackupDir(act);
+                        }
+                        if (bdir == null) {
+                            return new long[]{0, 0};   // 备份目录都建不起来，一律不动
+                        }
+                        break;
                     }
-                    copied = copyFile(f, new File(bdir, "masking-" + n));
-                } catch (Throwable ignored) {
                 }
-                if (copied) {
-                    f.delete();   // 备份成功才删源，绝不因跨分区失败而丢记录
+            }
+            for (File f : fs) {
+                if (!f.isFile()) continue;
+                String n = f.getName();
+                if (!n.matches("\\d{4}-\\d{2}-\\d{2}\\.jsonl")) continue;
+                long day = parseDay(n);
+                if (day <= 0 || day >= cutoff) continue;
+                long len = f.length();
+                if (backup) {
+                    File dst = new File(bdir, "masking-" + stamp() + "-" + n);
+                    if (copyFile(f, dst)) {
+                        //noinspection ResultOfMethodCallIgnored
+                        f.delete();
+                    }
                 } else {
-                    backupOk = false;   // 备份失败：保留源文件
+                    //noinspection ResultOfMethodCallIgnored
+                    f.delete();
                 }
                 if (!f.exists()) {
                     freed += len;
+                } else {
+                    ok = false;
                 }
             }
         } catch (Exception e) {
-            backupOk = false;
+            ok = false;
         }
-        return new long[]{freed, backupOk ? 1 : 0};
+        return new long[]{freed, ok ? 1 : 0};
+    }
+
+    private static String stamp() {
+        return new java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US)
+                .format(new java.util.Date());
+    }
+
+    private static boolean writeText(File f, String s) {
+        try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) {
+            o.write(s.getBytes("UTF-8"));
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /** 从 jsonl 一行里抠 "t":"ISO" 的时间，失败返回 0。 */
@@ -1471,11 +1573,18 @@ final class CacheCleaner {
                 rlp.setMargins(ui.dp(depth * 12), ui.dp(2), 0, ui.dp(2));
                 row.setLayoutParams(rlp);
 
-                android.widget.CheckBox cb = new android.widget.CheckBox(act);
-                cb.setChecked(n.selected);
-                cb.setEnabled(!n.prot);
-                cb.setOnCheckedChangeListener((b, checked) -> n.selected = checked && !n.prot);
-                row.addView(cb);
+                RoundCheck cb = RoundCheck.make(act, ui, n.selected);
+                if (n.prot) cb.setAlpha(0.35f);
+                cb.setOnClickListener(v -> {
+                    if (!n.prot) {
+                        n.selected = !n.selected;
+                        cb.setChecked(n.selected);
+                        rerender.run();
+                    }
+                });
+                LinearLayout.LayoutParams cblp = new LinearLayout.LayoutParams(ui.dp(20), ui.dp(20));
+                cblp.rightMargin = ui.dp(8);
+                row.addView(cb, cblp);
 
                 if (n.dir && !n.children.isEmpty()) {
                     TextView arrow = ui.text(n.expanded ? "\u25BE" : "\u25B8", Ui.SP_BODY,

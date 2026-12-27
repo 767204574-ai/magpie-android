@@ -4217,6 +4217,20 @@ final class I18nCatalog {
         m.put("• 修复旧弹窗「脱敏模型」在脱敏开启时也被默认勾选（有误删风险）、图标缓存被自动清理误删、重开自动清理开关强制重置为 7 天、顶部总占用口径不一致的问题", R.string.i18n_4136);
         m.put("• 修复打开「存储与缓存」闪退（把颜色值当成了颜色角色下标，已改用 ui.textColor）", R.string.i18n_4137);
         m.put("• 设置主页直接显示「文件管理器」和「存储与缓存」，去掉「文件与存储」二级页", R.string.i18n_4138);
+        m.put("旧版 Bun 运行库", R.string.i18n_4139);
+        m.put("模型目录缓存", R.string.i18n_4140);
+        m.put("实验室数据缓存", R.string.i18n_4141);
+        m.put("Bun 安装包缓存", R.string.i18n_4142);
+        m.put("AI 生成图片（Agent 工作目录）", R.string.i18n_4143);
+        m.put("AI 生成视频（Agent 工作目录）", R.string.i18n_4144);
+        m.put("AI 生成图片（Pictures/Magpie）", R.string.i18n_4145);
+        m.put("插件临时工作目录", R.string.i18n_4146);
+        m.put("供应商图标缓存", R.string.i18n_4147);
+        m.put("图片识别结果缓存", R.string.i18n_4148);
+        m.put("，在当前位置删后会自动重新下载或重建。", R.string.i18n_4149);
+        m.put("• 「存储与缓存」所有弹窗改用底部圆角弹层（不再用系统白框），勾选框换成圆角小方块，修复顶部图例折行与「可安全释放」被裁切", R.string.i18n_4150);
+        m.put("• 用量记录与脱敏记录支持分开勾选清理，并可选「先备份再清理」或「不备份直接清理」；不备份清理需等 5 秒倒计时确认后才会执行", R.string.i18n_4151);
+        m.put("• 修复「先备份」在备份写入失败时仍删除原用量记录的风险；备份目录写不进公共 Download 时自动回退到免权限的 App 专属备份目录并提示具体路径", R.string.i18n_4152);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -8423,6 +8437,20 @@ final class I18nCatalog {
         m.put("• 修复旧弹窗「脱敏模型」在脱敏开启时也被默认勾选（有误删风险）、图标缓存被自动清理误删、重开自动清理开关强制重置为 7 天、顶部总占用口径不一致的问题", "• Fixed old dialog issues: masking model pre-checked even while masking is on, icon cache deleted by auto-cleanup, re-enabling auto-cleanup resetting interval to 7 days, and inconsistent storage totals");
         m.put("• 修复打开「存储与缓存」闪退（把颜色值当成了颜色角色下标，已改用 ui.textColor）", "• Fixed crash opening Storage & Cache (a raw colour was passed as a colour-role index; now uses ui.textColor)");
         m.put("• 设置主页直接显示「文件管理器」和「存储与缓存」，去掉「文件与存储」二级页", "• The settings home page now shows File manager and Storage & Cache directly; the Files & storage subpage is gone");
+        m.put("旧版 Bun 运行库", "Old Bun runtime");
+        m.put("模型目录缓存", "Model catalog cache");
+        m.put("实验室数据缓存", "Lab data cache");
+        m.put("Bun 安装包缓存", "Bun install cache");
+        m.put("AI 生成图片（Agent 工作目录）", "AI images (agent home)");
+        m.put("AI 生成视频（Agent 工作目录）", "AI videos (agent home)");
+        m.put("AI 生成图片（Pictures/Magpie）", "AI images (Pictures/Magpie)");
+        m.put("插件临时工作目录", "Plugin temp workspace");
+        m.put("供应商图标缓存", "Provider icon cache");
+        m.put("图片识别结果缓存", "Vision recognition cache");
+        m.put("，在当前位置删后会自动重新下载或重建。", " will be re-downloaded or rebuilt when needed.");
+        m.put("• 「存储与缓存」所有弹窗改用底部圆角弹层（不再用系统白框），勾选框换成圆角小方块，修复顶部图例折行与「可安全释放」被裁切", "• Storage & Cache dialogs now use rounded bottom sheets instead of system white boxes; round checkboxes replace system checkboxes; fixed legend wrapping and clipped \"can free\" badge");
+        m.put("• 用量记录与脱敏记录支持分开勾选清理，并可选「先备份再清理」或「不备份直接清理」；不备份清理需等 5 秒倒计时确认后才会执行", "• Usage and masking history can now be ticked separately, with optional backup or direct deletion; direct deletion without backup requires a 5-second countdown confirmation");
+        m.put("• 修复「先备份」在备份写入失败时仍删除原用量记录的风险；备份目录写不进公共 Download 时自动回退到免权限的 App 专属备份目录并提示具体路径", "• Fixed a risk where usage records were deleted even if backup writing failed; backup falls back to a permission-free app-specific folder and shows the actual path");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");
