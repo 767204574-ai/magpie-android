@@ -33,7 +33,10 @@ echo "== 1/5 编完整版（101MB 级）"
 VERSION_NAME="$VER" sh scripts/build-apk-local.sh
 echo "== 2/5 编轻量包（1.3MB）"
 VERSION_NAME="$VER" SKIP_KERNEL=1 sh scripts/build-apk-local.sh
-echo "== 3/5 编 bun 版（209MB 级）"
+echo "== 3/5 取最新自动云编译 bun 内核并编 bun 版（209MB 级）"
+if [ "${MAGPIE_USE_LOCAL_BUN:-0}" != "1" ]; then
+    sh scripts/fetch-latest-bun-kernel.sh
+fi
 VERSION_NAME="$VER" BUNDLE_BUN=1 sh scripts/build-apk-local.sh
 
 echo "== 4/5 校验三个包"

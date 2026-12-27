@@ -576,3 +576,14 @@ magpie plugin login joycode
 > 注意：需要 root shell（`su`）。普通 app 终端没有权限读 `/data/adb`。
 
 > `service.sh` 与 `magpie.service` 使用 `magpie serve`；具体参数以 `magpie serve --help` 为准。
+
+## bun 内核自动云编译
+
+`.github/workflows/build-kernel.yml` 每 4 小时检查官方 `https://usemagpie.ai/api/latest`。发现新版本且没有
+对应 `kernel-prebuild-v<version>` 发布产物时，会在 GitHub Actions 自动打 `self_here.patch` 并构建
+Android arm64 内核，上传 artifact 与 pre-release 资产：`magpie-bun.bin`、`kernel-info.json`（含 sha256、
+上游 commit）。也可在 Actions 页面手动输入 `upstream_ref` / `version` 运行。
+
+发布 bun 包时 `scripts/release.sh` 会自动调用 `scripts/fetch-latest-bun-kernel.sh`，按版本号取最新
+`kernel-prebuild-v*` 的 `magpie-bun.bin`，校验 sha256 后放到 `app/src/main/assets/bin/magpie-bun.bin`。
+需要改用本地已有内核时设 `MAGPIE_USE_LOCAL_BUN=1`。

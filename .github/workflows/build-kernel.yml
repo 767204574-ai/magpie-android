@@ -1,47 +1,65 @@
 name: Build Android kernel
 
 on:
+  schedule:
+    - cron: "0 */4 * * *"
   workflow_dispatch:
     inputs:
       upstream_ref:
-        description: "yetone/magpie tag or commit"
-        required: true
-        default: "v0.1.6437"
+        description: "yetone/magpie tag or commit; auto = newest official version"
+        required: false
+        default: "auto"
       version:
-        description: "Kernel version stamped into main.version"
-        required: true
-        default: "0.1.6437"
+        description: "Kernel version stamped into main.version; auto = from upstream"
+        required: false
+        default: "auto"
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: magpie-kernel-auto-build
+  cancel-in-progress: false
 
 jobs:
   build-android-arm64:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout this repository
         uses: actions/checkout@v4
 
+      - name: Resolve target kernel release
+        id: target
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_UPSTREAM_REF: ${{ inputs.upstream_ref }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: python3 .github/scripts/resolve_kernel_release.py >> "$GITHUB_OUTPUT"
+
       - name: Checkout upstream Magpie
+        if: steps.target.outputs.should_build == 'true'
         run: |
-          git clone --depth 1 --branch "${{ inputs.upstream_ref }}" https://github.com/yetone/magpie.git magpie
+          git clone --depth 1 --branch "${{ steps.target.outputs.upstream_ref }}" https://github.com/yetone/magpie.git magpie
 
       - name: Set up Go 1.26.12
+        if: steps.target.outputs.should_build == 'true'
         uses: actions/setup-go@v5
         with:
           go-version: "1.26.12"
           cache: false
 
       - name: Apply Android libmagpie.so self-heal patch
+        if: steps.target.outputs.should_build == 'true'
         run: |
           git -C magpie apply "$GITHUB_WORKSPACE/.github/kernel/self_here.patch"
           git -C magpie diff --stat
 
       - name: Build Android arm64 kernel
+        if: steps.target.outputs.should_build == 'true'
         working-directory: magpie
         env:
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ steps.target.outputs.version }}
         run: |
           make assets-pack conpty-pair
           CGO_ENABLED=0 GOOS=android GOARCH=arm64 go build \
@@ -50,7 +68,25 @@ jobs:
             -ldflags="-s -w -X main.version=${VERSION} -checklinkname=0" \
             -o dist/magpie-cli-android-arm64 .
 
+      - name: Write kernel prebuild metadata
+        if: steps.target.outputs.should_build == 'true'
+        id: meta
+        run: |
+          cp magpie/dist/magpie-cli-android-arm64 magpie-bun.bin
+          HASH=$(sha256sum magpie-bun.bin | awk '{print $1}')
+          COMMIT=$(git -C magpie rev-parse HEAD)
+          python3 - "$HASH" "$COMMIT" "${{ steps.target.outputs.version }}" "${{ steps.target.outputs.upstream_ref }}" <<'PY' > kernel-info.json
+          import json, sys
+          print(json.dumps({"version": sys.argv[3], "upstream_ref": sys.argv[4],
+                            "source_commit": sys.argv[2], "sha256": sys.argv[1],
+                            "kind": "bun-patched-android-arm64",
+                            "patch": ".github/kernel/self_here.patch"}, ensure_ascii=False))
+          PY
+          cat kernel-info.json
+          echo "sha256=$HASH" >> "$GITHUB_OUTPUT"
+
       - name: Show build metadata
+        if: steps.target.outputs.should_build == 'true'
         working-directory: magpie
         run: |
           ls -l dist/magpie-cli-android-arm64
@@ -58,9 +94,28 @@ jobs:
           go version -m dist/magpie-cli-android-arm64 | head -40
 
       - name: Upload kernel artifact
+        if: steps.target.outputs.should_build == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: magpie-cli-android-arm64-${{ inputs.version }}-patched
-          path: magpie/dist/magpie-cli-android-arm64
-          retention-days: 7
+          name: magpie-bun-kernel-${{ steps.target.outputs.version }}
+          path: |
+            magpie-bun.bin
+            kernel-info.json
+          retention-days: 90
           compression-level: 0
+
+      - name: Publish kernel prebuild release
+        if: steps.target.outputs.should_build == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.target.outputs.version }}
+          TAG: kernel-prebuild-v${{ steps.target.outputs.version }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" magpie-bun.bin kernel-info.json --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" magpie-bun.bin kernel-info.json --repo "$GITHUB_REPOSITORY" \
+              --title "Magpie kernel prebuild $VERSION" --prerelease \
+              --notes "自动云编译的 bun 版内核（self_here.patch，Android arm64）。仅作 bun 包内核预编译产物，不代表 App 发布。"
+          fi
+          echo "prebuilt release: https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
