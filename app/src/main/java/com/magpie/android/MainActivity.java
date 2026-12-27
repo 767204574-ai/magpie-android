@@ -7,11 +7,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.Rect;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.database.Cursor;
@@ -30,7 +26,6 @@ import android.text.method.ScrollingMovementMethod;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.KeyEvent;
-import android.view.PixelCopy;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
@@ -106,12 +101,7 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
     private ScrollView overlayScroll;
 
     // 顶栏卡片
-    private ViewGroup webCard;
-
-    // 进入控制后台先显示上次画面（本地快照）：首屏就绪后淡出，离开/加载完成后更新快照。
-    private ImageView snapshotView;
-    private final Runnable snapshotSaveTask = this::captureSnapshot;
-    private final Runnable snapshotReadyTask = this::pollSnapshotReady;
+    private View webCard;
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final Set<String> internalHosts = new HashSet<>();
@@ -174,7 +164,6 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
         showLog = findViewById(R.id.status_show_log);
         statusSettings = findViewById(R.id.status_settings);
         webCard = findViewById(R.id.web_card);
-        setupSnapshotView();
 
         statusBody.setMovementMethod(new ScrollingMovementMethod());
 
@@ -590,8 +579,6 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
         super.onPause();
         ui.removeCallbacks(heartbeat);
         ui.removeCallbacks(loginRequestPoll);
-        ui.removeCallbacks(snapshotSaveTask);
-        captureSnapshot();
         webReturnAt = System.currentTimeMillis();
     }
 
@@ -628,8 +615,6 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
         ui.removeCallbacks(showOpeningTask);
         ui.removeCallbacks(pollPageVisibleTask);
         ui.removeCallbacks(coverFallbackTask);
-        ui.removeCallbacks(snapshotSaveTask);
-        ui.removeCallbacks(snapshotReadyTask);
         coveringLoad = false;
         ui.removeCallbacks(heartbeat);
         clearFileCallback();
@@ -1196,9 +1181,6 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
                     FrameLayout.LayoutParams.MATCH_PARENT,
                     FrameLayout.LayoutParams.MATCH_PARENT));
             parent.addView(web);
-            if (snapshotView != null) {
-                parent.bringChildToFront(snapshotView);
-            }
 
             setupWebView(null);
             web.setBackgroundColor(M3.current(this)[M3.SURFACE]);
@@ -1880,7 +1862,6 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
         loaded = true;
         pageFinished = false;
         ui.removeCallbacks(showOpeningTask);
-        showSnapshot();
         showLoadCover(false);
         String view = getIntent() == null ? null : getIntent().getStringExtra(EXTRA_VIEW);
         String url = withView(this, view);
@@ -2139,7 +2120,6 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
         ui.removeCallbacks(coverFallbackTask);
         coveringLoad = false;
         loaded = false;
-        hideSnapshotNow();
         statusTitle.setText(I18n.t(getString(GatewayService.isAlive()
                 ? R.string.status_not_answering
                 : R.string.status_not_running)));
@@ -2171,11 +2151,7 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
         statusTitle.setTextColor(M3.current(this)[M3.ON_SURFACE]);
         statusTitle.setText(R.string.status_loading_page);
         statusBody.setText(R.string.status_loading_page_hint);
-        if (snapshotView != null && snapshotView.getVisibility() == View.VISIBLE) {
-            overlay.setVisibility(View.GONE);
-        } else {
-            overlay.setVisibility(View.VISIBLE);
-        }
+        overlay.setVisibility(View.VISIBLE);
         if (!afterFinished) {
             coverDeadline = System.currentTimeMillis() + 25000L;
         }
@@ -2197,196 +2173,6 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
         ui.removeCallbacks(coverFallbackTask);
         if (!isFinishing() && !isDestroyed()) {
             hideOverlay();
-        }
-        ui.removeCallbacks(snapshotReadyTask);
-        ui.removeCallbacks(snapshotSaveTask);
-        if (snapshotView != null && snapshotView.getVisibility() == View.VISIBLE) {
-            // 快照还在显示：等网页真正渲染出内容再淡出（避免露出还没画完的空白页）
-            ui.postDelayed(snapshotReadyTask, 200);
-        } else {
-            ui.postDelayed(snapshotSaveTask, 2500);
-        }
-    }
-
-    // ------------------------------------------------------------------
-    // 上次画面快照（本地缓存）：进入控制后台先显示上次画面，网页就绪后淡出
-    // ------------------------------------------------------------------
-
-    private void setupSnapshotView() {
-        if (webCard == null || snapshotView != null) {
-            return;
-        }
-        snapshotView = new ImageView(this);
-        snapshotView.setLayoutParams(new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-        snapshotView.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        snapshotView.setVisibility(View.GONE);
-        webCard.addView(snapshotView);
-    }
-
-    private File snapshotFile() {
-        return new File(getFilesDir(), "web_snapshot.jpg");
-    }
-
-    /** 加载页面前：若开启了快照且上次画面还在，先盖在 WebView 上。 */
-    private void showSnapshot() {
-        if (snapshotView == null) {
-            return;
-        }
-        ui.removeCallbacks(snapshotReadyTask);
-        if (!Prefs.webSnapshotEnabled(this)) {
-            hideSnapshotNow();
-            return;
-        }
-        File f = snapshotFile();
-        if (!f.exists() || f.length() < 1024) {
-            hideSnapshotNow();
-            return;
-        }
-        try {
-            Bitmap bmp = BitmapFactory.decodeFile(f.getAbsolutePath());
-            if (bmp == null) {
-                hideSnapshotNow();
-                return;
-            }
-            snapshotView.animate().cancel();
-            snapshotView.setImageBitmap(bmp);
-            snapshotView.setAlpha(1f);
-            snapshotView.setVisibility(View.VISIBLE);
-            if (webCard != null) {
-                webCard.bringChildToFront(snapshotView);
-            }
-        } catch (Throwable t) {
-            Log.w(TAG, "showSnapshot: " + t);
-            hideSnapshotNow();
-        }
-    }
-
-    /** 网页真正画出内容后，淡出快照并安排保存新的快照。 */
-    private void pollSnapshotReady() {
-        if (snapshotView == null || snapshotView.getVisibility() != View.VISIBLE) {
-            return;
-        }
-        if (web == null || !loaded || isFinishing() || isDestroyed()) {
-            fadeOutSnapshot();
-            return;
-        }
-        try {
-            web.evaluateJavascript(
-                    "(function(){try{"
-                            + "var b=document.body;if(!b)return '0';"
-                            + "var t=(b.innerText||'').trim();if(t.length<20)return '0';"
-                            + "var nav=document.getElementById('nav');"
-                            + "if(nav&&nav.offsetParent!==null&&(nav.innerText||'').trim().length>0)return '1';"
-                            + "var vs=document.querySelectorAll('main.view,section.panel,[role=main],.view');"
-                            + "for(var i=0;i<vs.length;i++){var el=vs[i];if(!el.hidden&&el.offsetParent!==null&&el.clientHeight>40&&(el.innerText||'').trim().length>0)return '1';}"
-                            + "return '0';}catch(e){return '0';}})()",
-                    v -> {
-                        if (snapshotView == null || snapshotView.getVisibility() != View.VISIBLE) {
-                            return;
-                        }
-                        if (v != null && v.contains("1")) {
-                            fadeOutSnapshot();
-                        } else if (System.currentTimeMillis() < coverDeadline + 4000L) {
-                            ui.postDelayed(snapshotReadyTask, 300);
-                        } else {
-                            fadeOutSnapshot();
-                        }
-                    });
-        } catch (Throwable t) {
-            ui.postDelayed(snapshotReadyTask, 500);
-        }
-    }
-
-    private void fadeOutSnapshot() {
-        if (snapshotView == null || snapshotView.getVisibility() != View.VISIBLE) {
-            return;
-        }
-        snapshotView.animate().cancel();
-        snapshotView.animate().alpha(0f).setDuration(220).withEndAction(() -> {
-            if (snapshotView != null) {
-                snapshotView.setVisibility(View.GONE);
-                snapshotView.setImageDrawable(null);
-                snapshotView.setAlpha(1f);
-            }
-            ui.removeCallbacks(snapshotSaveTask);
-            ui.postDelayed(snapshotSaveTask, 2000);
-        }).start();
-    }
-
-    private void hideSnapshotNow() {
-        ui.removeCallbacks(snapshotReadyTask);
-        if (snapshotView == null) {
-            return;
-        }
-        snapshotView.animate().cancel();
-        snapshotView.setVisibility(View.GONE);
-        snapshotView.setImageDrawable(null);
-        snapshotView.setAlpha(1f);
-    }
-
-    /** 保存当前网页画面为本地快照（缩到 720 宽，JPEG）。只在页面真正显示时截。 */
-    private void captureSnapshot() {
-        if (!Prefs.webSnapshotEnabled(this)) {
-            return;
-        }
-        final WebView w = web;
-        if (w == null || !loaded || coveringLoad || !pageFinished
-                || isFinishing() || isDestroyed()) {
-            return;
-        }
-        if (snapshotView != null && snapshotView.getVisibility() == View.VISIBLE) {
-            return;   // 截到的是快照本身，跳过
-        }
-        if (overlay != null && overlay.getVisibility() == View.VISIBLE) {
-            return;
-        }
-        try {
-            final int ww = w.getWidth(), hh = w.getHeight();
-            if (ww <= 0 || hh <= 0) {
-                return;
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                int[] loc = new int[2];
-                w.getLocationInWindow(loc);
-                Rect src = new Rect(loc[0], loc[1], loc[0] + ww, loc[1] + hh);
-                Bitmap bmp = Bitmap.createBitmap(ww, hh, Bitmap.Config.ARGB_8888);
-                PixelCopy.request(getWindow(), src, bmp, res -> {
-                    if (res == PixelCopy.SUCCESS) {
-                        saveSnapshot(bmp);
-                    }
-                }, ui);
-            } else {
-                Bitmap bmp = Bitmap.createBitmap(ww, hh, Bitmap.Config.ARGB_8888);
-                w.draw(new Canvas(bmp));
-                saveSnapshot(bmp);
-            }
-        } catch (Throwable t) {
-            Log.w(TAG, "captureSnapshot: " + t);
-        }
-    }
-
-    private void saveSnapshot(Bitmap src) {
-        if (src == null || src.getWidth() <= 0 || src.getHeight() <= 0) {
-            return;
-        }
-        try {
-            int outW = Math.min(src.getWidth(), 720);
-            int outH = Math.max(1, Math.round(src.getHeight() * (outW / (float) src.getWidth())));
-            Bitmap out = outW == src.getWidth() ? src
-                    : Bitmap.createScaledBitmap(src, outW, outH, true);
-            File tmp = new File(getFilesDir(), "web_snapshot.jpg.tmp");
-            try (FileOutputStream fos = new FileOutputStream(tmp)) {
-                out.compress(Bitmap.CompressFormat.JPEG, 80, fos);
-            }
-            File f = snapshotFile();
-            if (f.exists()) {
-                //noinspection ResultOfMethodCallIgnored
-                f.delete();
-            }
-            tmp.renameTo(f);
-        } catch (Throwable t) {
-            Log.w(TAG, "saveSnapshot: " + t);
         }
     }
 

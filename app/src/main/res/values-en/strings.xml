@@ -147,8 +147,6 @@
     <string name="shell_go_settings">"Open settings"</string>
     <string name="shell_update_auto_found">"New version %1$s found. Download and install now?"</string>
     <string name="settings_shell_update">"App update"</string>
-    <string name="settings_web_snapshot">"Show the last screen first"</string>
-    <string name="settings_web_snapshot_hint">"Uses the last control-panel screen as a local snapshot (kept in the app's private storage): shown first on entry, then switched once the new content is ready; turn off to load directly every time"</string>
     <string name="settings_shell_auto_check">"Check for updates automatically"</string>
     <string name="settings_shell_auto_check_hint">"Checks once a day and shows a reminder for new versions; when off, you're notified only on manual checks"</string>
     <string name="settings_shell_mirror">"Download mirror"</string>

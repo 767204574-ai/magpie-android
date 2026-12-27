@@ -4212,6 +4212,7 @@ final class I18nCatalog {
         m.put("• 账号页签到站旁的小眼睛挪到最左（原签到站位），无外框只一个眼睛；已打码时图标换成带斜杠的 eye-off；签到站移到中间", R.string.i18n_4131);
         m.put("• 修复部分用户通知卡在「Magpie 正在启动网关…」：isServing/watch 只认 web 端口 3430，若 3430 未监听但网关 3425 可用就一直判启动中；改为两个端口任一可连或 HTTP 探活通过即算服务中", R.string.i18n_4132);
         m.put("• 进入控制后台时先显示上次打开的画面（本地快照），等新内容加载好自动切换，打开更快；在「App 设置」里可关闭", R.string.i18n_4133);
+        m.put("• 移除「进入后台先显示上次画面」的静态快照（只是不可交互的一张图），恢复直接加载控制后台", R.string.i18n_4134);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -8413,6 +8414,7 @@ final class I18nCatalog {
         m.put("• 账号页签到站旁的小眼睛挪到最左（原签到站位），无外框只一个眼睛；已打码时图标换成带斜杠的 eye-off；签到站移到中间", "• The account-masking eye moved to the far left (where 签到站 was), borderless bare eye; when masked it becomes a slashed eye-off icon; 签到站 moved to the middle");
         m.put("• 修复部分用户通知卡在「Magpie 正在启动网关…」：isServing/watch 只认 web 端口 3430，若 3430 未监听但网关 3425 可用就一直判启动中；改为两个端口任一可连或 HTTP 探活通过即算服务中", "• Fixed the notification stuck on \"Magpie 正在启动网关…\" for some users: isServing/watch only checked the web port 3430, so if 3430 was not listening while gateway 3425 was usable it stayed in starting; now either port reachable or an HTTP probe passes counts as serving");
         m.put("• 进入控制后台时先显示上次打开的画面（本地快照），等新内容加载好自动切换，打开更快；在「App 设置」里可关闭", "• The control panel now shows the last screen first (a local snapshot) and switches once the new content is ready, so it opens faster; can be turned off in App settings");
+        m.put("• 移除「进入后台先显示上次画面」的静态快照（只是不可交互的一张图），恢复直接加载控制后台", "• Removed the \"show last screen first\" static snapshot (just a non-interactive image); the control panel loads directly again");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");
