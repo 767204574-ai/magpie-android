@@ -4300,6 +4300,7 @@ final class I18nCatalog {
         m.put("• 打开自动归档开关时会询问是否立即归档一次：选立即归档（无旧数据时仅记录周期起点、不重启网关）或暂不归档（同样从今天开始计时）；「上次自动归档」只记录真正的自动归档，手动归档不影响自动周期", R.string.i18n_4216);
         m.put("开启自动归档？", R.string.i18n_4217);
         m.put("• 修复「存储与缓存」开启自动归档时按返回键关闭询问弹窗、自动归档开关却仍开着：现在只有选择「立即归档」或「暂不归档」后才真正开启；返回键/点空白/下滑关闭弹窗视为取消，自动归档保持关闭", R.string.i18n_4218);
+        m.put("• 修复没有超过保留天数的旧记录时「立即归档」仍会短暂停止并重启网关的问题：现在先只读检查，无旧数据直接返回（仍记一次自动归档时间），不动网关", R.string.i18n_4219);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -8589,6 +8590,7 @@ final class I18nCatalog {
         m.put("• 打开自动归档开关时会询问是否立即归档一次：选立即归档（无旧数据时仅记录周期起点、不重启网关）或暂不归档（同样从今天开始计时）；「上次自动归档」只记录真正的自动归档，手动归档不影响自动周期", "• Enabling auto archiving now asks whether to archive once immediately (with no old data, only sets the cycle start without restarting the gateway) or not now (also starts timing today); Last auto archive only records real auto archives, manual ones do not affect the auto cycle");
         m.put("开启自动归档？", "Enable auto archiving?");
         m.put("• 修复「存储与缓存」开启自动归档时按返回键关闭询问弹窗、自动归档开关却仍开着：现在只有选择「立即归档」或「暂不归档」后才真正开启；返回键/点空白/下滑关闭弹窗视为取消，自动归档保持关闭", "• Fixed auto-archive staying on after dismissing the enable prompt with Back: auto archiving now turns on only after choosing \"Archive now\" or \"Not now\"; Back/outside tap/swipe down cancels and keeps it off");
+        m.put("• 修复没有超过保留天数的旧记录时「立即归档」仍会短暂停止并重启网关的问题：现在先只读检查，无旧数据直接返回（仍记一次自动归档时间），不动网关", "• Fixed \"Archive now\" briefly stopping and restarting the gateway even when there are no records older than retention: it now checks read-only first and returns immediately without touching the gateway (still records the auto-archive time)");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");

@@ -214,6 +214,17 @@ final class UsageArchive {
                     post(cb, false, msg, 0, act);
                     return;
                 }
+                // 先只读检查是否有超过保留天数的旧行：没有就不停网关、不重启
+                long preCutoff = System.currentTimeMillis() - (long) keepDays * DAY_MS;
+                long preOld = countOldBytes(active, preCutoff);
+                if (preOld <= 0) {
+                    if (isAuto) {
+                        sp(act).edit().putLong(K_LAST_AUTO, System.currentTimeMillis()).apply();
+                    }
+                    post(cb, true, "没有超过 " + keepDays + " 天的旧记录，无需归档", 0, act);
+                    return;
+                }
+
                 String host = Prefs.browserHost(act);
                 int gwPort = GatewayService.gatewayPort(act);
                 boolean wasRunning = GatewayService.isAlive() || GatewayService.portOpen(host, gwPort);
@@ -356,6 +367,28 @@ final class UsageArchive {
 
     private static void deleteQuiet(File f) {
         try { if (f != null && f.exists()) f.delete(); } catch (Throwable ignored) {}
+    }
+
+    /** 只读统计 usage.jsonl 里早于 cutoff 的字节数（用于归档前判断是否需要停网关）。 */
+    private static long countOldBytes(File active, long cutoff) {
+        long bytes = 0;
+        if (!active.isFile()) return 0;
+        BufferedReader br = null;
+        try {
+            br = new BufferedReader(new InputStreamReader(
+                    new BufferedInputStream(new FileInputStream(active), 64 * 1024), "UTF-8"));
+            String line;
+            while ((line = br.readLine()) != null) {
+                long ts = CacheCleaner.parseLineTime(line);
+                if (ts > 0 && ts < cutoff) {
+                    bytes += line.getBytes(StandardCharsets.UTF_8).length + 1;
+                }
+            }
+        } catch (Throwable ignored) {
+        } finally {
+            try { if (br != null) br.close(); } catch (Exception ignored) {}
+        }
+        return bytes;
     }
 
     private static int maxPartNumber(File adir) {
