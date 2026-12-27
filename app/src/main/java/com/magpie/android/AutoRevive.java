@@ -258,7 +258,7 @@ final class AutoRevive {
             android.app.Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                     ? new android.app.Notification.Builder(ctx, GatewayService.channelId())
                     : new android.app.Notification.Builder(ctx);
-            b.setSmallIcon(android.R.drawable.stat_notify_error)
+            b.setSmallIcon(R.drawable.ic_notification_magpie)
                     .setContentTitle(I18n.t(title))
                     .setContentText(I18n.t(text))
                     .setStyle(new android.app.Notification.BigTextStyle().bigText(I18n.t(text)))

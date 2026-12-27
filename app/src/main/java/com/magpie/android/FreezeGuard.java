@@ -222,7 +222,7 @@ final class FreezeGuard {
                     .setContentTitle(I18n.t(title))
                     .setContentText(I18n.t(body))
                     .setStyle(new Notification.BigTextStyle().bigText(I18n.t(body)))
-                    .setSmallIcon(android.R.drawable.stat_notify_error)
+                    .setSmallIcon(R.drawable.ic_notification_magpie)
                     .setContentIntent(settingsIntent(ctx))
                     .setAutoCancel(true)
                     .setWhen(System.currentTimeMillis())

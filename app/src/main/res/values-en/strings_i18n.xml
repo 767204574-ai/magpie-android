@@ -4292,4 +4292,5 @@
     <string name="i18n_4289" formatted="false">"• Fixed the two sandbox result cards (safe text sent upstream / restored text received locally) not appearing after running the simulation: they were never added to the horizontal row container"</string>
     <string name="i18n_4290" formatted="false">"• New launcher icon: sticker-style outline cartoon magpie (plump body, orange beak and clean long tail); replaced adaptive background/foreground and legacy icons"</string>
     <string name="i18n_4291" formatted="false">"• Local dev versioning enabled: local builds use 1.8.542-dev.N with a dev-aware versionCode that installs over previous builds without bumping release numbers"</string>
+    <string name="i18n_4292" formatted="false">"• Updated status bar and notification icon: added a dedicated monochrome vector magpie silhouette so MIUI shows the new Magpie bird glyph instead of substituting an app-icon square"</string>
 </resources>

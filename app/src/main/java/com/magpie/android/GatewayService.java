@@ -3394,7 +3394,8 @@ public class GatewayService extends Service {
         }
         b.setContentTitle(I18n.t(title))
                 .setContentText(I18n.t(body))
-                .setSmallIcon(android.R.drawable.stat_sys_download)
+                .setSmallIcon(R.drawable.ic_notification_magpie)
+                .setColor(0xFF2B6BF3)
                 .setContentIntent(pi)
                 .setOngoing((flags & Notification.FLAG_ONGOING_EVENT) != 0)
                 .setWhen(System.currentTimeMillis());

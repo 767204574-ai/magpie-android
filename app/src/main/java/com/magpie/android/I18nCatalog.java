@@ -4373,6 +4373,7 @@ final class I18nCatalog {
         m.put("• 修复实时隐私脱敏沙盒点「模拟脱敏与还原流」后下方两张结果卡（发送给上游的安全文本 / 客户端收到的还原明文）不显示的问题：子卡片漏加进横向容器", R.string.i18n_4289);
         m.put("• 桌面图标换新：采用「白边贴纸 · 描边萌鹊」卡通设计（圆胖小喜鹊配橙色小嘴和干净长尾巴），替换自适应图标背景/前景与旧版圆角图标", R.string.i18n_4290);
         m.put("• 版本号规则启用本地 -dev.N：本地测试用 1.8.542-dev.N 不占用正式号，versionCode 带 dev 序号可正常覆盖安装", R.string.i18n_4291);
+        m.put("• 状态栏与通知图标换新：新增专用纯色鹊形剪影矢量小图标，替换原先被 MIUI 替换成应用图标方块的系统下载箭头，运行通知、保活提醒与静默通知统一显示新喜鹊标志", R.string.i18n_4292);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -8735,6 +8736,7 @@ final class I18nCatalog {
         m.put("• 修复实时隐私脱敏沙盒点「模拟脱敏与还原流」后下方两张结果卡（发送给上游的安全文本 / 客户端收到的还原明文）不显示的问题：子卡片漏加进横向容器", "• Fixed the two sandbox result cards (safe text sent upstream / restored text received locally) not appearing after running the simulation: they were never added to the horizontal row container");
         m.put("• 桌面图标换新：采用「白边贴纸 · 描边萌鹊」卡通设计（圆胖小喜鹊配橙色小嘴和干净长尾巴），替换自适应图标背景/前景与旧版圆角图标", "• New launcher icon: sticker-style outline cartoon magpie (plump body, orange beak and clean long tail); replaced adaptive background/foreground and legacy icons");
         m.put("• 版本号规则启用本地 -dev.N：本地测试用 1.8.542-dev.N 不占用正式号，versionCode 带 dev 序号可正常覆盖安装", "• Local dev versioning enabled: local builds use 1.8.542-dev.N with a dev-aware versionCode that installs over previous builds without bumping release numbers");
+        m.put("• 状态栏与通知图标换新：新增专用纯色鹊形剪影矢量小图标，替换原先被 MIUI 替换成应用图标方块的系统下载箭头，运行通知、保活提醒与静默通知统一显示新喜鹊标志", "• Updated status bar and notification icon: added a dedicated monochrome vector magpie silhouette so MIUI shows the new Magpie bird glyph instead of substituting an app-icon square");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");
