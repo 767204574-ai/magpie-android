@@ -4321,6 +4321,8 @@ final class I18nCatalog {
         m.put("• 修复回到前台后仍显示「启动中」不重新探测、固定暗色主题文字对比和纯货币余额标签等审查遗留问题", R.string.i18n_4237);
         m.put("• 修复内置 Bun 数据迁移：同 scope 不同子包不再被整层跳过，复制失败会保留旧目录并中止删除", R.string.i18n_4238);
         m.put("• 修复路由历史请求迟到后覆盖当前实时页的问题：切换标签后旧请求的回调不再改页面", R.string.i18n_4239);
+        m.put("• 修复概览页和用量页切换周期/筛选时的竞态：每轮请求固定使用切换时的筛选快照，旧请求返回后不会再写错缓存或覆盖新画面", R.string.i18n_4240);
+        m.put("• 看板模式切换时同步取消自动恢复定时；自动恢复闹钟收到广播后先复核开关和看板状态，不再无条件续排", R.string.i18n_4241);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -8631,6 +8633,8 @@ final class I18nCatalog {
         m.put("• 修复回到前台后仍显示「启动中」不重新探测、固定暗色主题文字对比和纯货币余额标签等审查遗留问题", "• Fixed more review items: the foreground header no longer stays on “Starting…” without rechecking, fixed-dark theme text contrast, and the currency-only balance label");
         m.put("• 修复内置 Bun 数据迁移：同 scope 不同子包不再被整层跳过，复制失败会保留旧目录并中止删除", "• Bun data migration: different packages under the same npm scope are no longer skipped; a copy failure preserves the old directory and stops deletion");
         m.put("• 修复路由历史请求迟到后覆盖当前实时页的问题：切换标签后旧请求的回调不再改页面", "• Fixed late route-history responses overwriting the live page after switching tabs: stale callbacks can no longer draw over the current view");
+        m.put("• 修复概览页和用量页切换周期/筛选时的竞态：每轮请求固定使用切换时的筛选快照，旧请求返回后不会再写错缓存或覆盖新画面", "• Fixed a race when switching period or filters in Overview and Usage: each request uses a snapshot of the selection, so stale responses can no longer write the wrong cache or redraw the new view");
+        m.put("• 看板模式切换时同步取消自动恢复定时；自动恢复闹钟收到广播后先复核开关和看板状态，不再无条件续排", "• Entering or leaving dashboard mode now cancels auto-revive schedules; a revive alarm re-checks the switch and dashboard mode before rescheduling");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");

@@ -140,9 +140,10 @@ final class NativePageUsage extends NativePage {
     @Override
     void load() {
         final String p = period;
+        final String pf = providerFilter, mf = modelFilter;
         final int myGen = gen;   // 这一轮的代次，落地前比对，过期就丢
         netArrived = false;
-        final String cacheKey = "us:" + p + ":" + providerFilter + ":" + modelFilter;
+        final String cacheKey = "us:" + p + ":" + pf + ":" + mf;
 
         // 1) 先读缓存（usage + 第一页请求合并），立刻画上次的数
         JSONObject cachedU = null;
@@ -200,11 +201,10 @@ final class NativePageUsage extends NativePage {
         final java.util.List<String> pv = new java.util.ArrayList<>();
         final java.util.List<String> mv = new java.util.ArrayList<>();
         UsageFilterView.collectCandidates(baseJson, pv, mv);
-        boolean filtered = (providerFilter != null && !providerFilter.isEmpty())
-                || (modelFilter != null && !modelFilter.isEmpty());
+        boolean filtered = (pf != null && !pf.isEmpty()) || (mf != null && !mf.isEmpty());
         final JSONObject u;
         if (filtered) {
-            MagpieApi.Result f = MagpieApi.usageFiltered(host, p, providerFilter, modelFilter,
+            MagpieApi.Result f = MagpieApi.usageFiltered(host, p, pf, mf,
                     hasCache ? 9000 : MagpieApi.READ_MS);
             if (!f.ok()) {
                 final String why = f.why();
@@ -232,7 +232,7 @@ final class NativePageUsage extends NativePage {
             u = baseJson;
         }
         MagpieApi.Result req = filtered
-                ? MagpieApi.requestsFiltered(host, p, providerFilter, modelFilter, 5, hasCache ? 9000 : MagpieApi.READ_MS)
+                ? MagpieApi.requestsFiltered(host, p, pf, mf, 5, hasCache ? 9000 : MagpieApi.READ_MS)
                 : MagpieApi.requests(host, p, 5, hasCache ? 9000 : MagpieApi.READ_MS);
         final JSONObject r = req.ok() ? req.json() : null;
         final String reqWhy = req.ok() ? null : req.why();

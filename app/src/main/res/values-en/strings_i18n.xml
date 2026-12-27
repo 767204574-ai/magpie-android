@@ -4240,4 +4240,6 @@
     <string name="i18n_4237" formatted="false">"• Fixed more review items: the foreground header no longer stays on “Starting…” without rechecking, fixed-dark theme text contrast, and the currency-only balance label"</string>
     <string name="i18n_4238" formatted="false">"• Bun data migration: different packages under the same npm scope are no longer skipped; a copy failure preserves the old directory and stops deletion"</string>
     <string name="i18n_4239" formatted="false">"• Fixed late route-history responses overwriting the live page after switching tabs: stale callbacks can no longer draw over the current view"</string>
+    <string name="i18n_4240" formatted="false">"• Fixed a race when switching period or filters in Overview and Usage: each request uses a snapshot of the selection, so stale responses can no longer write the wrong cache or redraw the new view"</string>
+    <string name="i18n_4241" formatted="false">"• Entering or leaving dashboard mode now cancels auto-revive schedules; a revive alarm re-checks the switch and dashboard mode before rescheduling"</string>
 </resources>

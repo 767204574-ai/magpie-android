@@ -33,7 +33,7 @@ public final class ReviveAlarmReceiver extends BroadcastReceiver {
             } finally {
                 // 无论自检成功失败都要排下一次，否则自愈链会断掉
                 try {
-                    AutoRevive.scheduleAlarmNext(app);
+                    AutoRevive.apply(app);   // re-check switch and dashboard mode before scheduling
                 } catch (Throwable ignored) {
                 }
                 try {

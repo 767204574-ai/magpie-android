@@ -61,6 +61,8 @@ final class NativePageOverview extends NativePage {
     /** 供应商 / 模型筛选（空串=全部）。 */
     private String providerFilter = "";
     private String modelFilter = "";
+    /** Selection generation: stale network results must never render or write a newer cache key. */
+    private int filterGen;
     /** 网络最新数据是否已到（防止缓存渲染晚到、倒序覆盖最新）。 */
     private volatile boolean netArrived = false;
     private final java.util.List<String> providerOptions = new java.util.ArrayList<>();
@@ -101,8 +103,11 @@ final class NativePageOverview extends NativePage {
         // 用量是本地日志算的，很快就回来；额度要问供应商，可能十几秒。
         // 所以分两步画：先把数字摆上去，额度那块慢慢补，别让整页空着等。
         final String p = period;
+        final String pf = providerFilter;
+        final String mf = modelFilter;
+        final int myGen = filterGen;
         netArrived = false;
-        final String cacheKey = "ov:" + p + ":" + providerFilter + ":" + modelFilter;
+        final String cacheKey = "ov:" + p + ":" + pf + ":" + mf;
 
         // 1) 先读本地缓存，立刻画出上次的数（不白屏）
         JSONObject cachedU = null;
@@ -121,7 +126,7 @@ final class NativePageOverview extends NativePage {
             final java.util.List<String> cpv = new java.util.ArrayList<>();
             final java.util.List<String> cmv = new java.util.ArrayList<>();
             UsageFilterView.collectCandidates(cu, cpv, cmv);
-            host.post(() -> renderCached(cu, cpv, cmv));
+            host.post(() -> { if (myGen == filterGen) renderCached(cu, cpv, cmv); });
         }
 
         // 2) 再从 magpie 拉最新：/api/usage 与 /api/usage/requests?limit=1 相互独立，并行发（load() 在 host.bg 后台线程里，join 不卡主线程）
@@ -154,6 +159,7 @@ final class NativePageOverview extends NativePage {
         if (base == null || !base.ok()) {
             String why = base.why();
             host.post(() -> {
+                if (myGen != filterGen) { done(); return; }
                 if (hasCache) {
                     clearCacheHint();
                     host.toastPublic("更新超时/失败，显示缓存");
@@ -168,15 +174,15 @@ final class NativePageOverview extends NativePage {
         final java.util.List<String> pv = new java.util.ArrayList<>();
         final java.util.List<String> mv = new java.util.ArrayList<>();
         UsageFilterView.collectCandidates(baseJson, pv, mv);
-        boolean filtered = (providerFilter != null && !providerFilter.isEmpty())
-                || (modelFilter != null && !modelFilter.isEmpty());
+        boolean filtered = (pf != null && !pf.isEmpty()) || (mf != null && !mf.isEmpty());
         final JSONObject u;
         if (filtered) {
-            MagpieApi.Result f = MagpieApi.usageFiltered(host, p, providerFilter, modelFilter,
+            MagpieApi.Result f = MagpieApi.usageFiltered(host, p, pf, mf,
                     hasCache ? 9000 : MagpieApi.READ_MS);
             if (!f.ok()) {
                 String why = f.why();
                 host.post(() -> {
+                    if (myGen != filterGen) { done(); return; }
                     if (hasCache) {
                         clearCacheHint();
                         host.toastPublic("更新超时/失败，显示缓存");
@@ -204,30 +210,24 @@ final class NativePageOverview extends NativePage {
         trendSeries = filtered ? null : seriesBox[0];
 
         netArrived = true;
-        host.post(() -> rebuildKeepingScroll(() -> {
+        host.post(() -> { if (myGen != filterGen) { done(); return; } rebuildKeepingScroll(() -> {
             providerOptions.clear();
             providerOptions.addAll(pv);
             modelOptions.clear();
             modelOptions.addAll(mv);
             content.removeAllViews();
-            content.addView(UsageFilterView.periodBar(host, ui, period, v -> onPeriodPicked(v)));
+            content.addView(UsageFilterView.periodBar(host, ui, p, v -> onPeriodPicked(v)));
             content.addView(UsageFilterView.dropdownRow(host, ui,
-                    "全部供应商", providerFilter, providerOptions,
-                    v -> {
-                        providerFilter = v;
-                        refresh(true);
-                    },
-                    "全部模型", modelFilter, modelOptions,
-                    v -> {
-                        modelFilter = v;
-                        refresh(true);
-                    }));
+                    "全部供应商", pf, providerOptions,
+                    v -> { providerFilter = v; filterGen++; refresh(true); },
+                    "全部模型", mf, modelOptions,
+                    v -> { modelFilter = v; filterGen++; refresh(true); }));
             addOverviewBlocks(u);
             // 首次装配时卡片依次淡入上移（Motion 内部按 tag 只跑一次，
             // 40 秒那轮 refresh 不会重放）
             Motion.staggerIn(content);
             done();
-        }));
+        }); });
     }
 
     /** 装配概览页主体卡片：天光保持原顺序原组件；玻璃（polished）走精修组件与顺序。 */
@@ -286,15 +286,9 @@ final class NativePageOverview extends NativePage {
         content.addView(UsageFilterView.periodBar(host, ui, period, v -> onPeriodPicked(v)));
         content.addView(UsageFilterView.dropdownRow(host, ui,
                 "全部供应商", providerFilter, providerOptions,
-                v -> {
-                    providerFilter = v;
-                    refresh(true);
-                },
+                v -> { providerFilter = v; filterGen++; refresh(true); },
                 "全部模型", modelFilter, modelOptions,
-                v -> {
-                    modelFilter = v;
-                    refresh(true);
-                }));
+                v -> { modelFilter = v; filterGen++; refresh(true); }));
         addOverviewBlocks(u);
             });
     }
@@ -305,6 +299,7 @@ final class NativePageOverview extends NativePage {
             return;
         }
         period = v;
+        filterGen++;
         refresh(true);
     }
 
@@ -358,6 +353,7 @@ final class NativePageOverview extends NativePage {
                 t.setOnClickListener(v -> {
                     if (!value.equals(period)) {
                         period = value;
+                        filterGen++;
                         refresh(true);
                     }
                 });
@@ -387,6 +383,7 @@ final class NativePageOverview extends NativePage {
                     return;
                 }
                 period = value;
+                filterGen++;
                 refresh(true);
             });
             LinearLayout.LayoutParams lp = ui.wrap();

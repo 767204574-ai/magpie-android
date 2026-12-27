@@ -203,6 +203,7 @@ final class DashboardSheet {
             Prefs.setDashboardUrl(act, url);
             Prefs.setDashboardKey(act, key);
             Prefs.setDashboardMode(act, true);
+            try { AutoRevive.apply(act); } catch (Throwable ignored) {}
             // 先停掉本机网关，再冷重启进入看板模式
             try {
                 GatewayService.stop(act);
@@ -220,6 +221,7 @@ final class DashboardSheet {
             final TextView off = footButton(ui, "关闭看板模式（回到本机网关）", false);
             off.setOnClickListener(v -> {
                 Prefs.setDashboardMode(act, false);
+                try { AutoRevive.apply(act); } catch (Throwable ignored) {}
                 dialog.dismiss();
                 I18n.toast(act, "正在切换回本机模式…", Toast.LENGTH_SHORT).show();
                 AppRestart.restart(act);
