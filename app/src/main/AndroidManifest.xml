@@ -79,6 +79,11 @@
             android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout" />
 
         <activity
+            android:name=".StorageActivity"
+            android:exported="false"
+            android:label="存储与缓存"
+            android:parentActivityName=".NativeHome" />
+        <activity
             android:name=".SettingsActivity"
             android:exported="false"
             android:label="@string/settings_title"

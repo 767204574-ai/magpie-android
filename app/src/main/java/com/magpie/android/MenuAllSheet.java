@@ -166,7 +166,8 @@ final class MenuAllSheet {
             case "files.manager":
                 return "浏览、导入、删除 HOME 里的文件";
             case "files.storage":
-                return "删旧版 Bun、更新包残留等可重建内容";
+            case "storagecache":
+                return "查看空间占用，清理缓存与设置自动清理";
             case "look":
                 return "界面主题与布局字号，选完立刻生效";
             case "diag":
@@ -204,7 +205,7 @@ final class MenuAllSheet {
             case "chromelogin":
                 return "粘贴 Marvis 回调 / E2Sci / ChatExcel 网页登录";
             case "files":
-                return "文件管理器与存储分析";
+                return "文件管理器与存储清理";
             case "backup":
                 return "把配置打包导出到手机，或从 zip 恢复；不含插件本体与缓存";
             case "webbrowser":
@@ -298,13 +299,19 @@ final class MenuAllSheet {
                         Item.act("chromelogin", R.drawable.ic_external_link, 2, 1, "插件 Chrome 登录"),
                         Item.sub("files", R.drawable.ic_folder_open, "文件与存储",
                                 Item.act("files.manager", R.drawable.ic_folder, 2, 2, "文件管理器"),
-                                Item.act("files.storage", R.drawable.ic_folder_open, 2, 3, "存储分析"))),
+                                Item.nav("files.storage", R.drawable.ic_folder_open, 2, 3, "存储与缓存"))),
 
                 new Section("备份",
                         Item.nav("backup", R.drawable.ic_folder_open, 7, 0, "备份与恢复")),
 
                 updateSystemSection(act),
         };
+    }
+
+    /** 设置一级入口：存储与缓存（跳整页，不关设置弹层）。 */
+    static Item storageItem(Activity act) {
+        return Item.nav("storagecache", R.drawable.ic_trash_2, 2, 3, "存储与缓存")
+                .withSub("查看空间占用、清理缓存与设置自动清理");
     }
 
     private static String langModeLabel(Activity act, int mode) {
@@ -460,6 +467,7 @@ final class MenuAllSheet {
                     Item.nav("update", R.drawable.ic_download, 5, 0, "检查 App 更新"),
                     Item.nav("updatesettings", R.drawable.ic_settings_2, 3, 2, "更新设置"),
                     Item.nav("appsettings", R.drawable.ic_settings, 4, 2, "App 设置"),
+                    storageItem(act),
                     languageItem(act),
                     Item.act("about", R.drawable.ic_info, 4, 3, "关于"),
                     Item.act("guide", R.drawable.ic_hand_heart, 4, 4, "新手引导"));
@@ -469,6 +477,7 @@ final class MenuAllSheet {
                 Item.nav("kernelupdate", R.drawable.ic_download, 5, 1, "检查内核更新"),
                 Item.nav("updatesettings", R.drawable.ic_settings_2, 3, 2, "更新设置"),
                 Item.nav("appsettings", R.drawable.ic_settings, 4, 2, "App 设置"),
+                storageItem(act),
                     languageItem(act),
                 Item.act("about", R.drawable.ic_info, 4, 3, "关于"),
                 Item.act("guide", R.drawable.ic_hand_heart, 4, 4, "新手引导"));
@@ -549,6 +558,10 @@ final class MenuAllSheet {
 
     /** 执行一行：面板类开二级，其它直接分发。菜单卡片和设置页共用这一份。 */
     static void perform(Activity act, Ui ui, MenuSheet.Host host, Dialog parent, Item it) {
+        if ("storagecache".equals(it.key) || "files.storage".equals(it.key)) {
+            StorageActivity.open(act);
+            return;
+        }
         if ("language".equals(it.key)) {
             // 不关设置弹层，直接叠在设置页上弹语言选择卡
             showLanguagePicker(act, ui, parent);

@@ -83,12 +83,9 @@ final class CacheCleaner {
         int n = 0;
         long freed = 0;
         for (Target t : ts) {
-            // 定时清理只清 kind=0 的可再生项，绝不自动动 usage/脱敏历史
-            if (t.kind != 0) {
-                continue;
-            }
-            // 只清可再生类：自动清理不碰生成的图/视频和识图缓存（损失不可逆）
-            if (t.label.startsWith("生成图") || t.label.startsWith("识图缓存")) {
+            // 只清标记为 autoClean 的可再生项：绝不动 usage/脱敏历史、
+            // 生成图/视频、识图缓存、脱敏模型、图标缓存、安装包缓存。
+            if (t.kind != 0 || !t.autoClean) {
                 continue;
             }
             if (t.label.startsWith("旧版 Bun") && bunCurrent.isEmpty()) {
@@ -112,32 +109,33 @@ final class CacheCleaner {
     // ==================================================================
 
     /** 一个可清理的目标。 */
-    private static final class Target {
+    static final class Target {
         final String label;
         final String note;
         final File path;
-        /** 是否「整目录删」，false 表示删单个文件。 */
         final boolean dir;
-        /** 0=整删（原逻辑）；1=用量流水按天裁剪；2=脱敏日文件按天清理。 */
+        /** 0=直接删除可再生项；1=用量流水按天裁剪；2=脱敏日文件按天清理。 */
         final int kind;
-        /** kind 1/2 用：保留最近多少天（0=全部，不清理）。 */
         final int keepDays;
-        /** 算出来之前是 -1。 */
+        /** 是否属于「自动清理」范围。 */
+        final boolean autoClean;
         long size = -1;
-        /** 勾选状态（UI 用，默认全选）。 */
-        boolean selected = true;
+        /** 勾选状态：只有 autoClean 项默认勾选，手动项默认不勾，防误删。 */
+        boolean selected;
 
-        Target(String label, String note, File path, boolean dir) {
-            this(label, note, path, dir, 0, 0);
+        Target(String label, String note, File path, boolean dir, boolean autoClean) {
+            this(label, note, path, dir, 0, 0, autoClean);
         }
 
-        Target(String label, String note, File path, boolean dir, int kind, int keepDays) {
+        Target(String label, String note, File path, boolean dir, int kind, int keepDays, boolean autoClean) {
             this.label = label;
             this.note = note;
             this.path = path;
             this.dir = dir;
             this.kind = kind;
             this.keepDays = keepDays;
+            this.autoClean = autoClean;
+            this.selected = autoClean;
         }
     }
 
@@ -149,14 +147,11 @@ final class CacheCleaner {
     /**
      * 列出所有可清理项。每次都重新扫，因为 Bun 版本号会变。
      */
-    private static List<Target> targets(Context ctx, int keepDays) {
+    static List<Target> targets(Context ctx, int keepDays) {
         File root = cacheRoot(ctx);
         List<Target> out = new ArrayList<>();
 
-        // 1. Bun：只留 state.json 里 current 那个版本，其余全算垃圾
-        //    注意：current 为空（state.json 缺失/解析失败）时整轮跳过 bun 清理——
-        //    此时无法判断哪个是“当前运行时”，任何目录都不能当旧版删，否则会误删
-        //    正在使用的 Bun（不可逆，magpie 直接起不来）。
+        // 1. 旧版 Bun 运行库（自动）
         File bunRoot = new File(root, "bun");
         String current = readBunCurrent(bunRoot);
         File[] buns = bunRoot.listFiles();
@@ -168,116 +163,270 @@ final class CacheCleaner {
                 if (d.getName().equals(current) || d.getName().equals("install-cache")) {
                     continue;
                 }
-                out.add(new Target("旧版 Bun " + d.getName(),
-                        "升级后留下的旧运行时，当前用的是 " + current, d, true));
+                out.add(new Target("旧版 Bun 运行库",
+                        "bun/" + d.getName() + " · 升级后留下的旧运行库，当前用的是 v" + current + "（自动清理包含）",
+                        d, true, true));
             }
         }
 
-        // 2. update：内核更新包残留
+        // 2. 更新下载残留（自动）
         File update = new File(root, "update");
         File[] ups = update.listFiles();
         if (ups != null) {
             for (File d : ups) {
-                out.add(new Target("更新包残留 " + d.getName(),
-                        "内核/壳更新下载后没删的临时文件", d, true));
+                out.add(new Target("更新下载残留",
+                        "cache/update/" + d.getName() + " · 内核更新下载后留下的临时文件（自动清理包含）",
+                        d, true, true));
             }
         }
 
-        // 3. astrlink-guard：脱敏模型（关掉脱敏就没用了）
-        File guard = new File(root, "astrlink-guard");
-        File[] gs = guard.listFiles();
-        if (gs != null) {
-            for (File d : gs) {
-                if (d.getName().startsWith("found-")) {
-                    continue; // 这个很小，留着
+        // 3. 脱敏离线模型：只有脱敏总闸关闭时才列出，且绝不放进自动清理。
+        //    以前不管开没开脱敏都默认勾选，会删掉正在使用的脱敏模型。
+        if (!Prefs.maskMaster(ctx)) {
+            File guard = new File(root, "astrlink-guard");
+            File[] gs = guard.listFiles();
+            if (gs != null) {
+                for (File d : gs) {
+                    if (d.getName().startsWith("found-")) {
+                        continue;
+                    }
+                    String shortId = d.getName().substring(0, Math.min(6, d.getName().length()));
+                    out.add(new Target("脱敏离线模型（" + shortId + "）",
+                            "当前脱敏已关闭；再开脱敏会在设置里重新下载（手动项，不参与自动清理）",
+                            d, d.isDirectory(), false));
                 }
-                out.add(new Target("脱敏模型 " + d.getName(),
-                        "关闭脱敏后不再使用；再开会在设置里重新下载", d, d.isDirectory()));
             }
         }
 
-        // 4. 可重建的索引/缓存文件
+        // 4. 可重建的索引/缓存文件（自动）
         String[][] files = {
-                {"models.json", "模型目录", "magpie 会重新拉一次"},
-                {"plugin-github.json", "插件 GitHub 索引", "magpie 会重新拉一次"},
-                {"plugin-npm.json", "插件 npm 索引", "magpie 会重新拉一次"},
-                {"labs.json", "实验室数据", "magpie 会重新拉一次"},
-                {"page-v1.json", "用量页快照", "打开用量页时重建"},
-                {"log-v1.bin", "用量日志索引", "从 usage.jsonl 重建，可能慢几秒"},
+                {"models.json", "模型目录缓存", "models.json · 模型列表索引，下次用到时自动重新下载（自动清理包含）"},
+                {"plugin-github.json", "插件 GitHub 索引", "plugin-github.json · 打开插件市场时重新拉取（自动清理包含）"},
+                {"plugin-npm.json", "插件 npm 索引", "plugin-npm.json · 打开插件市场时重新拉取（自动清理包含）"},
+                {"labs.json", "实验室数据缓存", "labs.json · 下次使用时自动重新下载（自动清理包含）"},
+                {"page-v1.json", "用量页快照", "page-v1.json · 下次打开用量页时自动重建（自动清理包含）"},
+                {"log-v1.bin", "用量日志索引", "log-v1.bin · 从请求记录重建，下次打开用量页可能慢几秒（自动清理包含）"},
         };
         for (String[] f : files) {
             File p = new File(root, f[0]);
             if (p.exists() && p.isFile()) {
-                out.add(new Target(f[1], f[0] + " · " + f[2], p, false));
+                out.add(new Target(f[1], f[2], p, false, true));
             }
         }
 
-        // 5. 生成的图片/视频（AI 画的，永久保存没有任何自动清理）
+        // 5. Bun 安装包缓存（手动）：install-cache 常有好几十 MB，但不是运行库本体
+        File bunInstallCache = new File(bunRoot, "install-cache");
+        if (bunInstallCache.isDirectory() && sizeOf(bunInstallCache) > 1024 * 1024) {
+            out.add(new Target("Bun 安装包缓存",
+                    "bun/install-cache · 安装/更新运行库时的下载缓存，删后重装会重新下载（不参与自动清理）",
+                    bunInstallCache, true, false));
+        }
+
+        // 6. AI 生成图片/视频（手动，唯一副本）
         File home = GatewayService.homeDir(ctx);
         String[][] genDirs = {
-                {"generated-images", "AI 生成的图片 · Agent 工作目录下"},
-                {"generated-videos", "AI 生成的视频 · Agent 工作目录下"},
+                {"generated-images", "AI 生成图片（Agent 工作目录）"},
+                {"generated-videos", "AI 生成视频（Agent 工作目录）"},
         };
         for (String[] g : genDirs) {
             File d = new File(home, g[0]);
             if (d.isDirectory()) {
-                out.add(new Target("生成图 " + g[0].replace("generated-", ""),
-                        g[1] + " · 厂商 URL 过期后这些是唯一副本，删前想清楚", d, true));
+                out.add(new Target(g[1],
+                        g[0] + " · 厂商链接过期后这是唯一副本，删前想清楚（不参与自动清理）", d, true, false));
             }
         }
-        // ~/Pictures/Magpie（Agent 在 HOME 根跑时的兜底目录）
         File pics = new File(home, "Pictures/Magpie");
         if (pics.isDirectory()) {
-            out.add(new Target("生成图 Pictures/Magpie",
-                    "Agent 在 HOME 根目录跑时的图片兜底目录", pics, true));
+            out.add(new Target("AI 生成图片（Pictures/Magpie）",
+                    "Agent 在 HOME 根目录生成的图片，删前想清楚（不参与自动清理）", pics, true, false));
         }
 
-        // 6. 插件工作目录（plugin-work，一般很小但可能残留）
+        // 7. 插件工作目录（手动）
         File pw = new File(root.getParentFile(), "plugin-work");
         if (pw.isDirectory()) {
             long sz = sizeOf(pw);
-            if (sz > 1024 * 1024) { // 超过 1MB 才列
-                out.add(new Target("插件工作目录",
-                        "插件运行时的临时工作区 · 超过 1MB 才列出", pw, true));
+            if (sz > 1024 * 1024) {
+                out.add(new Target("插件临时工作目录",
+                        "插件运行时留下的临时工作区，超过 1MB 才列出（不参与自动清理）", pw, true, false));
             }
         }
 
-        // 7. 图标缓存（icons 目录会随供应商数量增长）
+        // 8. 图标缓存（手动，不进自动清理）
         File icons = new File(root.getParentFile(), "icons");
         if (icons.isDirectory()) {
             long sz = sizeOf(icons);
-            if (sz > 5 * 1024 * 1024) { // 超过 5MB 才列
-                out.add(new Target("图标缓存",
-                        "供应商图标 · 清了会重新拉，超过 5MB 才列出", icons, true));
+            if (sz > 5 * 1024 * 1024) {
+                out.add(new Target("供应商图标缓存",
+                        "icons · 清了下次进账号页会重新拉图标（不参与自动清理）", icons, true, false));
             }
         }
 
-        // 8. vision 缓存（识图缓存，会一直增长）
+        // 9. 识图缓存（手动）
         File vc = new File(root.getParentFile(), "vision-cache.jsonl");
         if (vc.isFile()) {
             long sz = vc.length();
-            if (sz > 1024 * 1024) { // 超过 1MB 才列
-                out.add(new Target("识图缓存",
-                        "图片识别结果缓存 · 清了下次识图重新算，超过 1MB 才列出", vc, false));
+            if (sz > 1024 * 1024) {
+                out.add(new Target("图片识别结果缓存",
+                        "vision-cache.jsonl · 清了下次识图会重新算（不参与自动清理）", vc, false, false));
             }
         }
 
-        // 9. 按时间清理：用量流水 / 脱敏日文件（keepDays<0 表示不参与，如定时清理）
-        if (keepDays > 0) {
-            File usageFile = new File(GatewayService.dataDir(ctx), "usage.jsonl");
-            if (usageFile.isFile()) {
-                out.add(new Target("用量记录",
-                        "请求流水 · 保留最近 " + keepDays + " 天，更早的移入备份",
-                        usageFile, false, 1, keepDays));
-            }
-            File maskingDir = new File(GatewayService.dataDir(ctx), "masking");
-            if (maskingDir.isDirectory()) {
-                out.add(new Target("脱敏记录", "脱敏记录 · 保留最近 " + keepDays + " 天",
-                        maskingDir, true, 2, keepDays));
-            }
-        }
-
+        // 历史记录（用量/脱敏）不再混进缓存 targets：由 StorageActivity 独立卡片处理。
         return out;
+    }
+
+    /** 计算「用量 + 脱敏」历史总大小、保留 keepDays 天后可清理的大小。只读不写。 */
+    static long[] historySizes(Context ctx, int keepDays) {
+        long total = 0;
+        long clean = 0;
+        File usageFile = new File(GatewayService.dataDir(ctx), "usage.jsonl");
+        if (usageFile.isFile()) {
+            long sz = usageFile.length();
+            total += sz;
+            if (keepDays > 0) {
+                Target t = new Target("用量记录", "", usageFile, false, 1, keepDays, false);
+                clean += Math.max(0, cleanableSize(t));
+            }
+        }
+        File maskingDir = new File(GatewayService.dataDir(ctx), "masking");
+        if (maskingDir.isDirectory()) {
+            File[] fs = maskingDir.listFiles();
+            if (fs != null) {
+                for (File f : fs) {
+                    if (f.isFile() && f.getName().matches("\\d{4}-\\d{2}-\\d{2}\\.jsonl")) {
+                        total += f.length();
+                    }
+                }
+            }
+            if (keepDays > 0) {
+                Target t = new Target("脱敏记录", "", maskingDir, true, 2, keepDays, false);
+                clean += Math.max(0, cleanableSize(t));
+            }
+        }
+        return new long[]{total, clean};
+    }
+
+    /** 历史记录清理目标（kind 1/2，供 runCleanAsync 走「备份成功才删」流程）。 */
+    static List<Target> historyTargets(Context ctx, int keepDays) {
+        List<Target> out = new ArrayList<>();
+        if (keepDays <= 0) {
+            return out;
+        }
+        File usageFile = new File(GatewayService.dataDir(ctx), "usage.jsonl");
+        if (usageFile.isFile()) {
+            Target t = new Target("用量记录", "", usageFile, false, 1, keepDays, false);
+            t.size = cleanableSize(t);
+            out.add(t);
+        }
+        File maskingDir = new File(GatewayService.dataDir(ctx), "masking");
+        if (maskingDir.isDirectory()) {
+            Target t = new Target("脱敏记录", "", maskingDir, true, 2, keepDays, false);
+            t.size = cleanableSize(t);
+            out.add(t);
+        }
+        return out;
+    }
+
+    interface CleanCallback {
+        void done(String summary);
+    }
+
+    /** 统一的后台清理执行器：kind 0 直接删；kind 1/2 先备份到 Download 再删（用量先停网关）。 */
+    static void runCleanAsync(final Activity act, final List<Target> picked, final CleanCallback cb) {
+        boolean hasUsage = false;
+        for (Target t : picked) {
+            if (t.kind == 1) {
+                hasUsage = true;
+                break;
+            }
+        }
+        final boolean fk1 = hasUsage;
+        new Thread(() -> {
+            long freed = 0;
+            int m = 0;
+            boolean backupFailed = false;
+            boolean gwNotExited = false;
+            if (fk1) {
+                try {
+                    GatewayService.stop(act);
+                    String host = Prefs.browserHost(act);
+                    int port = GatewayService.gatewayPort(act);
+                    boolean exited = false;
+                    for (int i = 0; i < 40; i++) {
+                        if (!GatewayService.portOpen(host, port)) {
+                            exited = true;
+                            break;
+                        }
+                        try {
+                            Thread.sleep(200);
+                        } catch (InterruptedException ignored) {
+                        }
+                    }
+                    if (!exited) {
+                        gwNotExited = true;
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+            for (Target t : picked) {
+                if (t.kind == 0) {
+                    long sz = sizeOf(t.path);
+                    delete(t.path);
+                    if (!t.path.exists()) {
+                        freed += sz;
+                        m++;
+                    }
+                } else if (t.kind == 1) {
+                    long[] r = cleanUsage(act, t.keepDays);
+                    freed += r[0];
+                    m++;
+                    if (r[1] == 0) {
+                        backupFailed = true;
+                    }
+                } else if (t.kind == 2) {
+                    long[] r = cleanMasking(act, t.keepDays);
+                    freed += r[0];
+                    m++;
+                    if (r[1] == 0) {
+                        backupFailed = true;
+                    }
+                }
+            }
+            if (fk1) {
+                try {
+                    File root = cacheRoot(act);
+                    delete(new File(root, "log-v1.bin"));
+                    delete(new File(root, "page-v1.json"));
+                    delete(new File(act.getCacheDir(), "page-cache"));
+                    delete(new File(act.getCacheDir(), "usage-cache"));
+                } catch (Throwable ignored) {
+                }
+                try {
+                    GatewayService.restart(act);
+                } catch (Throwable ignored) {
+                }
+            }
+            StringBuilder sb = new StringBuilder();
+            sb.append("已清理 ").append(m).append(" 项，释放 ").append(human(freed));
+            if (backupFailed) {
+                sb.append("（备份失败，部分旧记录已保留）");
+            }
+            if (fk1) {
+                sb.append("；网关已重启");
+            }
+            if (gwNotExited) {
+                sb.append("（网关可能未完全退出）");
+            }
+            final String msg = sb.toString();
+            act.runOnUiThread(() -> {
+                if (!act.isFinishing()) {
+                    I18n.toast(act, msg, android.widget.Toast.LENGTH_LONG).show();
+                    if (cb != null) {
+                        cb.done(msg);
+                    }
+                }
+            });
+        }, "magpie-clean-run").start();
     }
 
     /** 从 bun/state.json 读当前版本，读不到返回 ""。 */
@@ -319,7 +468,7 @@ final class CacheCleaner {
     }
 
     /** 递归算目录大小。 */
-    private static long sizeOf(File f) {
+    static long sizeOf(File f) {
         if (f == null || !f.exists()) {
             return 0;
         }
@@ -354,7 +503,7 @@ final class CacheCleaner {
      * plugin-auth.json / settings.json 等）在这里被硬拦下 —— 调用方即使漏了
      * {@link #isProtected} 判断也删不掉，防止「误传一个目录把用户配置全删光」。
      */
-    private static void delete(File f) {
+    static void delete(File f) {
         if (f == null || !f.exists()) {
             return;
         }
@@ -388,7 +537,7 @@ final class CacheCleaner {
         f.delete();
     }
 
-    private static String human(long bytes) {
+    static String human(long bytes) {
         if (bytes < 1024) {
             return bytes + " B";
         }
@@ -406,7 +555,12 @@ final class CacheCleaner {
     // 面板
     // ==================================================================
 
+    /** 兼容旧入口：统一跳转到整页「存储与缓存」，不再弹小窗。 */
     static void show(final Activity act, final Ui ui) {
+        StorageActivity.open(act);
+    }
+
+    static void showLegacyDialog(final Activity act, final Ui ui) {
         ScrollView scroll = new ScrollView(act);
         scroll.setVerticalScrollBarEnabled(false);
         LinearLayout root = new LinearLayout(act);
@@ -946,7 +1100,7 @@ final class CacheCleaner {
     // ---- 按时间清理的辅助 ----
 
     /** kind 1/2 的「将清理掉的字节数」。 */
-    private static long cleanableSize(Target t) {
+    static long cleanableSize(Target t) {
         try {
             long cutoff = System.currentTimeMillis() - (long) t.keepDays * 86_400_000L;
             if (t.kind == 1) {
@@ -1176,7 +1330,7 @@ final class CacheCleaner {
     // 存储分析：目录树扫描 / 保护名单 / 删除
     // ==================================================================
 
-    private static final class SNode {
+    static final class SNode {
         final java.io.File file;
         final String name;
         final String rel;
@@ -1285,7 +1439,7 @@ final class CacheCleaner {
         return n;
     }
 
-    private static java.util.List<SNode> buildStorageTree(Context ctx, java.util.Map<String, Long> cache) {
+    static java.util.List<SNode> buildStorageTree(Context ctx, java.util.Map<String, Long> cache) {
         java.util.List<SNode> roots = new java.util.ArrayList<>();
         try {
             int[] b1 = {20000};
@@ -1303,7 +1457,7 @@ final class CacheCleaner {
     }
 
     /** 递归渲染存储树（默认收起，只列第 1 层；展开的才渲染子项）。 */
-    private static void renderStorageRows(final Activity act, final Ui ui, final LinearLayout parent,
+    static void renderStorageRows(final Activity act, final Ui ui, final LinearLayout parent,
                                           final java.util.List<SNode> nodes, final int depth,
                                           final Runnable rerender) {
         if (nodes == null) return;
@@ -1382,7 +1536,7 @@ final class CacheCleaner {
     }
 
     /** 收集“最上层”被勾选且未保护的文件/目录（选中父项就跳过其子项）。 */
-    private static void collectSelected(java.util.List<SNode> nodes, java.util.List<SNode> out,
+    static void collectSelected(java.util.List<SNode> nodes, java.util.List<SNode> out,
                                         boolean hasBak, boolean[] bak) {
         if (nodes == null) return;
         for (SNode n : nodes) {
@@ -1397,7 +1551,7 @@ final class CacheCleaner {
         }
     }
 
-    private static long deleteNode(java.io.File f) {
+    static long deleteNode(java.io.File f) {
         if (f == null || !f.exists()) return 0;
         long sz = 0;
         try {

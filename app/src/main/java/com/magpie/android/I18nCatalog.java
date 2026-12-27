@@ -4213,6 +4213,8 @@ final class I18nCatalog {
         m.put("• 修复部分用户通知卡在「Magpie 正在启动网关…」：isServing/watch 只认 web 端口 3430，若 3430 未监听但网关 3425 可用就一直判启动中；改为两个端口任一可连或 HTTP 探活通过即算服务中", R.string.i18n_4132);
         m.put("• 进入控制后台时先显示上次打开的画面（本地快照），等新内容加载好自动切换，打开更快；在「App 设置」里可关闭", R.string.i18n_4133);
         m.put("• 移除「进入后台先显示上次画面」的静态快照（只是不可交互的一张图），恢复直接加载控制后台", R.string.i18n_4134);
+        m.put("• 「存储分析」升级为整页「存储与缓存」并放到设置一级：空间总览（缓存/内核/数据三段同源相加）、自动清理规则写清楚（清什么/不清什么/何时跑）、可清理缓存分自动与手动、历史记录独立卡片先备份再清、内核与上一版备份单独说明、目录明细折叠在底部", R.string.i18n_4135);
+        m.put("• 修复旧弹窗「脱敏模型」在脱敏开启时也被默认勾选（有误删风险）、图标缓存被自动清理误删、重开自动清理开关强制重置为 7 天、顶部总占用口径不一致的问题", R.string.i18n_4136);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -8415,6 +8417,8 @@ final class I18nCatalog {
         m.put("• 修复部分用户通知卡在「Magpie 正在启动网关…」：isServing/watch 只认 web 端口 3430，若 3430 未监听但网关 3425 可用就一直判启动中；改为两个端口任一可连或 HTTP 探活通过即算服务中", "• Fixed the notification stuck on \"Magpie 正在启动网关…\" for some users: isServing/watch only checked the web port 3430, so if 3430 was not listening while gateway 3425 was usable it stayed in starting; now either port reachable or an HTTP probe passes counts as serving");
         m.put("• 进入控制后台时先显示上次打开的画面（本地快照），等新内容加载好自动切换，打开更快；在「App 设置」里可关闭", "• The control panel now shows the last screen first (a local snapshot) and switches once the new content is ready, so it opens faster; can be turned off in App settings");
         m.put("• 移除「进入后台先显示上次画面」的静态快照（只是不可交互的一张图），恢复直接加载控制后台", "• Removed the \"show last screen first\" static snapshot (just a non-interactive image); the control panel loads directly again");
+        m.put("• 「存储分析」升级为整页「存储与缓存」并放到设置一级：空间总览（缓存/内核/数据三段同源相加）、自动清理规则写清楚（清什么/不清什么/何时跑）、可清理缓存分自动与手动、历史记录独立卡片先备份再清、内核与上一版备份单独说明、目录明细折叠在底部", "• \"Storage analysis\" is now a full Storage & Cache page and a first-level settings entry: three-part storage breakdown, explicit auto-cleanup rules, auto/manual cache items, separate history card with backup, kernel & previous-backup section, and collapsible folder breakdown");
+        m.put("• 修复旧弹窗「脱敏模型」在脱敏开启时也被默认勾选（有误删风险）、图标缓存被自动清理误删、重开自动清理开关强制重置为 7 天、顶部总占用口径不一致的问题", "• Fixed old dialog issues: masking model pre-checked even while masking is on, icon cache deleted by auto-cleanup, re-enabling auto-cleanup resetting interval to 7 days, and inconsistent storage totals");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");
