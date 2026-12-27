@@ -4191,4 +4191,30 @@
     <string name="i18n_4188" formatted="false">"The gateway stops and restarts briefly (a few seconds), interrupting requests briefly. Indexes rebuild automatically."</string>
     <string name="i18n_4189" formatted="false">"• New \"Time-based usage archiving\" card above Auto-cleanup in Storage &amp; Cache: move older records into the kernel's official usage-archive/ parts by days (no data loss, no Download files); 30-day / All stats still count them"</string>
     <string name="i18n_4190" formatted="false">"• Supports Auto time-based archiving: checks when the app starts or returns to foreground, at most 3 times per 24 hours (at least 30 min apart); only restarts the gateway briefly to archive when older data actually exists"</string>
+    <string name="i18n_4191" formatted="false">"Auto-archive interval"</string>
+    <string name="i18n_4192" formatted="false">"Days between auto archives (must exceed retention of "</string>
+    <string name="i18n_4193" formatted="false">" days; range "</string>
+    <string name="i18n_4194" formatted="false">"–730 days)"</string>
+    <string name="i18n_4195" formatted="false">"Interval (days) · at least "</string>
+    <string name="i18n_4196" formatted="false">"Interval must exceed retention (at least "</string>
+    <string name="i18n_4197" formatted="false">" days) and be no more than 730 days"</string>
+    <string name="i18n_4198" formatted="false">"Auto archiving enabled"</string>
+    <string name="i18n_4199" formatted="false">"Keep "</string>
+    <string name="i18n_4200" formatted="false">" days · every "</string>
+    <string name="i18n_4201" formatted="false">" days"</string>
+    <string name="i18n_4202" formatted="false">"Archive now?"</string>
+    <string name="i18n_4203" formatted="false">"About "</string>
+    <string name="i18n_4204" formatted="false">" of records are older than retention and can be archived now."</string>
+    <string name="i18n_4205" formatted="false">"No records older than retention right now; archiving now moves nothing and won't restart the gateway, it just sets today as the cycle start."</string>
+    <string name="i18n_4206" formatted="false">"Choosing \"Not now\" also starts the interval today, "</string>
+    <string name="i18n_4207" formatted="false">" days from now before the next auto archive."</string>
+    <string name="i18n_4208" formatted="false">"Last auto archive"</string>
+    <string name="i18n_4209" formatted="false">"Next auto archive"</string>
+    <string name="i18n_4210" formatted="false">"Off"</string>
+    <string name="i18n_4211" formatted="false">"Next time you return to home"</string>
+    <string name="i18n_4212" formatted="false">" (when returning to home)"</string>
+    <string name="i18n_4213" formatted="false">"Off by default; at most once per auto-archive interval"</string>
+    <string name="i18n_4214" formatted="false">"Archive failed: "</string>
+    <string name="i18n_4215" formatted="false">"• Time-based usage archiving gains an Auto-archive interval setting (must exceed retention, max 730 days): checks only when due; no scans before the interval and no 3-times-a-day limit"</string>
+    <string name="i18n_4216" formatted="false">"• Enabling auto archiving now asks whether to archive once immediately (with no old data, only sets the cycle start without restarting the gateway) or not now (also starts timing today); Last auto archive only records real auto archives, manual ones do not affect the auto cycle"</string>
 </resources>

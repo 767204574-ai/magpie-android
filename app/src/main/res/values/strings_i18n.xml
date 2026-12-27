@@ -4191,4 +4191,30 @@
     <string name="i18n_4188" formatted="false">"执行时需要短暂停止并重启网关（约几秒），期间模型请求会中断一下。完成后索引会自动重建（首次读取略慢几秒）。"</string>
     <string name="i18n_4189" formatted="false">"• 「存储与缓存」在「自动清理」上方新增「用量日志按时间归档」卡片：按 3/7/14/30 天或自定义天数，把旧记录移入内核官方 usage-archive/ 分片（不删数据、不写 Download），概览选 30 天/全部仍能自动统计到"</string>
     <string name="i18n_4190" formatted="false">"• 支持「自动按时间归档」开关：App 启动或回到前台时检查，任意 24 小时内最多 3 次（两次至少间隔 30 分钟）；只有查到确有超期旧数据才停网关几秒执行归档，无旧数据则不重启网关"</string>
+    <string name="i18n_4191" formatted="false">"自动归档间隔"</string>
+    <string name="i18n_4192" formatted="false">"每多少天自动归档一次（必须大于保留天数 "</string>
+    <string name="i18n_4193" formatted="false">" 天，范围 "</string>
+    <string name="i18n_4194" formatted="false">"–730 天）"</string>
+    <string name="i18n_4195" formatted="false">"间隔（天）· 至少 "</string>
+    <string name="i18n_4196" formatted="false">"间隔必须大于保留天数（至少 "</string>
+    <string name="i18n_4197" formatted="false">" 天），且不超过 730 天"</string>
+    <string name="i18n_4198" formatted="false">"已开启自动归档"</string>
+    <string name="i18n_4199" formatted="false">"保留最近 "</string>
+    <string name="i18n_4200" formatted="false">" 天 · 每 "</string>
+    <string name="i18n_4201" formatted="false">" 天自动归档一次"</string>
+    <string name="i18n_4202" formatted="false">"是否立即自动归档一次？"</string>
+    <string name="i18n_4203" formatted="false">"当前有约 "</string>
+    <string name="i18n_4204" formatted="false">" 的记录早于保留天数，可以立即归档。"</string>
+    <string name="i18n_4205" formatted="false">"当前没有早于保留天数的旧记录，立即归档不会移动数据也不会重启网关，只把今天记为周期起点。"</string>
+    <string name="i18n_4206" formatted="false">"选「暂不归档」同样从今天开始计算间隔，"</string>
+    <string name="i18n_4207" formatted="false">" 天后才会再次自动归档。"</string>
+    <string name="i18n_4208" formatted="false">"上次自动归档"</string>
+    <string name="i18n_4209" formatted="false">"下次可自动归档"</string>
+    <string name="i18n_4210" formatted="false">"当前关闭"</string>
+    <string name="i18n_4211" formatted="false">"下次回原生主页即可检查"</string>
+    <string name="i18n_4212" formatted="false">" 之后回原生主页时"</string>
+    <string name="i18n_4213" formatted="false">"默认关闭；每「自动归档间隔」天最多自动归档一次"</string>
+    <string name="i18n_4214" formatted="false">"归档未完成："</string>
+    <string name="i18n_4215" formatted="false">"• 「用量日志按时间归档」新增「自动归档间隔」设置（必须大于保留天数，最多 730 天）：到间隔才检查一次，未到间隔不再扫描，也不再按每天 3 次检查"</string>
+    <string name="i18n_4216" formatted="false">"• 打开自动归档开关时会询问是否立即归档一次：选立即归档（无旧数据时仅记录周期起点、不重启网关）或暂不归档（同样从今天开始计时）；「上次自动归档」只记录真正的自动归档，手动归档不影响自动周期"</string>
 </resources>

@@ -40,12 +40,12 @@ final class UsageArchive {
     private static final String PREF = "usage_archive";
     private static final String K_KEEP_DAYS = "keep_days";
     private static final String K_AUTO = "auto_enabled";
-    private static final String K_CHECK_TS = "check_ts";
-    private static final String K_LAST_RUN = "last_run_ts";
+    private static final String K_AUTO_INTERVAL = "auto_interval_days";
+    private static final String K_AUTO_ANCHOR = "auto_cycle_anchor";
+    private static final String K_LAST_AUTO = "last_auto_archive_ts";
 
     private static final long DAY_MS = 86_400_000L;
-    private static final long MAX_PER_DAY = 3L;
-    private static final long MIN_GAP_MS = 30 * 60 * 1000L;   // 两次自动检查至少间隔 30 分钟
+    private static final int MAX_INTERVAL_DAYS = 730;
 
     private UsageArchive() {
     }
@@ -60,7 +60,13 @@ final class UsageArchive {
     }
 
     static void setKeepDays(Context ctx, int d) {
-        sp(ctx).edit().putInt(K_KEEP_DAYS, Math.max(1, Math.min(365, d))).apply();
+        // 先取「按旧保留天数算出来的有效间隔」，避免把默认/未保存的间隔误改成很小的值
+        int cur = autoIntervalDays(ctx);
+        d = Math.max(1, Math.min(365, d));
+        if (cur <= d) {
+            cur = Math.min(MAX_INTERVAL_DAYS, d + 1);
+        }
+        sp(ctx).edit().putInt(K_KEEP_DAYS, d).putInt(K_AUTO_INTERVAL, cur).apply();
     }
 
     static boolean autoEnabled(Context ctx) {
@@ -68,55 +74,55 @@ final class UsageArchive {
     }
 
     static void setAutoEnabled(Context ctx, boolean on) {
-        sp(ctx).edit().putBoolean(K_AUTO, on).apply();
-    }
-
-    static long lastRunTs(Context ctx) {
-        return sp(ctx).getLong(K_LAST_RUN, 0L);
-    }
-
-    static long nextAutoCheckTs(Context ctx) {
-        long now = System.currentTimeMillis();
-        List<Long> ts = loadCheckTs(ctx, now);
-        if (ts.size() < MAX_PER_DAY) {
-            long last = sp(ctx).getLong(K_CHECK_TS, 0L);
-            long next = last > 0 ? Math.max(now, last + MIN_GAP_MS) : now;
-            return next;
+        SharedPreferences.Editor ed = sp(ctx).edit().putBoolean(K_AUTO, on);
+        if (!on) {
+            ed.remove(K_AUTO_ANCHOR);
         }
-        // 满 3 次：最早的一次滚出 24h 窗口时，且满足最小间隔
-        long oldest = ts.get(0);
-        long gapNext = ts.get(ts.size() - 1) + MIN_GAP_MS;
-        return Math.max(oldest + DAY_MS, gapNext);
+        ed.apply();
     }
 
-    private static List<Long> loadCheckTs(Context ctx, long now) {
-        List<Long> out = new ArrayList<>();
-        String s = sp(ctx).getString(K_CHECK_TS_LIST, "");
-        if (s != null) {
-            for (String part : s.split(",")) {
-                try {
-                    long v = Long.parseLong(part.trim());
-                    if (now - v < DAY_MS && v <= now + 60_000L) out.add(v);
-                } catch (Exception ignored) {
-                }
-            }
+    /** 自动归档间隔（天）：必须大于保留天数，默认取保留天数 + 1（上限 730）。 */
+    static int autoIntervalDays(Context ctx) {
+        int n = keepDays(ctx);
+        int d = sp(ctx).getInt(K_AUTO_INTERVAL, 0);
+        if (d <= n) {
+            d = Math.min(MAX_INTERVAL_DAYS, n + 1);
         }
-        return out;
+        if (d > MAX_INTERVAL_DAYS) {
+            d = MAX_INTERVAL_DAYS;
+        }
+        return d;
     }
 
-    private static final String K_CHECK_TS_LIST = "check_ts_list";
-
-    private static void recordAutoCheck(Context ctx) {
-        long now = System.currentTimeMillis();
-        List<Long> list = loadCheckTs(ctx, now);
-        list.add(now);
-        StringBuilder sb = new StringBuilder();
-        for (Long v : list) {
-            if (sb.length() > 0) sb.append(',');
-            sb.append(v);
+    /** 设置自动归档间隔；不满足「大于保留天数」或超过上限时返回 false。 */
+    static boolean setAutoIntervalDays(Context ctx, int d) {
+        if (d <= keepDays(ctx) || d > MAX_INTERVAL_DAYS) {
+            return false;
         }
-        sp(ctx).edit().putString(K_CHECK_TS_LIST, sb.toString())
-                .putLong(K_CHECK_TS, now).apply();
+        sp(ctx).edit().putInt(K_AUTO_INTERVAL, d).apply();
+        return true;
+    }
+
+    /** 上次真正执行过自动归档（且确实移了数据）的时间。手动归档不更新它。 */
+    static long lastAutoArchiveTs(Context ctx) {
+        return sp(ctx).getLong(K_LAST_AUTO, 0L);
+    }
+
+    /** 开启自动归档或刚完成一次自动归档时，记录本周期起点。 */
+    static void markAutoCycleStart(Context ctx) {
+        sp(ctx).edit().putLong(K_AUTO_ANCHOR, System.currentTimeMillis()).apply();
+    }
+
+    /** 下次可自动归档的时间（周期起点 + 间隔）；未开启返回 0。 */
+    static long nextAutoDueTs(Context ctx) {
+        if (!autoEnabled(ctx)) {
+            return 0L;
+        }
+        long anchor = sp(ctx).getLong(K_AUTO_ANCHOR, 0L);
+        if (anchor <= 0) {
+            return System.currentTimeMillis();
+        }
+        return anchor + (long) autoIntervalDays(ctx) * DAY_MS;
     }
 
     // ==================================================================
@@ -280,6 +286,10 @@ final class UsageArchive {
                     //noinspection ResultOfMethodCallIgnored
                     keepTmp.delete();
                     ok = true;
+                    if (isAuto) {
+                        // 开启自动归档时选择「立即归档」：即使当前没有旧数据，也算执行过一次
+                        sp(act).edit().putLong(K_LAST_AUTO, System.currentTimeMillis()).apply();
+                    }
                     msg = "没有超过 " + keepDays + " 天的旧记录，无需归档";
                 } else {
                     // 2. 先安放归档分片（编号接最大号 + 1）
@@ -313,9 +323,8 @@ final class UsageArchive {
                             deleteQuiet(new File(act.getCacheDir(), "usage-cache"));
                             deleteQuiet(new File(act.getCacheDir(), "page-cache"));
                             if (isAuto) {
-                                sp(act).edit().putLong(K_LAST_RUN, System.currentTimeMillis()).apply();
-                            } else {
-                                sp(act).edit().putLong(K_LAST_RUN, System.currentTimeMillis()).apply();
+                                // 只有自动归档真正移了数据才更新「上次自动归档」；手动归档不影响自动周期
+                                sp(act).edit().putLong(K_LAST_AUTO, System.currentTimeMillis()).apply();
                             }
                             msg = (isAuto ? "已自动归档 " : "已归档 ") + human(movedBytes) + "（" + movedLines
                                     + " 条记录移入 usage-archive）\n统计仍可读到；剩余 " + keptLines + " 条保留在活跃文件";
@@ -432,13 +441,13 @@ final class UsageArchive {
             if (Prefs.dashboardActive(act)) return;
             if (autoRunning) return;
             long now = System.currentTimeMillis();
-            List<Long> ts = loadCheckTs(act, now);
-            if (ts.size() >= MAX_PER_DAY) return;
-            long last = sp(act).getLong(K_CHECK_TS, 0L);
-            if (last > 0 && now - last < MIN_GAP_MS) return;
+            long anchor = sp(act).getLong(K_AUTO_ANCHOR, 0L);
+            int interval = autoIntervalDays(act);
+            // 还没到自动归档周期：连扫描都不做
+            if (anchor > 0 && now < anchor + (long) interval * DAY_MS) return;
 
-            // 先占一次检查名额（不管有没有旧数据要移）
-            recordAutoCheck(act);
+            // 本周期起点记为现在：无论这次有没有旧数据，下一个周期从今天重新算
+            sp(act).edit().putLong(K_AUTO_ANCHOR, now).apply();
             final int kd = keepDays(act);
             autoRunning = true;
             new Thread(() -> {
@@ -462,9 +471,10 @@ final class UsageArchive {
                 }
                 final long bytes = cutBytes;
                 act.runOnUiThread(() -> {
-                    autoRunning = false;
-                    if (act.isFinishing() || bytes <= 0) return;
-                    // 真的有超期旧数据才归档（会停网关几秒，先 toast 告知）
+                    if (act.isFinishing() || bytes <= 0) {
+                        autoRunning = false;
+                        return;
+                    }
                     long n2 = System.currentTimeMillis();
                     if (n2 - lastPromptTs > 5000) {
                         lastPromptTs = n2;
@@ -474,7 +484,6 @@ final class UsageArchive {
                     autoRunning = true;
                     runArchive(act, kd, true, (ok, msg, moved) -> {
                         autoRunning = false;
-                        // 结果 toast 已在非手动回调里需要展示：自动模式下也告知
                         I18n.toast(act, ok ? msg : ("自动归档未执行：" + msg), android.widget.Toast.LENGTH_LONG).show();
                     });
                 });

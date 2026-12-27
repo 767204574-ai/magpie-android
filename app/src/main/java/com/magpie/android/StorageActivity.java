@@ -463,6 +463,22 @@ public class StorageActivity extends I18nActivity {
         }
         c.addView(segs, ui.matchWrap(8));
 
+        final int curInterval = UsageArchive.autoIntervalDays(this);
+        LinearLayout intRow = ui.row();
+        intRow.setGravity(Gravity.CENTER_VERTICAL);
+        intRow.addView(ui.text(L("自动归档间隔", "Auto-archive interval"), 12, M3.ON_SURFACE_VARIANT, false), ui.weight(1));
+        TextView intPill = ui.pill(L("每 " + curInterval + " 天 ›", "Every " + curInterval + "d ›"), M3.SURFACE_CONTAINER_HIGH, M3.ON_SURFACE);
+        intPill.setPadding(ui.dp(12), ui.dp(5), ui.dp(12), ui.dp(5));
+        intPill.setOnClickListener(v -> {
+            if (archiveRunning) return;
+            showAutoIntervalSheet(curInterval);
+        });
+        intRow.addView(intPill);
+        LinearLayout.LayoutParams irlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        irlp.topMargin = ui.dp(6);
+        intRow.setLayoutParams(irlp);
+        c.addView(intRow);
+
         UsageArchive.Info inf = archInfo;
         long activeB = inf != null ? inf.activeBytes : 0;
         long cutB = inf != null ? inf.cutoffBytes : 0;
@@ -490,14 +506,25 @@ public class StorageActivity extends I18nActivity {
         autoRow.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout mid = ui.column();
         mid.addView(ui.text(L("自动按时间归档", "Auto time-based archiving"), 12.5f, M3.ON_SURFACE, true));
-        mid.addView(ui.text(L("默认关闭；开启后按下方时机自动检查", "Off by default; checked automatically"), 10.5f, M3.ON_SURFACE_VARIANT, false), ui.matchWrap(2));
+        mid.addView(ui.text(L("默认关闭；每「自动归档间隔」天最多自动归档一次", "Off by default; at most once per auto-archive interval"), 10.5f, M3.ON_SURFACE_VARIANT, false), ui.matchWrap(2));
         autoRow.addView(mid, ui.weight(1));
         Switch sw = new Switch(this);
         boolean autoOn = UsageArchive.autoEnabled(this);
         sw.setChecked(autoOn);
         sw.setOnCheckedChangeListener((b, on) -> {
-            UsageArchive.setAutoEnabled(this, on);
-            refreshAllKeepPosition();
+            if (archiveRunning) {
+                sw.setChecked(!on);
+                return;
+            }
+            if (on) {
+                // 开启自动归档：先把本周期起点记下来，再询问是否立即归档一次
+                UsageArchive.setAutoEnabled(this, true);
+                UsageArchive.markAutoCycleStart(this);
+                showEnableAutoArchivePrompt(kd, UsageArchive.autoIntervalDays(this));
+            } else {
+                UsageArchive.setAutoEnabled(this, false);
+                refreshAllKeepPosition();
+            }
         });
         autoRow.addView(sw);
         LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -505,23 +532,113 @@ public class StorageActivity extends I18nActivity {
         autoRow.setLayoutParams(alp);
         c.addView(autoRow);
 
-        c.addView(kvRow(L("上次自动归档执行", "Last auto archive"),
-                UsageArchive.lastRunTs(this) == 0 ? L("还没执行过", "Never")
-                        : new SimpleDateFormat("MM-dd HH:mm", Locale.US).format(new Date(UsageArchive.lastRunTs(this)))));
-        long nextTs = UsageArchive.nextAutoCheckTs(this);
-        String nextS = nextTs <= System.currentTimeMillis() + 60_000L
-                ? L("下次回前台即可检查", "Next time you return to app")
-                : new SimpleDateFormat("MM-dd HH:mm", Locale.US).format(new Date(nextTs)) + L(" 之后回前台时", " (when returning to app)");
-        c.addView(kvRow(autoOn ? L("下次可检查时间", "Next eligible check") : L("下次可检查时间（当前关闭）", "Next check (currently off)"), nextS));
+        c.addView(kvRow(L("上次自动归档", "Last auto archive"),
+                UsageArchive.lastAutoArchiveTs(this) == 0 ? L("还没执行过", "Never")
+                        : new SimpleDateFormat("MM-dd HH:mm", Locale.US).format(new Date(UsageArchive.lastAutoArchiveTs(this)))));
+        long nextTs = UsageArchive.nextAutoDueTs(this);
+        String nextS;
+        if (!autoOn) {
+            nextS = L("当前关闭", "Off");
+        } else if (nextTs <= System.currentTimeMillis() + 60_000L) {
+            nextS = L("下次回原生主页即可检查", "Next time you return to home");
+        } else {
+            nextS = new SimpleDateFormat("MM-dd HH:mm", Locale.US).format(new Date(nextTs))
+                    + L(" 之后回原生主页时", " (when returning to home)");
+        }
+        c.addView(kvRow(L("下次可自动归档", "Next auto archive"), nextS));
 
         c.addView(noteBox(new String[][]{
                 {L("放哪", "Where"), "info", L("移到 data/usage-archive/ 成为下一号分片（内核会自动压缩成 .gz）。", "Becomes the next numbered part in data/usage-archive/ (the kernel compresses it to .gz automatically).")},
                 {L("能看吗", "Visible"), "ok", L("能。概览「30 天 / 全部」会自动连归档一起读，统计不减少；平时看「今天 / 7 天」时只读活跃数据，速度更快。", "Yes. \u201c30 days / All\u201d reads archive too so stats stay complete; \u201cToday / 7 days\u201d only reads active data, faster.")},
                 {L("区别", "Diff"), "warn", L("与下方「历史记录」不同：那里是按天删数据；这里只是搬家归档，数据永远还在。", "Unlike history cleanup below which deletes records, this only moves them — data is never deleted.")},
                 {L("注意", "Note"), "no", L("归档时需短暂停止并重启网关（约几秒），期间请求会中断一下，建议避开正在运行的任务。", "Archiving briefly stops and restarts the gateway (a few seconds), interrupting requests briefly.")},
-                {L("何时跑", "When"), "info", L("手动：点上方按钮立即执行。自动：App 启动或回到前台时检查，任意 24 小时内最多 3 次（两次间隔至少 30 分钟）；查到确有超期旧数据才归档，没有则不重启网关。", "Manual: tap the button above. Auto: checks when app starts or returns to foreground, at most 3 times per 24h (30 min apart); only archives (restarts gateway) when older data exists.")}
+                {L("何时跑", "When"), "info", L("手动：点上方按钮立即执行。自动：开启时询问是否立即归档，之后每「自动归档间隔」天在回到原生主页时检查一次；查到确有超期旧数据才归档，没有则不重启网关。", "Manual: tap the button above. Auto: asks once when enabled whether to archive now, then checks every auto-archive interval when returning to the native home; only archives (restarts gateway) when older data exists.")}
         }));
         return c;
+    }
+
+    /** 自动归档间隔输入（必须大于保留天数，上限 730 天）。 */
+    private void showAutoIntervalSheet(final int curInterval) {
+        final int keep = UsageArchive.keepDays(this);
+        final EditText input = new EditText(this);
+        input.setInputType(InputType.TYPE_CLASS_NUMBER);
+        input.setText(String.valueOf(curInterval));
+        input.setSelection(input.getText().length());
+        input.setTextColor(ui.col(M3.ON_SURFACE));
+        input.setTextSize(18);
+        input.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        input.setBackground(ui.roundStroke(ui.polishedCardFill(), 12f, ui.col(M3.PRIMARY), 1.4f));
+        input.setPadding(ui.dp(14), ui.dp(12), ui.dp(14), ui.dp(12));
+
+        SheetPanel.show(this, ui, L("自动归档间隔", "Auto-archive interval"),
+                L("每多少天自动归档一次（必须大于保留天数 ", "Days between auto archives (must exceed retention of ")
+                        + keep + L(" 天，范围 ", " days; range ") + (keep + 1) + L("–730 天）", "–730 days)"),
+                (list, dlg) -> {
+                    LinearLayout wrap = ui.column();
+                    wrap.addView(ui.text(L("间隔（天）· 至少 ", "Interval (days) · at least ") + (keep + 1), 12, M3.ON_SURFACE_VARIANT, true), ui.matchWrap(6));
+                    wrap.addView(input, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                    list.addView(wrap);
+                    list.addView(sheetButtons(L("取消", "Cancel"), L("保存", "Save"), false, dlg, () -> {
+                        int v;
+                        try {
+                            v = Integer.parseInt(input.getText().toString().trim());
+                        } catch (Exception e) {
+                            v = 0;
+                        }
+                        if (!UsageArchive.setAutoIntervalDays(this, v)) {
+                            I18n.toast(this, L("间隔必须大于保留天数（至少 ", "Interval must exceed retention (at least ") + (keep + 1)
+                                    + L(" 天），且不超过 730 天", " days) and be no more than 730 days"),
+                                    android.widget.Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        refreshAllKeepPosition();
+                    }));
+                });
+    }
+
+    /** 打开自动归档开关后的询问：是否立即归档一次；不选也把周期起点算在现在。 */
+    private void showEnableAutoArchivePrompt(final int kd, final int interval) {
+        long cutB = archInfo != null ? archInfo.cutoffBytes : 0;
+        SheetPanel.show(this, ui, L("已开启自动归档", "Auto archiving enabled"),
+                L("保留最近 ", "Keep ") + kd + L(" 天 · 每 ", " days · every ") + interval + L(" 天自动归档一次", " days"),
+                (list, dlg) -> {
+                    LinearLayout info = innerCard();
+                    info.addView(ui.text(L("是否立即自动归档一次？", "Archive now?"), 12.5f, M3.ON_SURFACE, true));
+                    String stateLine = cutB > 0
+                            ? L("当前有约 ", "About ") + CacheCleaner.human(cutB) + L(" 的记录早于保留天数，可以立即归档。", " of records are older than retention and can be archived now.")
+                            : L("当前没有早于保留天数的旧记录，立即归档不会移动数据也不会重启网关，只把今天记为周期起点。",
+                                    "No records older than retention right now; archiving now moves nothing and won't restart the gateway, it just sets today as the cycle start.");
+                    info.addView(ui.text(stateLine, 11, M3.ON_SURFACE_VARIANT, false), ui.matchWrap(4));
+                    info.addView(ui.text(L("选「暂不归档」同样从今天开始计算间隔，", "Choosing \"Not now\" also starts the interval today, ")
+                            + interval + L(" 天后才会再次自动归档。", " days from now before the next auto archive."),
+                            11, M3.ON_SURFACE_VARIANT, false), ui.matchWrap(4));
+                    list.addView(info, cardInSheetLp());
+
+                    LinearLayout btnRow = ui.row();
+                    TextView later = sheetHalfBtn(L("暂不归档", "Not now"), false);
+                    later.setOnClickListener(v -> {
+                        dlg.dismiss();
+                        refreshAllKeepPosition();
+                    });
+                    btnRow.addView(later, halfLp(false));
+
+                    TextView now = sheetHalfBtn(L("立即归档", "Archive now"), true);
+                    now.setOnClickListener(v -> {
+                        dlg.dismiss();
+                        archiveRunning = true;
+                        refreshAllKeepPosition();
+                        UsageArchive.runArchive(this, kd, true, (ok, msg, moved) -> {
+                            archiveRunning = false;
+                            I18n.toast(this, ok ? msg : (L("归档未完成：", "Archive failed: ") + msg),
+                                    android.widget.Toast.LENGTH_LONG).show();
+                            scanAndRender();
+                        });
+                    });
+                    btnRow.addView(now, halfLp(true));
+                    LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    rlp.topMargin = ui.dp(12);
+                    list.addView(btnRow, rlp);
+                });
     }
 
     private void showArchiveDaysSheet(int curDays) {

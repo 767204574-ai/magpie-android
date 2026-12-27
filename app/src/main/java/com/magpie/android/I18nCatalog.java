@@ -35,6 +35,7 @@ final class I18nCatalog {
         fill18(m);
         fill19(m);
         fill20(m);
+        fill21(m);
     }
 
     private static void fill0(HashMap<String, Integer> m) {
@@ -4269,6 +4270,34 @@ final class I18nCatalog {
         m.put("执行时需要短暂停止并重启网关（约几秒），期间模型请求会中断一下。完成后索引会自动重建（首次读取略慢几秒）。", R.string.i18n_4188);
         m.put("• 「存储与缓存」在「自动清理」上方新增「用量日志按时间归档」卡片：按 3/7/14/30 天或自定义天数，把旧记录移入内核官方 usage-archive/ 分片（不删数据、不写 Download），概览选 30 天/全部仍能自动统计到", R.string.i18n_4189);
         m.put("• 支持「自动按时间归档」开关：App 启动或回到前台时检查，任意 24 小时内最多 3 次（两次至少间隔 30 分钟）；只有查到确有超期旧数据才停网关几秒执行归档，无旧数据则不重启网关", R.string.i18n_4190);
+        m.put("自动归档间隔", R.string.i18n_4191);
+        m.put("每多少天自动归档一次（必须大于保留天数 ", R.string.i18n_4192);
+        m.put(" 天，范围 ", R.string.i18n_4193);
+        m.put("–730 天）", R.string.i18n_4194);
+        m.put("间隔（天）· 至少 ", R.string.i18n_4195);
+        m.put("间隔必须大于保留天数（至少 ", R.string.i18n_4196);
+        m.put(" 天），且不超过 730 天", R.string.i18n_4197);
+        m.put("已开启自动归档", R.string.i18n_4198);
+        m.put("保留最近 ", R.string.i18n_4199);
+    }
+    private static void fill21(HashMap<String, Integer> m) {
+        m.put(" 天 · 每 ", R.string.i18n_4200);
+        m.put(" 天自动归档一次", R.string.i18n_4201);
+        m.put("是否立即自动归档一次？", R.string.i18n_4202);
+        m.put("当前有约 ", R.string.i18n_4203);
+        m.put(" 的记录早于保留天数，可以立即归档。", R.string.i18n_4204);
+        m.put("当前没有早于保留天数的旧记录，立即归档不会移动数据也不会重启网关，只把今天记为周期起点。", R.string.i18n_4205);
+        m.put("选「暂不归档」同样从今天开始计算间隔，", R.string.i18n_4206);
+        m.put(" 天后才会再次自动归档。", R.string.i18n_4207);
+        m.put("上次自动归档", R.string.i18n_4208);
+        m.put("下次可自动归档", R.string.i18n_4209);
+        m.put("当前关闭", R.string.i18n_4210);
+        m.put("下次回原生主页即可检查", R.string.i18n_4211);
+        m.put(" 之后回原生主页时", R.string.i18n_4212);
+        m.put("默认关闭；每「自动归档间隔」天最多自动归档一次", R.string.i18n_4213);
+        m.put("归档未完成：", R.string.i18n_4214);
+        m.put("• 「用量日志按时间归档」新增「自动归档间隔」设置（必须大于保留天数，最多 730 天）：到间隔才检查一次，未到间隔不再扫描，也不再按每天 3 次检查", R.string.i18n_4215);
+        m.put("• 打开自动归档开关时会询问是否立即归档一次：选立即归档（无旧数据时仅记录周期起点、不重启网关）或暂不归档（同样从今天开始计时）；「上次自动归档」只记录真正的自动归档，手动归档不影响自动周期", R.string.i18n_4216);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -8528,6 +8557,34 @@ final class I18nCatalog {
         m.put("执行时需要短暂停止并重启网关（约几秒），期间模型请求会中断一下。完成后索引会自动重建（首次读取略慢几秒）。", "The gateway stops and restarts briefly (a few seconds), interrupting requests briefly. Indexes rebuild automatically.");
         m.put("• 「存储与缓存」在「自动清理」上方新增「用量日志按时间归档」卡片：按 3/7/14/30 天或自定义天数，把旧记录移入内核官方 usage-archive/ 分片（不删数据、不写 Download），概览选 30 天/全部仍能自动统计到", "• New \"Time-based usage archiving\" card above Auto-cleanup in Storage & Cache: move older records into the kernel's official usage-archive/ parts by days (no data loss, no Download files); 30-day / All stats still count them");
         m.put("• 支持「自动按时间归档」开关：App 启动或回到前台时检查，任意 24 小时内最多 3 次（两次至少间隔 30 分钟）；只有查到确有超期旧数据才停网关几秒执行归档，无旧数据则不重启网关", "• Supports Auto time-based archiving: checks when the app starts or returns to foreground, at most 3 times per 24 hours (at least 30 min apart); only restarts the gateway briefly to archive when older data actually exists");
+        m.put("自动归档间隔", "Auto-archive interval");
+        m.put("每多少天自动归档一次（必须大于保留天数 ", "Days between auto archives (must exceed retention of ");
+        m.put(" 天，范围 ", " days; range ");
+        m.put("–730 天）", "–730 days)");
+        m.put("间隔（天）· 至少 ", "Interval (days) · at least ");
+        m.put("间隔必须大于保留天数（至少 ", "Interval must exceed retention (at least ");
+        m.put(" 天），且不超过 730 天", " days) and be no more than 730 days");
+        m.put("已开启自动归档", "Auto archiving enabled");
+        m.put("保留最近 ", "Keep ");
+    }
+    private static void fillPhrases21(HashMap<String, String> m) {
+        m.put(" 天 · 每 ", " days · every ");
+        m.put(" 天自动归档一次", " days");
+        m.put("是否立即自动归档一次？", "Archive now?");
+        m.put("当前有约 ", "About ");
+        m.put(" 的记录早于保留天数，可以立即归档。", " of records are older than retention and can be archived now.");
+        m.put("当前没有早于保留天数的旧记录，立即归档不会移动数据也不会重启网关，只把今天记为周期起点。", "No records older than retention right now; archiving now moves nothing and won't restart the gateway, it just sets today as the cycle start.");
+        m.put("选「暂不归档」同样从今天开始计算间隔，", "Choosing \"Not now\" also starts the interval today, ");
+        m.put(" 天后才会再次自动归档。", " days from now before the next auto archive.");
+        m.put("上次自动归档", "Last auto archive");
+        m.put("下次可自动归档", "Next auto archive");
+        m.put("当前关闭", "Off");
+        m.put("下次回原生主页即可检查", "Next time you return to home");
+        m.put(" 之后回原生主页时", " (when returning to home)");
+        m.put("默认关闭；每「自动归档间隔」天最多自动归档一次", "Off by default; at most once per auto-archive interval");
+        m.put("归档未完成：", "Archive failed: ");
+        m.put("• 「用量日志按时间归档」新增「自动归档间隔」设置（必须大于保留天数，最多 730 天）：到间隔才检查一次，未到间隔不再扫描，也不再按每天 3 次检查", "• Time-based usage archiving gains an Auto-archive interval setting (must exceed retention, max 730 days): checks only when due; no scans before the interval and no 3-times-a-day limit");
+        m.put("• 打开自动归档开关时会询问是否立即归档一次：选立即归档（无旧数据时仅记录周期起点、不重启网关）或暂不归档（同样从今天开始计时）；「上次自动归档」只记录真正的自动归档，手动归档不影响自动周期", "• Enabling auto archiving now asks whether to archive once immediately (with no old data, only sets the cycle start without restarting the gateway) or not now (also starts timing today); Last auto archive only records real auto archives, manual ones do not affect the auto cycle");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");
@@ -8537,8 +8594,6 @@ final class I18nCatalog {
         m.put("—— 运行状态 ——\n", "—— Running state ——\n");
         m.put("# 进程名对照（pid -> name）\n", "# Process name map (pid -> name)\n");
         m.put("== data 根下的文件 ==\n", "== Files in data root ==\n");
-    }
-    private static void fillPhrases21(HashMap<String, String> m) {
         m.put("== cache/（> 1MB 的条目）==\n", "== cache/ (entries > 1MB) ==\n");
         m.put("== routing/（每日路由记录）==\n", "== routing/ (daily routing records) ==\n");
         m.put("（没有 magpie-bun 进程）\n", "(no magpie-bun process)\n");
