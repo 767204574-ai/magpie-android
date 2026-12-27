@@ -4306,6 +4306,8 @@ final class I18nCatalog {
         m.put("由于风控问题，签到站功能暂时下线。\\n\\n可去插件市场搜索「猫猫旅行」「签到」等关键词，下载对应插件。", R.string.i18n_4222);
         m.put("去插件市场", R.string.i18n_4223);
         m.put("• 软件内「签到站」功能下线（保留「签到站」按钮）：点击弹窗提示由于风控问题暂时下线，可去插件市场搜索「猫猫旅行」「签到」等关键词下载对应插件", R.string.i18n_4224);
+        m.put("• 修复账号页点开带「读不到/登录失效/网络错误」的账号展开详情时闪退（错误横幅颜色值误传为颜色角色下标，已改用 ui.textColor）", R.string.i18n_4225);
+        m.put("• 更换桌面图标为「暗夜极光」：黑曜石深底 + 青紫极光流光弧 + 放大的白色喜鹊，支持自适应图标与旧版圆角图标", R.string.i18n_4226);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -8601,6 +8603,8 @@ final class I18nCatalog {
         m.put("由于风控问题，签到站功能暂时下线。\\n\\n可去插件市场搜索「猫猫旅行」「签到」等关键词，下载对应插件。", "Due to risk-control reasons, the check-in station is temporarily unavailable.\\n\\nYou can search the plugin market for keywords like \"猫猫旅行\" or \"签到\" to download a corresponding plugin.");
         m.put("去插件市场", "Open plugin market");
         m.put("• 软件内「签到站」功能下线（保留「签到站」按钮）：点击弹窗提示由于风控问题暂时下线，可去插件市场搜索「猫猫旅行」「签到」等关键词下载对应插件", "• The built-in Check-in station feature is removed (the Check-in station button stays): tapping it shows a notice that it is temporarily unavailable due to risk-control reasons and suggests searching the plugin market for \"猫猫旅行\"/\"签到\" plugins");
+        m.put("• 修复账号页点开带「读不到/登录失效/网络错误」的账号展开详情时闪退（错误横幅颜色值误传为颜色角色下标，已改用 ui.textColor）", "• Fixed crash when expanding account details with \"unreadable / login expired / network error\" banners (raw color passed as color role index; now uses ui.textColor)");
+        m.put("• 更换桌面图标为「暗夜极光」：黑曜石深底 + 青紫极光流光弧 + 放大的白色喜鹊，支持自适应图标与旧版圆角图标", "• New launcher icon \"Midnight Aurora\": obsidian dark background, cyan-to-purple aurora wave and a larger white magpie, with adaptive and legacy icons");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");

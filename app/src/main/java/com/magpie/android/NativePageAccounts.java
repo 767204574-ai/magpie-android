@@ -2506,7 +2506,7 @@ final class NativePageAccounts extends NativePage {
 
         String title = auth ? "登录已失效，需要重新登录"
                 : net ? "暂时连不上供应商服务器" : "额度读取失败";
-        TextView tv = ui.text(title, 13f, titleColor, true);
+        TextView tv = ui.textColor(title, 13f, titleColor, true);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         tlp.leftMargin = ui.dp(8);
@@ -2536,7 +2536,7 @@ final class NativePageAccounts extends NativePage {
         String sub = auth ? "登录凭证已失效或被吊销，重登后自动恢复"
                 : net ? "网络超时或接口繁忙，稍后刷新即可"
                       : "点右侧「详情」查看具体原因";
-        TextView sv = ui.text(sub, 11f, subColor, false);
+        TextView sv = ui.textColor(sub, 11f, subColor, false);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         bottom.addView(sv, slp);

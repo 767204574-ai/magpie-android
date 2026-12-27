@@ -4225,4 +4225,6 @@
     <string name="i18n_4222" formatted="false">"Due to risk-control reasons, the check-in station is temporarily unavailable.\\n\\nYou can search the plugin market for keywords like \"猫猫旅行\" or \"签到\" to download a corresponding plugin."</string>
     <string name="i18n_4223" formatted="false">"Open plugin market"</string>
     <string name="i18n_4224" formatted="false">"• The built-in Check-in station feature is removed (the Check-in station button stays): tapping it shows a notice that it is temporarily unavailable due to risk-control reasons and suggests searching the plugin market for \"猫猫旅行\"/\"签到\" plugins"</string>
+    <string name="i18n_4225" formatted="false">"• Fixed crash when expanding account details with \"unreadable / login expired / network error\" banners (raw color passed as color role index; now uses ui.textColor)"</string>
+    <string name="i18n_4226" formatted="false">"• New launcher icon \"Midnight Aurora\": obsidian dark background, cyan-to-purple aurora wave and a larger white magpie, with adaptive and legacy icons"</string>
 </resources>

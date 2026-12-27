@@ -4225,4 +4225,6 @@
     <string name="i18n_4222" formatted="false">"由于风控问题，签到站功能暂时下线。\\n\\n可去插件市场搜索「猫猫旅行」「签到」等关键词，下载对应插件。"</string>
     <string name="i18n_4223" formatted="false">"去插件市场"</string>
     <string name="i18n_4224" formatted="false">"• 软件内「签到站」功能下线（保留「签到站」按钮）：点击弹窗提示由于风控问题暂时下线，可去插件市场搜索「猫猫旅行」「签到」等关键词下载对应插件"</string>
+    <string name="i18n_4225" formatted="false">"• 修复账号页点开带「读不到/登录失效/网络错误」的账号展开详情时闪退（错误横幅颜色值误传为颜色角色下标，已改用 ui.textColor）"</string>
+    <string name="i18n_4226" formatted="false">"• 更换桌面图标为「暗夜极光」：黑曜石深底 + 青紫极光流光弧 + 放大的白色喜鹊，支持自适应图标与旧版圆角图标"</string>
 </resources>
