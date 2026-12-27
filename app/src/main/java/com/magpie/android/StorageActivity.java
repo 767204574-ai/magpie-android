@@ -517,9 +517,8 @@ public class StorageActivity extends I18nActivity {
                 return;
             }
             if (on) {
-                // 开启自动归档：先把本周期起点记下来，再询问是否立即归档一次
-                UsageArchive.setAutoEnabled(this, true);
-                UsageArchive.markAutoCycleStart(this);
+                // 先不真正开启：等弹窗里选择「立即归档」或「暂不归档」后才打开；
+                // 返回键/点空白/下滑关闭 = 取消开启。
                 showEnableAutoArchivePrompt(kd, UsageArchive.autoIntervalDays(this));
             } else {
                 UsageArchive.setAutoEnabled(this, false);
@@ -596,10 +595,11 @@ public class StorageActivity extends I18nActivity {
                 });
     }
 
-    /** 打开自动归档开关后的询问：是否立即归档一次；不选也把周期起点算在现在。 */
+    /** 打开自动归档开关后的询问：选「立即归档」或「暂不归档」才真正开启，直接关闭弹窗=不开启。 */
     private void showEnableAutoArchivePrompt(final int kd, final int interval) {
         long cutB = archInfo != null ? archInfo.cutoffBytes : 0;
-        SheetPanel.show(this, ui, L("已开启自动归档", "Auto archiving enabled"),
+        final boolean[] chosen = {false};
+        Dialog d0 = SheetPanel.show(this, ui, L("开启自动归档？", "Enable auto archiving?"),
                 L("保留最近 ", "Keep ") + kd + L(" 天 · 每 ", " days · every ") + interval + L(" 天自动归档一次", " days"),
                 (list, dlg) -> {
                     LinearLayout info = innerCard();
@@ -617,6 +617,9 @@ public class StorageActivity extends I18nActivity {
                     LinearLayout btnRow = ui.row();
                     TextView later = sheetHalfBtn(L("暂不归档", "Not now"), false);
                     later.setOnClickListener(v -> {
+                        chosen[0] = true;
+                        UsageArchive.setAutoEnabled(this, true);
+                        UsageArchive.markAutoCycleStart(this);
                         dlg.dismiss();
                         refreshAllKeepPosition();
                     });
@@ -624,6 +627,9 @@ public class StorageActivity extends I18nActivity {
 
                     TextView now = sheetHalfBtn(L("立即归档", "Archive now"), true);
                     now.setOnClickListener(v -> {
+                        chosen[0] = true;
+                        UsageArchive.setAutoEnabled(this, true);
+                        UsageArchive.markAutoCycleStart(this);
                         dlg.dismiss();
                         archiveRunning = true;
                         refreshAllKeepPosition();
@@ -639,6 +645,12 @@ public class StorageActivity extends I18nActivity {
                     rlp.topMargin = ui.dp(12);
                     list.addView(btnRow, rlp);
                 });
+        // 返回键/点空白/下滑关闭弹窗：没有选择 → 不开启，把开关恢复为关闭
+        d0.setOnDismissListener(d -> {
+            if (!chosen[0]) {
+                refreshAllKeepPosition();
+            }
+        });
     }
 
     private void showArchiveDaysSheet(int curDays) {

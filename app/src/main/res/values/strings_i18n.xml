@@ -4217,4 +4217,6 @@
     <string name="i18n_4214" formatted="false">"归档未完成："</string>
     <string name="i18n_4215" formatted="false">"• 「用量日志按时间归档」新增「自动归档间隔」设置（必须大于保留天数，最多 730 天）：到间隔才检查一次，未到间隔不再扫描，也不再按每天 3 次检查"</string>
     <string name="i18n_4216" formatted="false">"• 打开自动归档开关时会询问是否立即归档一次：选立即归档（无旧数据时仅记录周期起点、不重启网关）或暂不归档（同样从今天开始计时）；「上次自动归档」只记录真正的自动归档，手动归档不影响自动周期"</string>
+    <string name="i18n_4217" formatted="false">"开启自动归档？"</string>
+    <string name="i18n_4218" formatted="false">"• 修复「存储与缓存」开启自动归档时按返回键关闭询问弹窗、自动归档开关却仍开着：现在只有选择「立即归档」或「暂不归档」后才真正开启；返回键/点空白/下滑关闭弹窗视为取消，自动归档保持关闭"</string>
 </resources>

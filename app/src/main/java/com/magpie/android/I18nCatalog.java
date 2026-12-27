@@ -4298,6 +4298,8 @@ final class I18nCatalog {
         m.put("归档未完成：", R.string.i18n_4214);
         m.put("• 「用量日志按时间归档」新增「自动归档间隔」设置（必须大于保留天数，最多 730 天）：到间隔才检查一次，未到间隔不再扫描，也不再按每天 3 次检查", R.string.i18n_4215);
         m.put("• 打开自动归档开关时会询问是否立即归档一次：选立即归档（无旧数据时仅记录周期起点、不重启网关）或暂不归档（同样从今天开始计时）；「上次自动归档」只记录真正的自动归档，手动归档不影响自动周期", R.string.i18n_4216);
+        m.put("开启自动归档？", R.string.i18n_4217);
+        m.put("• 修复「存储与缓存」开启自动归档时按返回键关闭询问弹窗、自动归档开关却仍开着：现在只有选择「立即归档」或「暂不归档」后才真正开启；返回键/点空白/下滑关闭弹窗视为取消，自动归档保持关闭", R.string.i18n_4218);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -8585,6 +8587,8 @@ final class I18nCatalog {
         m.put("归档未完成：", "Archive failed: ");
         m.put("• 「用量日志按时间归档」新增「自动归档间隔」设置（必须大于保留天数，最多 730 天）：到间隔才检查一次，未到间隔不再扫描，也不再按每天 3 次检查", "• Time-based usage archiving gains an Auto-archive interval setting (must exceed retention, max 730 days): checks only when due; no scans before the interval and no 3-times-a-day limit");
         m.put("• 打开自动归档开关时会询问是否立即归档一次：选立即归档（无旧数据时仅记录周期起点、不重启网关）或暂不归档（同样从今天开始计时）；「上次自动归档」只记录真正的自动归档，手动归档不影响自动周期", "• Enabling auto archiving now asks whether to archive once immediately (with no old data, only sets the cycle start without restarting the gateway) or not now (also starts timing today); Last auto archive only records real auto archives, manual ones do not affect the auto cycle");
+        m.put("开启自动归档？", "Enable auto archiving?");
+        m.put("• 修复「存储与缓存」开启自动归档时按返回键关闭询问弹窗、自动归档开关却仍开着：现在只有选择「立即归档」或「暂不归档」后才真正开启；返回键/点空白/下滑关闭弹窗视为取消，自动归档保持关闭", "• Fixed auto-archive staying on after dismissing the enable prompt with Back: auto archiving now turns on only after choosing \"Archive now\" or \"Not now\"; Back/outside tap/swipe down cancels and keeps it off");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");
