@@ -400,16 +400,6 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
             LaunchQueue.enqueue(this, () -> FeatureNudge.maybeShow(this), 5200);
             LaunchQueue.enqueue(this, launchAutoCheck, 4000);
             LaunchQueue.enqueue(this, launchShellCheck, 6000);
-            // 签到站自动执行：启动后检查一遍，缺什么补什么（仅在「自动」模式）
-            try {
-                uiHandler.postDelayed(new Runnable() {
-                    @Override
-                    public void run() {
-                        WbAuto.onLaunch(NativeHome.this);
-                    }
-                }, 6000);
-            } catch (Throwable ignored) {
-            }
         }
 
         // 若这次重建来自切主题：新内容从透明淡入，把重建卡顿藏成一次渐变
@@ -835,12 +825,8 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
         } else if (gatewayReady) {
             p.refresh(false); // 切 Tab 走 TTL（30s 内不重复拉）
         }
-        // 自动模式：回前台补一次检查（30 分钟内不重复）
+        // 签到站已下线：回前台不再做自动执行
         if (!dashboard) {
-            try {
-                WbAuto.onResume(this);
-            } catch (Throwable ignored) {
-            }
             // 隔了很久才回来：探一次网关，判断是否被冻结/被杀
             try {
                 RunHealth.onForeground(this);

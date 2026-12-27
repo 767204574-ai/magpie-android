@@ -4221,4 +4221,8 @@
     <string name="i18n_4218" formatted="false">"• 修复「存储与缓存」开启自动归档时按返回键关闭询问弹窗、自动归档开关却仍开着：现在只有选择「立即归档」或「暂不归档」后才真正开启；返回键/点空白/下滑关闭弹窗视为取消，自动归档保持关闭"</string>
     <string name="i18n_4219" formatted="false">"• 修复没有超过保留天数的旧记录时「立即归档」仍会短暂停止并重启网关的问题：现在先只读检查，无旧数据直接返回（仍记一次自动归档时间），不动网关"</string>
     <string name="i18n_4220" formatted="false">"• 修复「用量日志按时间归档」切换保留天数后「本次预计归档」不刷新（仍显示旧值）的问题：改天数后自动重新扫描并保持滚动位置"</string>
+    <string name="i18n_4221" formatted="false">"签到站功能暂时下线"</string>
+    <string name="i18n_4222" formatted="false">"由于风控问题，签到站功能暂时下线。\\n\\n可去插件市场搜索「猫猫旅行」「签到」等关键词，下载对应插件。"</string>
+    <string name="i18n_4223" formatted="false">"去插件市场"</string>
+    <string name="i18n_4224" formatted="false">"• 软件内「签到站」功能下线（保留「签到站」按钮）：点击弹窗提示由于风控问题暂时下线，可去插件市场搜索「猫猫旅行」「签到」等关键词下载对应插件"</string>
 </resources>

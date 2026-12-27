@@ -544,6 +544,14 @@ final class NativePageAccounts extends NativePage {
         });
     }
 
+    /** 签到站已下线：保留按钮，点击弹窗提示，并可去插件市场搜索相关插件。 */
+    private void showCheckinStationOffline() {
+        PopDialogs.centerCard(host, ui, "签到站功能暂时下线", null,
+                "由于风控问题，签到站功能暂时下线。\n\n可去插件市场搜索「猫猫旅行」「签到」等关键词，下载对应插件。",
+                "知道了", null, null, "去插件市场",
+                () -> host.openWebViewFor("plugins"));
+    }
+
     /** 账号页「小眼睛」：切换账号名打码，并提示「账号已打码」。 */
     private void toggleAccountMask() {
         boolean now = !Prefs.accountsMasked(host);
@@ -565,7 +573,7 @@ final class NativePageAccounts extends NativePage {
             QuotaAgg.Total tot = QuotaAgg.total(accounts);
             boolean anyOn = checkinState != null && anyCheckinOn(checkinState);
             return PolishedViews.accountSummary(ui, accounts, providers, tot.value, tot.note, anyOn,
-                    () -> WbCenter.show(host, ui), this::showCheckinSheet, this::toggleAccountMask);
+                    this::showCheckinStationOffline, this::showCheckinSheet, this::toggleAccountMask);
         }
         // 宽度必须和下面的供应商卡一致（用户实测「上宽下小不好看」）。
         //
@@ -626,7 +634,7 @@ final class NativePageAccounts extends NativePage {
         // 「签到站」入口：塞在这一行原有的空白里，不新增行、不改变卡片高度。
         TextView wbEntry = ui.text("签到站 ›", Ui.SP_BODY, M3.PRIMARY, true);
         wbEntry.setPadding(ui.dp(8), ui.dp(2), ui.dp(12), ui.dp(2));
-        wbEntry.setOnClickListener(v -> WbCenter.show(host, ui));
+        wbEntry.setOnClickListener(v -> showCheckinStationOffline());
         bar.addView(wbEntry);
 
         bar.addView(ui.text("设置 ›", Ui.SP_BODY, M3.PRIMARY, false));
