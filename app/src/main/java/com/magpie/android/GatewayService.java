@@ -993,7 +993,7 @@ public class GatewayService extends Service {
     /** Waits for the gateway to answer, then for it to go away. */
     private void watch(Context ctx, Process p, String host, int gwPort, int webPort) {
         for (int i = 0; i < 400 && p.isAlive(); i++) {
-            if (portOpen(Prefs.browserHost(ctx), webPort)) {
+            if (portOpen(Prefs.browserHost(ctx), webPort) || portOpen(Prefs.browserHost(ctx), gwPort)) {
                 synchronized (LOCK) {
                     ready = true;
                 }
@@ -3379,13 +3379,18 @@ public class GatewayService extends Service {
         return ST_DOWN;
     }
 
-    /** 网关是否真的在服务：ready 标记，或网页端口本机可连。 */
+    /** 网关是否真的在服务：ready 标记，网页端口或网关端口任一本机可连，或 HTTP 探活通过。 */
     private boolean isServing() {
         if (ready) {
             return true;
         }
         try {
-            return portOpen(Prefs.browserHost(this), webPort(this));
+            String h = Prefs.browserHost(this);
+            if (portOpen(h, webPort(this)) || portOpen(h, gatewayPort(this))) {
+                return true;
+            }
+            // 端口探测都失败时再 HTTP 探活兜底（服务/端口异常时的自愈）
+            return gatewayHttpState(this, webPort(this)) == GW_PROBE_OK;
         } catch (Exception e) {
             return false;
         }
