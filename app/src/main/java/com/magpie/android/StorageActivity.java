@@ -73,6 +73,7 @@ public class StorageActivity extends I18nActivity {
     private long usageTotal, usageClean, maskTotal, maskClean;
     private UsageArchive.Info archInfo;
     private boolean archiveRunning;
+    private int pendingScrollY = -1;
     private TextView histSummaryTv;
     private TextView histBtnTv;
     private LinearLayout histBtnBox;
@@ -315,6 +316,15 @@ public class StorageActivity extends I18nActivity {
         content.addView(buildKernelCard());
         content.addView(buildTreeCard());
         updateSummaryViews();
+        if (pendingScrollY >= 0) {
+            final int y = pendingScrollY;
+            pendingScrollY = -1;
+            content.post(() -> {
+                if (content.getParent() instanceof ScrollView) {
+                    ((ScrollView) content.getParent()).scrollTo(0, y);
+                }
+            });
+        }
     }
 
     private LinearLayout buildOverviewCard() {
@@ -454,7 +464,7 @@ public class StorageActivity extends I18nActivity {
                 if (archiveRunning) return;
                 if (v > 0) {
                     UsageArchive.setKeepDays(this, v);
-                    refreshAllKeepPosition();
+                    rescanKeepPosition();
                 } else {
                     showArchiveDaysSheet(kd);
                 }
@@ -676,7 +686,7 @@ public class StorageActivity extends I18nActivity {
                             UsageArchive.setKeepDays(this, v);
                         } catch (Exception ignored) {
                         }
-                        refreshAllKeepPosition();
+                        rescanKeepPosition();
                     }));
                 });
     }
@@ -1506,6 +1516,13 @@ public class StorageActivity extends I18nActivity {
             }
         }
         return c;
+    }
+
+    /** 保留天数变了：重新扫描（更新「本次预计归档」等数据）并保持滚动位置。 */
+    private void rescanKeepPosition() {
+        View sc = (View) content.getParent();
+        pendingScrollY = sc instanceof ScrollView ? ((ScrollView) sc).getScrollY() : -1;
+        scanAndRender();
     }
 
     private void refreshAllKeepPosition() {

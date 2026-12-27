@@ -4301,6 +4301,7 @@ final class I18nCatalog {
         m.put("开启自动归档？", R.string.i18n_4217);
         m.put("• 修复「存储与缓存」开启自动归档时按返回键关闭询问弹窗、自动归档开关却仍开着：现在只有选择「立即归档」或「暂不归档」后才真正开启；返回键/点空白/下滑关闭弹窗视为取消，自动归档保持关闭", R.string.i18n_4218);
         m.put("• 修复没有超过保留天数的旧记录时「立即归档」仍会短暂停止并重启网关的问题：现在先只读检查，无旧数据直接返回（仍记一次自动归档时间），不动网关", R.string.i18n_4219);
+        m.put("• 修复「用量日志按时间归档」切换保留天数后「本次预计归档」不刷新（仍显示旧值）的问题：改天数后自动重新扫描并保持滚动位置", R.string.i18n_4220);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -8591,6 +8592,7 @@ final class I18nCatalog {
         m.put("开启自动归档？", "Enable auto archiving?");
         m.put("• 修复「存储与缓存」开启自动归档时按返回键关闭询问弹窗、自动归档开关却仍开着：现在只有选择「立即归档」或「暂不归档」后才真正开启；返回键/点空白/下滑关闭弹窗视为取消，自动归档保持关闭", "• Fixed auto-archive staying on after dismissing the enable prompt with Back: auto archiving now turns on only after choosing \"Archive now\" or \"Not now\"; Back/outside tap/swipe down cancels and keeps it off");
         m.put("• 修复没有超过保留天数的旧记录时「立即归档」仍会短暂停止并重启网关的问题：现在先只读检查，无旧数据直接返回（仍记一次自动归档时间），不动网关", "• Fixed \"Archive now\" briefly stopping and restarting the gateway even when there are no records older than retention: it now checks read-only first and returns immediately without touching the gateway (still records the auto-archive time)");
+        m.put("• 修复「用量日志按时间归档」切换保留天数后「本次预计归档」不刷新（仍显示旧值）的问题：改天数后自动重新扫描并保持滚动位置", "• Fixed the archive card not refreshing \"Estimated to archive\" after changing retention days (showed stale value); it now rescans and keeps the scroll position");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");

@@ -4220,4 +4220,5 @@
     <string name="i18n_4217" formatted="false">"Enable auto archiving?"</string>
     <string name="i18n_4218" formatted="false">"• Fixed auto-archive staying on after dismissing the enable prompt with Back: auto archiving now turns on only after choosing \"Archive now\" or \"Not now\"; Back/outside tap/swipe down cancels and keeps it off"</string>
     <string name="i18n_4219" formatted="false">"• Fixed \"Archive now\" briefly stopping and restarting the gateway even when there are no records older than retention: it now checks read-only first and returns immediately without touching the gateway (still records the auto-archive time)"</string>
+    <string name="i18n_4220" formatted="false">"• Fixed the archive card not refreshing \"Estimated to archive\" after changing retention days (showed stale value); it now rescans and keeps the scroll position"</string>
 </resources>
