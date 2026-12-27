@@ -2143,9 +2143,14 @@ final class ModelPingCard {
             }
             JSONArray acc = o.optJSONArray("accounts");
             if (acc == null || acc.length() == 0) {
+                // 内核 /api/served/check 只对「有账号」的来源可测（servedCheckable：p.Account==nil
+                // 的 key 型来源 accounts 恒为空）。本机模式回退到走网关的真实请求（与流式探测同路）。
+                if (!Prefs.dashboardActive(host)) {
+                    return doPing(ref, "hi", 8, false, null);
+                }
                 r.ok = false;
                 r.tone = 2;
-                r.err = "没有可测试的账号（该来源可能不支持连通测试）";
+                r.err = "该来源没有可逐个测试的账号（key 型来源不支持逐账号连通测试）";
                 return r;
             }
             int okN = 0;

@@ -4206,6 +4206,7 @@ final class I18nCatalog {
         m.put("• 底部沉浸：installDialogInsets 不再把 inset=0 当无效回退资源值（并计入 IME）、SheetPanel 底部弹层改全屏窗口+内层 scrim 布局贴底", R.string.i18n_4125);
         m.put("并连同浏览器 UA 一起写回给插件。", R.string.i18n_4126);
         m.put("• 英文审计第二批：看板模式 AI 提示词改英文版；插件详情页请求按当前语言（en/zh-CN）；补 WebLogin 域名提示缺词；修 120 words、in person 等错译并清掉英文文案的 35 处零宽空格", R.string.i18n_4127);
+        m.put("• 修复 key 型供应商（如 rely）「模型连通性测试」报“没有可测试的账号”：/api/served/check 仅支持有账号的来源，accounts 为空时自动回退到走网关的真实请求测连通", R.string.i18n_4128);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -8401,6 +8402,7 @@ final class I18nCatalog {
         m.put("• 底部沉浸：installDialogInsets 不再把 inset=0 当无效回退资源值（并计入 IME）、SheetPanel 底部弹层改全屏窗口+内层 scrim 布局贴底", "• Bottom immersion: installDialogInsets no longer treats inset=0 as invalid (and accounts for IME); SheetPanel now uses a full-screen window with an inner scrim and an in-layout bottom sheet");
         m.put("并连同浏览器 UA 一起写回给插件。", "It is also written back to the plugin together with the browser UA.");
         m.put("• 英文审计第二批：看板模式 AI 提示词改英文版；插件详情页请求按当前语言（en/zh-CN）；补 WebLogin 域名提示缺词；修 120 words、in person 等错译并清掉英文文案的 35 处零宽空格", "• English audit batch 2: Dashboard AI prompt now has an English version; plugin detail page request uses the current language (en/zh-CN); added missing WebLogin domain hint words; fixed mistranslations such as \"120 words\" and \"in person\", and removed 35 zero-width spaces from English strings");
+        m.put("• 修复 key 型供应商（如 rely）「模型连通性测试」报“没有可测试的账号”：/api/served/check 仅支持有账号的来源，accounts 为空时自动回退到走网关的真实请求测连通", "• Fixed \"no testable account\" in the model connectivity test for key-based providers (e.g. rely): /api/served/check only supports account-based sources; when accounts is empty, it now falls back to a real request through the gateway");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");

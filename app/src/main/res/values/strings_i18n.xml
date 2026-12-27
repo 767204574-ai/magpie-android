@@ -4128,4 +4128,5 @@
     <string name="i18n_4125" formatted="false">"• 底部沉浸：installDialogInsets 不再把 inset=0 当无效回退资源值（并计入 IME）、SheetPanel 底部弹层改全屏窗口+内层 scrim 布局贴底"</string>
     <string name="i18n_4126" formatted="false">"并连同浏览器 UA 一起写回给插件。"</string>
     <string name="i18n_4127" formatted="false">"• 英文审计第二批：看板模式 AI 提示词改英文版；插件详情页请求按当前语言（en/zh-CN）；补 WebLogin 域名提示缺词；修 120 words、in person 等错译并清掉英文文案的 35 处零宽空格"</string>
+    <string name="i18n_4128" formatted="false">"• 修复 key 型供应商（如 rely）「模型连通性测试」报“没有可测试的账号”：/api/served/check 仅支持有账号的来源，accounts 为空时自动回退到走网关的真实请求测连通"</string>
 </resources>
