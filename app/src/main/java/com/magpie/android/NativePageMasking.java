@@ -527,6 +527,7 @@ final class NativePageMasking extends NativePage {
                                 refresh(true);
                             } else {
                                 host.toastPublic("保存失败：" + err);
+                                refresh(true);   // rebuild the switch so it is not left disabled forever
                             }
                         });
                     });

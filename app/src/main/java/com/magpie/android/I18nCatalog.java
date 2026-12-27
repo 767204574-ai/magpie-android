@@ -4316,6 +4316,9 @@ final class I18nCatalog {
         m.put("• 数据安全：生成的图片/视频不再列入缓存清理清单；归档和用量清理改用可恢复的事务文件并确认网关已停写；备份读取失败不再当成功；系统备份还原失败会完整回滚；同名文件导入不再清空原文件", R.string.i18n_4232);
         m.put("• 修复固定暗色主题（仪器/墨）菜单文字与浅色背景不匹配、脱敏 30 天趋势图截断和纯货币余额误标为总积分的问题", R.string.i18n_4233);
         m.put("• 修复部分英文拼接词（存储缓存、账号打码、归档提示、数量单复数等）与设置内英文搜索", R.string.i18n_4234);
+        m.put("• 用量筛选现在同时作用于「最近请求」明细，不会再显示别的供应商/模型；脱敏总开关保存失败后控件也能重新操作", R.string.i18n_4235);
+        m.put("• ZIP 恢复纳入维护互斥，系统备份还原同时确认网关与网页端口都释放才继续；归档未完成事务在网关启动前自动恢复", R.string.i18n_4236);
+        m.put("• 修复回到前台后仍显示「启动中」不重新探测、固定暗色主题文字对比和纯货币余额标签等审查遗留问题", R.string.i18n_4237);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -8621,6 +8624,9 @@ final class I18nCatalog {
         m.put("• 数据安全：生成的图片/视频不再列入缓存清理清单；归档和用量清理改用可恢复的事务文件并确认网关已停写；备份读取失败不再当成功；系统备份还原失败会完整回滚；同名文件导入不再清空原文件", "• Data safety: generated images/videos are no longer offered in cache cleanup; archiving and usage cleanup use recoverable transaction files after confirming the gateway stopped writing; a backup read failure is no longer reported as success; system backup restore rolls back fully; same-name import no longer clears the original");
         m.put("• 修复固定暗色主题（仪器/墨）菜单文字与浅色背景不匹配、脱敏 30 天趋势图截断和纯货币余额误标为总积分的问题", "• Fixed menu text on light backgrounds for the fixed-dark Instrument/Ink themes, the truncated 30-day masking trend chart, and currency-only balances labelled as total credits");
         m.put("• 修复部分英文拼接词（存储缓存、账号打码、归档提示、数量单复数等）与设置内英文搜索", "• Fixed several broken English concatenations (storage/cache, account masking, archive prompts, counts) and English search in Settings");
+        m.put("• 用量筛选现在同时作用于「最近请求」明细，不会再显示别的供应商/模型；脱敏总开关保存失败后控件也能重新操作", "• Usage filters now also apply to the Recent requests list, so rows from other providers or models are no longer shown; the masking master switch can be used again after a save failure");
+        m.put("• ZIP 恢复纳入维护互斥，系统备份还原同时确认网关与网页端口都释放才继续；归档未完成事务在网关启动前自动恢复", "• ZIP restore now uses the maintenance lease; system backup restore confirms both gateway and web ports are released before continuing; an unfinished archive transaction is recovered before the gateway starts");
+        m.put("• 修复回到前台后仍显示「启动中」不重新探测、固定暗色主题文字对比和纯货币余额标签等审查遗留问题", "• Fixed more review items: the foreground header no longer stays on “Starting…” without rechecking, fixed-dark theme text contrast, and the currency-only balance label");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");

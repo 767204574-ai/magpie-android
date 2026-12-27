@@ -4235,4 +4235,7 @@
     <string name="i18n_4232" formatted="false">"• Data safety: generated images/videos are no longer offered in cache cleanup; archiving and usage cleanup use recoverable transaction files after confirming the gateway stopped writing; a backup read failure is no longer reported as success; system backup restore rolls back fully; same-name import no longer clears the original"</string>
     <string name="i18n_4233" formatted="false">"• Fixed menu text on light backgrounds for the fixed-dark Instrument/Ink themes, the truncated 30-day masking trend chart, and currency-only balances labelled as total credits"</string>
     <string name="i18n_4234" formatted="false">"• Fixed several broken English concatenations (storage/cache, account masking, archive prompts, counts) and English search in Settings"</string>
+    <string name="i18n_4235" formatted="false">"• Usage filters now also apply to the Recent requests list, so rows from other providers or models are no longer shown; the masking master switch can be used again after a save failure"</string>
+    <string name="i18n_4236" formatted="false">"• ZIP restore now uses the maintenance lease; system backup restore confirms both gateway and web ports are released before continuing; an unfinished archive transaction is recovered before the gateway starts"</string>
+    <string name="i18n_4237" formatted="false">"• Fixed more review items: the foreground header no longer stays on “Starting…” without rechecking, fixed-dark theme text contrast, and the currency-only balance label"</string>
 </resources>

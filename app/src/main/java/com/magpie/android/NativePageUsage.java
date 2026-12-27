@@ -231,7 +231,9 @@ final class NativePageUsage extends NativePage {
         } else {
             u = baseJson;
         }
-        MagpieApi.Result req = MagpieApi.requests(host, p, 5, hasCache ? 9000 : MagpieApi.READ_MS);
+        MagpieApi.Result req = filtered
+                ? MagpieApi.requestsFiltered(host, p, providerFilter, modelFilter, 5, hasCache ? 9000 : MagpieApi.READ_MS)
+                : MagpieApi.requests(host, p, 5, hasCache ? 9000 : MagpieApi.READ_MS);
         final JSONObject r = req.ok() ? req.json() : null;
         final String reqWhy = req.ok() ? null : req.why();
 

@@ -264,6 +264,17 @@ final class MagpieApi {
                 CONNECT_MS, readMs);
     }
 
+    /** Filtered recent-request rows (same provider/model parameters as usageFiltered). */
+    static Result requestsFiltered(Context ctx, String period, String provider, String model,
+                                  int limit, int readMs) {
+        StringBuilder q = new StringBuilder("/api/usage/requests?period=");
+        q.append(android.net.Uri.encode(period));
+        if (provider != null && !provider.isEmpty()) q.append("&provider=").append(android.net.Uri.encode(provider));
+        if (model != null && !model.isEmpty()) q.append("&model=").append(android.net.Uri.encode(model));
+        q.append("&limit=").append(limit);
+        return get(ctx, q.toString(), CONNECT_MS, readMs);
+    }
+
     /**
      * 按供应商/模型筛选的用量聚合：走 {@code /api/usage/requests}（limit=1，只取顶层聚合，不含明细行）。
      *

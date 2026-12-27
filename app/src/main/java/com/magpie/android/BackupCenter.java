@@ -259,6 +259,12 @@ final class BackupCenter {
      * @return 恢复了多少个文件
      */
     static int restore(Context ctx, InputStream zip) throws IOException {
+        try (GatewayMaintenance lease = GatewayMaintenance.open(ctx, true)) {
+            return restoreBody(ctx, zip);
+        }
+    }
+
+    private static int restoreBody(Context ctx, InputStream zip) throws IOException {
         File data = dataDir(ctx);
         if (!data.isDirectory() && !data.mkdirs()) {
             throw new IOException("数据目录不可写：" + data);
@@ -621,10 +627,11 @@ final class BackupCenter {
                 // ① 停网关（和 restore 一样的理由）
                 GatewayService.stop(act);
                 int gw = GatewayService.gatewayPort(act);
-                boolean freed = !GatewayService.portBusy(gw);
+                int wp = GatewayService.webPort(act);
+                boolean freed = !GatewayService.portBusy(gw) && !GatewayService.portBusy(wp);
                 for (int i = 0; i < 40 && !freed; i++) {
                     sleep(150);
-                    freed = !GatewayService.portBusy(gw);
+                    freed = !GatewayService.portBusy(gw) && !GatewayService.portBusy(wp);
                 }
                 if (!freed) {
                     // 端口还在被占：此刻写文件会被 magpie 缓存里的旧值覆盖回去，
