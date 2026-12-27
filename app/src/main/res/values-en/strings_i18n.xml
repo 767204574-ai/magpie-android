@@ -4293,4 +4293,6 @@
     <string name="i18n_4290" formatted="false">"• New launcher icon: sticker-style outline cartoon magpie (plump body, orange beak and clean long tail); replaced adaptive background/foreground and legacy icons"</string>
     <string name="i18n_4291" formatted="false">"• Local dev versioning enabled: local builds use 1.8.542-dev.N with a dev-aware versionCode that installs over previous builds without bumping release numbers"</string>
     <string name="i18n_4292" formatted="false">"• Updated status bar and notification icon: added a dedicated monochrome vector magpie silhouette so MIUI shows the new Magpie bird glyph instead of substituting an app-icon square"</string>
+    <string name="i18n_4293" formatted="false">"• Removed leftover unused legacy launcher bitmap ic_magpie_bird.png from APK resources"</string>
+    <string name="i18n_4294" formatted="false">"• Floating ball \"App icon\" now uses the new sticker magpie launcher icon (circle-cropped, no old bird vector or white disc); fallback icon for failed gallery loads also updated"</string>
 </resources>

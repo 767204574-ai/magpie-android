@@ -259,7 +259,7 @@ final class FloatingBall {
             try {
                 iv.setImageURI(Uri.parse(customPath));
             } catch (Exception e) {
-                iv.setImageResource(R.drawable.ic_magpie_mark);
+                iv.setImageResource(R.drawable.ic_launcher_legacy);
             }
         } else if (mode == Prefs.BALL_ICON_TRANSPARENT) {
             iv.setImageDrawable(null);
@@ -275,6 +275,22 @@ final class FloatingBall {
             int pad = Math.round(ctx.getResources().getDisplayMetrics().density
                     * sizeDp * 0.12f);
             iv.setPadding(pad, pad, pad, pad);
+        }
+        if (!customLike && mode != Prefs.BALL_ICON_TRANSPARENT) {
+            // 「自身图标」（含未设相册图的半透明）：直接用新桌面图标，圆形裁切铺满，不带旧白底
+            bg.setColor(Color.TRANSPARENT);
+            iv.setBackground(bg);
+            iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            iv.setClipToOutline(true);
+            iv.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                @Override
+                public void getOutline(View v, android.graphics.Outline o) {
+                    o.setOval(0, 0, v.getWidth(), v.getHeight());
+                }
+            });
+            iv.clearColorFilter();
+            iv.setPadding(0, 0, 0, 0);
+            iv.setImageResource(R.drawable.ic_launcher_legacy);
         }
         if (semi) {
             iv.setAlpha(0.72f);

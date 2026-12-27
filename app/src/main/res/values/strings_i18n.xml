@@ -4293,4 +4293,6 @@
     <string name="i18n_4290" formatted="false">"• 桌面图标换新：采用「白边贴纸 · 描边萌鹊」卡通设计（圆胖小喜鹊配橙色小嘴和干净长尾巴），替换自适应图标背景/前景与旧版圆角图标"</string>
     <string name="i18n_4291" formatted="false">"• 版本号规则启用本地 -dev.N：本地测试用 1.8.542-dev.N 不占用正式号，versionCode 带 dev 序号可正常覆盖安装"</string>
     <string name="i18n_4292" formatted="false">"• 状态栏与通知图标换新：新增专用纯色鹊形剪影矢量小图标，替换原先被 MIUI 替换成应用图标方块的系统下载箭头，运行通知、保活提醒与静默通知统一显示新喜鹊标志"</string>
+    <string name="i18n_4293" formatted="false">"• 清理安装包内残留的旧版白底黑鸟位图 ic_magpie_bird.png（全仓零引用的历史死资源，已不再被打入 APK）"</string>
+    <string name="i18n_4294" formatted="false">"• 悬浮球「自身图标」改用新的 10 号白边贴纸萌鹊桌面图标（圆形裁切铺满，不再显示旧鸟矢量与白圆底）；相册图片加载失败时的兜底图标同步更新"</string>
 </resources>
