@@ -166,6 +166,8 @@
     <string name="shell_go_settings">去开启</string>
     <string name="shell_update_auto_found">发现新版本 %1$s，是否现在下载安装？</string>
     <string name="settings_shell_update">App 更新</string>
+    <string name="settings_web_snapshot">进入后台先显示上次画面</string>
+    <string name="settings_web_snapshot_hint">用上一次打开控制后台的画面做本地快照（只存 App 私有目录）：进入时先显示，等新内容加载好再切换；关闭后每次直接加载</string>
     <string name="settings_shell_auto_check">自动检查更新</string>
     <string name="settings_shell_auto_check_hint">每天检查一次，有新版本弹提醒；关闭后只在手动检查时才提示</string>
     <string name="settings_shell_mirror">下载镜像</string>

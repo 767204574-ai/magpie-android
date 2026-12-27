@@ -148,6 +148,12 @@ public class SettingsActivity extends I18nActivity {
             finish();
         });
 
+        // 进入控制后台先显示上次画面（本地快照）
+        Switch snapshotSwitch = findViewById(R.id.web_snapshot_switch);
+        snapshotSwitch.setChecked(Prefs.webSnapshotEnabled(this));
+        snapshotSwitch.setOnCheckedChangeListener((button, checked) ->
+                Prefs.setWebSnapshotEnabled(SettingsActivity.this, checked));
+
         // App 自更新：自动检查开关 + 下载镜像选择 + 蓝奏云入口
         shellAutoCheck = findViewById(R.id.shell_auto_check);
         shellAutoCheck.setChecked(Prefs.shellAutoCheck(this));

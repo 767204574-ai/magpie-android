@@ -4133,4 +4133,5 @@
     <string name="i18n_4130" formatted="false">"• New account-masking eye next to “Check-in center” on the Accounts page: tap to mask account names on the page with a “Accounts masked” toast (tap again to unmask)"</string>
     <string name="i18n_4131" formatted="false">"• The account-masking eye moved to the far left (where 签到站 was), borderless bare eye; when masked it becomes a slashed eye-off icon; 签到站 moved to the middle"</string>
     <string name="i18n_4132" formatted="false">"• Fixed the notification stuck on \"Magpie 正在启动网关…\" for some users: isServing/watch only checked the web port 3430, so if 3430 was not listening while gateway 3425 was usable it stayed in starting; now either port reachable or an HTTP probe passes counts as serving"</string>
+    <string name="i18n_4133" formatted="false">"• The control panel now shows the last screen first (a local snapshot) and switches once the new content is ready, so it opens faster; can be turned off in App settings"</string>
 </resources>

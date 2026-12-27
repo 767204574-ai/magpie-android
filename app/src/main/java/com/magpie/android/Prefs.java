@@ -315,6 +315,15 @@ public final class Prefs {
         sp(ctx).edit().putBoolean("accounts_masked", on).apply();
     }
 
+    /** 进入控制后台先显示上次画面（本地快照），网页就绪后淡出。默认开。 */
+    public static boolean webSnapshotEnabled(Context ctx) {
+        return sp(ctx).getBoolean("web_snapshot_enabled", true);
+    }
+
+    public static void setWebSnapshotEnabled(Context ctx, boolean on) {
+        sp(ctx).edit().putBoolean("web_snapshot_enabled", on).apply();
+    }
+
     /** 上次发「设为无限制」提醒的时间（毫秒），控制提醒频率。 */
     public static final String FREEZE_NUDGE_AT = "freeze_nudge_at";
     /** 退到后台的时间（毫秒）：用它判断这次后台是不是长到会被冻结。 */

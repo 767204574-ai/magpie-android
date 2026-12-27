@@ -4133,4 +4133,5 @@
     <string name="i18n_4130" formatted="false">"• 账号页「签到站」旁新增账号打码小眼睛：点一下把账号页面的账号名打码，并提示「账号已打码」（再点「已取消账号打码」）"</string>
     <string name="i18n_4131" formatted="false">"• 账号页签到站旁的小眼睛挪到最左（原签到站位），无外框只一个眼睛；已打码时图标换成带斜杠的 eye-off；签到站移到中间"</string>
     <string name="i18n_4132" formatted="false">"• 修复部分用户通知卡在「Magpie 正在启动网关…」：isServing/watch 只认 web 端口 3430，若 3430 未监听但网关 3425 可用就一直判启动中；改为两个端口任一可连或 HTTP 探活通过即算服务中"</string>
+    <string name="i18n_4133" formatted="false">"• 进入控制后台时先显示上次打开的画面（本地快照），等新内容加载好自动切换，打开更快；在「App 设置」里可关闭"</string>
 </resources>
