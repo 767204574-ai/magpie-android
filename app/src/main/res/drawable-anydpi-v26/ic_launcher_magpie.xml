@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 自适应图标（API 26+）：暗夜极光底 + 白色喜鹊前景。启动器会加统一遮罩与尺寸，
-     和其他 App 图标一样大，不会再显大或喜鹊偏小。 -->
+<!-- 自适应图标（API 26+）：暗夜极光位图底 + 白色喜鹊位图前景（避免 MIUI 对 layer-list+vector 底图的错误平铺）。 -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@drawable/ic_launcher_background" />
-    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <background android:drawable="@drawable/ic_launcher_bg" />
+    <foreground android:drawable="@drawable/ic_launcher_fg" />
 </adaptive-icon>
