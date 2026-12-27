@@ -4279,4 +4279,7 @@
     <string name="i18n_4276" formatted="false">"• Output-speed Chinese labels now say Average output speed / Typical output speed instead of calling an average or median a peak"</string>
     <string name="i18n_4277" formatted="false">"• The Console failure page keeps a safe startup-error category and exit-code summary, View log reads the persistent log tail, and a tile stop clears the home page's stale-ready state"</string>
     <string name="i18n_4278" formatted="false">"• System backup restore and ZIP restore now share the maintenance lease; large-log cleanup estimates stream, the overview speed median counts histogram buckets directly; added more English translations"</string>
+    <string name="i18n_4279" formatted="false">"• Added the Privacy &amp; Security switches from the web UI to Masking Settings: preserve key shape, 11 personal-data category switches (SSN, passport, IBAN, birthday, MAC, serial, unified social credit code, home user, user/host, public IP, cloud buckets), case-insensitive and whole-word matching for masking words"</string>
+    <string name="i18n_4280" formatted="false">"• Added Custom Masking Rules to Masking Settings: add, edit and remove rules by prefix or regex via the kernel's dedicated validation endpoint; switch states roll back on save failure"</string>
+    <string name="i18n_4281" formatted="false">"• Masking Settings sheet is now capped at 88% of screen height with internal scrolling, keeping masking words and save status reachable with all the new switches"</string>
 </resources>

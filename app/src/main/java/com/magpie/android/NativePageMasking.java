@@ -1726,6 +1726,7 @@ final class NativePageMasking extends NativePage {
         root.setBackground(bg);
         root.setPadding(ui.dp(16), ui.dp(16), ui.dp(16),
                 ui.dp(16) + MainActivity.barHeightOf(host, "navigation_bar_height"));
+        final int sheetMaxH = (int) (Ui.windowHeightPx(host) * 0.88f);
 
         root.addView(ui.text("脱敏设置", Ui.SP_SUBTITLE, M3.ON_SURFACE, true));
         TextView sub = ui.text("改完立刻保存到 magpie，下一个请求就生效", Ui.SP_BODY,
@@ -1747,9 +1748,9 @@ final class NativePageMasking extends NativePage {
         rowsScroll.addView(rows, new android.widget.ScrollView.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT,
                 android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        // weight=1f 让滚动区吃满限高后剩下的空间，底部状态提示始终可见。
         root.addView(rowsScroll, new LinearLayout.LayoutParams(
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         TextView status = ui.text("", Ui.SP_CAPTION, M3.ON_SURFACE_VARIANT, false);
         status.setPadding(ui.dp(4), ui.dp(8), 0, 0);
@@ -1765,10 +1766,15 @@ final class NativePageMasking extends NativePage {
         if (w != null) {
             w.setBackgroundDrawableResource(android.R.color.transparent);
             w.setGravity(Gravity.BOTTOM);
-            w.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            w.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, sheetMaxH);
         }
         dlg.show();
+        android.view.Window sw = dlg.getWindow();
+        if (sw != null) {
+            sw.setBackgroundDrawableResource(android.R.color.transparent);
+            sw.setGravity(Gravity.BOTTOM);
+            sw.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, sheetMaxH);
+        }
 
         host.bg(() -> {
             MagpieApi.Result st = MagpieApi.stateLast(host);
@@ -1794,17 +1800,68 @@ final class NativePageMasking extends NativePage {
     /** 设置面板内容：两个开关行 + 脱敏词列表 + 新增输入。 */
     private void drawMaskSettings(android.app.Dialog dlg, LinearLayout rows,
                                   TextView status, JSONObject settings) {
-        // ---- 开关行：主开关 ----
-        rows.addView(toggleRow("密钥脱敏",
-                "API Key、私钥、Token 和密码以占位符发给厂商，回复里再还原",
-                NativeData.flag(settings, "redact"),
-                on -> saveMaskPrefs(settings, "redact", on, status)));
+        // ---- 密钥与个人信息基础开关 ----
+        rows.addView(saveToggleRow(L("密钥脱敏", "Mask secrets"),
+                L("API Key、私钥、Token 和密码以占位符发给厂商，回复里再还原",
+                        "API keys, private keys, tokens and passwords are sent to vendors as placeholders and restored in replies."),
+                NativeData.flag(settings, "redact"), settings, "redact", false, status));
 
-        // ---- 开关行：个人信息 ----
-        rows.addView(toggleRow("脱敏个人信息",
-                "邮箱、手机号、身份证号和银行卡号也一并脱敏",
-                NativeData.flag(settings, "redactPersonal"),
-                on -> saveMaskPrefs(settings, "redactPersonal", on, status)));
+        rows.addView(saveToggleRow(L("保留密钥格式", "Preserve key shape"),
+                L("密钥以同样格式的虚构密钥发出（sk_… 仍是 sk_…），而非占位符，回来时还原",
+                        "Keys are replaced by made-up keys of the same format (sk_… stays sk_…) instead of placeholders, and restored on return."),
+                settings.optBoolean("redactShape", true), settings, "redactShape", true, status));
+
+        rows.addView(saveToggleRow(L("脱敏个人信息", "Mask personal data"),
+                L("邮箱、手机号、身份证号和银行卡号也一并脱敏",
+                        "Also masks emails, phone numbers, ID numbers and bank card numbers."),
+                NativeData.flag(settings, "redactPersonal"), settings, "redactPersonal", false, status));
+
+        // ---- 个人信息类别：redactKinds（内核 redact.Categories 的 11 个 id）----
+        TextView catTitle = ui.text(L("个人信息类别", "Personal data categories"), Ui.SP_BODY_LG,
+                M3.ON_SURFACE, true);
+        catTitle.setPadding(ui.dp(4), ui.dp(8), 0, 0);
+        rows.addView(catTitle, ui.matchWrap(2));
+        TextView catHint = ui.text(L("「脱敏个人信息」开启时按这些类别生效；未改过的项使用默认值",
+                "Applied when \"Mask personal data\" is on; untouched items use defaults"),
+                Ui.SP_CAPTION, M3.ON_SURFACE_VARIANT, false);
+        catHint.setPadding(ui.dp(4), 0, 0, ui.dp(8));
+        rows.addView(catHint);
+        String[][] cats = {
+                {"ssn", L("美国社会安全号", "US Social Security number"),
+                        L("美国 SSN，只认实际会发放的号段", "US SSNs; only issued number ranges are matched")},
+                {"passport", L("护照号", "Passport number"),
+                        L("跟在 passport、护照或パスポート 后面的号码", "Numbers following passport, 护照 or パスポート")},
+                {"iban", L("IBAN", "IBAN"),
+                        L("IBAN 银行账号，按国家长度与校验位核对", "IBAN bank account numbers, checked by country length and checksum")},
+                {"birthday", L("生日", "Birthday"),
+                        L("跟在生日、出生、DOB、born 后面的日期；单独的日期不动",
+                                "Dates following 生日, 出生, DOB or born; standalone dates are untouched")},
+                {"mac", L("MAC 地址", "MAC address"),
+                        L("网卡的硬件地址", "Network interface hardware addresses")},
+                {"serial", L("序列号", "Serial number"),
+                        L("跟在 S/N、Serial、序列号 后面的编号", "Numbers following S/N, Serial or 序列号")},
+                {"uscc", L("统一社会信用代码", "Unified social credit code"),
+                        L("带标签且校验通过的 18 位代码", "Labeled 18-character codes that pass checksum")},
+                {"home", L("主目录里的用户名", "User name in home directories"),
+                        L("/Users/名字、/home/名字、C:\\Users\\名字 里的名字。默认关闭：Agent 每次请求都会带上所在目录",
+                                "Names in /Users/name, /home/name, C:\\Users\\name. Off by default: agents send working directories often")},
+                {"userhost", L("用户名和主机名", "User names and host names"),
+                        L("终端提示符或 ssh 命令里的 user@host，以及 hostname、user 这样的行",
+                                "user@host in shell prompts or ssh commands, and hostname / user lines")},
+                {"ip", L("公网 IP 地址", "Public IP addresses"),
+                        L("内网、本机和文档示例地址不动。默认关闭：日志和配置里到处都是",
+                                "Private, local and documentation addresses are kept. Off by default: common in logs and configs")},
+                {"bucket", L("云存储桶", "Cloud storage buckets"),
+                        L("s3://、gs://、oss://、cos:// 和存储链接里的桶名；桶内路径不动",
+                                "Bucket names in s3://, gs://, oss://, cos:// and storage URLs; paths inside buckets are untouched")},
+        };
+        org.json.JSONObject kinds = settings.optJSONObject("redactKinds");
+        for (String[] c : cats) {
+            boolean defOn = "ssn".equals(c[0]) || "passport".equals(c[0]) || "iban".equals(c[0])
+                    || "birthday".equals(c[0]) || "mac".equals(c[0]) || "serial".equals(c[0]);
+            boolean on = kinds != null && kinds.has(c[0]) ? kinds.optBoolean(c[0], defOn) : defOn;
+            rows.addView(saveKindToggleRow(c[1], c[2], on, settings, c[0], status));
+        }
 
         // ---- 脱敏词 ----
         LinearLayout wordsHead = ui.row();
@@ -1833,6 +1890,14 @@ final class NativePageMasking extends NativePage {
 
         LinearLayout wordList = ui.column();
         rows.addView(wordList);
+        rows.addView(saveToggleRow(L("脱敏词不区分大小写", "Case-insensitive masking words"),
+                L("不区分大小写：Nightjar 也匹配 NIGHTJAR 和 nightjar",
+                        "Case-insensitive: Nightjar also matches NIGHTJAR and nightjar"),
+                NativeData.flag(settings, "redactWordsAnyCase"), settings, "redactWordsAnyCase", false, status));
+        rows.addView(saveToggleRow(L("仅完整单词匹配", "Match whole words only"),
+                L("只匹配完整的词：ABC 匹配 ABC 和 'ABC'，不匹配 XABCD；123456 不匹配 0.123456",
+                        "Only matches whole words: ABC matches ABC and 'ABC', not XABCD; 123456 does not match 0.123456"),
+                NativeData.flag(settings, "redactWordsWhole"), settings, "redactWordsWhole", false, status));
         android.widget.EditText input = new android.widget.EditText(host);
         input.setSingleLine(true);
         input.setHint(I18n.t("输入一个词"));
@@ -1933,6 +1998,336 @@ final class NativePageMasking extends NativePage {
             redraw[0].run();
             return true;
         });
+
+        buildCustomRulesSection(rows, settings, status);
+    }
+
+    // ---------- 自定义脱敏规则（redactRules，专用 /api/settings/redact-rules）----------
+
+    private void buildCustomRulesSection(LinearLayout rows, JSONObject settings, TextView status) {
+        LinearLayout head = ui.row();
+        LinearLayout.LayoutParams hlp = ui.matchWrap(8);
+        hlp.topMargin = ui.dp(14);
+        head.setLayoutParams(hlp);
+        head.addView(ui.text(L("自定义脱敏规则", "Custom masking rules"), Ui.SP_BODY_LG, M3.ON_SURFACE, true));
+        rows.addView(head);
+        TextView hsub = ui.text(L("内置规则不认识的密钥（比如自建网关的前缀），按前缀或正则匹配。密钥脱敏开启时生效",
+                "For keys built-in rules do not recognize (e.g. custom gateway prefixes), matched by prefix or regex. Takes effect when secret masking is on"),
+                Ui.SP_CAPTION, M3.ON_SURFACE_VARIANT, false);
+        hsub.setPadding(ui.dp(4), 0, 0, ui.dp(8));
+        rows.addView(hsub);
+
+        android.widget.EditText kindIn = ruleInput(L("标签（默认 CUSTOM，如 API_KEY）", "Label (default CUSTOM, e.g. API_KEY)"));
+        kindIn.setText("API_KEY");
+        rows.addView(kindIn, ui.matchWrap(6));
+
+        final boolean[] isRegex = {false};
+        final TextView prefixTab = ui.text(L("前缀", "Prefix"), 12.5f, M3.ON_PRIMARY_CONTAINER, true);
+        final TextView regexTab = ui.text(L("正则", "Regex"), 12.5f, M3.ON_SURFACE_VARIANT, false);
+        prefixTab.setGravity(Gravity.CENTER);
+        regexTab.setGravity(Gravity.CENTER);
+        prefixTab.setBackground(ui.round(ui.col(M3.PRIMARY_CONTAINER), 8f));
+        regexTab.setBackground(ui.round(ui.col(M3.SURFACE_CONTAINER_HIGH), 8f));
+        LinearLayout tabs = ui.row();
+        tabs.addView(prefixTab, new LinearLayout.LayoutParams(ui.dp(80), ui.dp(32)));
+        LinearLayout.LayoutParams tp2 = new LinearLayout.LayoutParams(ui.dp(80), ui.dp(32));
+        tp2.leftMargin = ui.dp(8);
+        tabs.addView(regexTab, tp2);
+        tabs.setLayoutParams(ui.matchWrap(6));
+        rows.addView(tabs);
+
+        android.widget.EditText valIn = ruleInput(L("输入前缀（3–64 字符），如 oc_sk_", "Enter prefix (3–64 chars), e.g. oc_sk_"));
+        rows.addView(valIn, ui.matchWrap(6));
+
+        Runnable updateTabs = () -> {
+            prefixTab.setBackground(ui.round(ui.col(!isRegex[0] ? M3.PRIMARY_CONTAINER : M3.SURFACE_CONTAINER_HIGH), 8f));
+            prefixTab.setTextColor(ui.col(!isRegex[0] ? M3.ON_PRIMARY_CONTAINER : M3.ON_SURFACE_VARIANT));
+            regexTab.setBackground(ui.round(ui.col(isRegex[0] ? M3.PRIMARY_CONTAINER : M3.SURFACE_CONTAINER_HIGH), 8f));
+            regexTab.setTextColor(ui.col(isRegex[0] ? M3.ON_PRIMARY_CONTAINER : M3.ON_SURFACE_VARIANT));
+            valIn.setHint(I18n.t(isRegex[0]
+                    ? L("输入正则表达式", "Enter regular expression")
+                    : L("输入前缀（3–64 个字符），如 oc_sk_", "Enter prefix (3–64 chars), e.g. oc_sk_")));
+        };
+        prefixTab.setOnClickListener(v -> { isRegex[0] = false; updateTabs.run(); });
+        regexTab.setOnClickListener(v -> { isRegex[0] = true; updateTabs.run(); });
+        updateTabs.run();
+
+        LinearLayout btnRow = ui.row();
+        btnRow.setLayoutParams(ui.matchWrap(8));
+        TextView save = ui.text(L("添加", "Add"), 12.5f, M3.ON_PRIMARY, true);
+        save.setGravity(Gravity.CENTER);
+        save.setBackground(ui.round(ui.col(M3.PRIMARY), 10f));
+        save.setPadding(ui.dp(16), ui.dp(8), ui.dp(16), ui.dp(8));
+        save.setClickable(true);
+        btnRow.addView(save, new LinearLayout.LayoutParams(ui.dp(96), ui.dp(38)));
+        TextView cancelEdit = ui.text(L("取消编辑", "Cancel edit"), 12.5f, M3.ON_SURFACE_VARIANT, false);
+        cancelEdit.setGravity(Gravity.CENTER);
+        cancelEdit.setVisibility(android.view.View.GONE);
+        cancelEdit.setPadding(ui.dp(12), ui.dp(8), ui.dp(12), ui.dp(8));
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT, ui.dp(38));
+        clp.leftMargin = ui.dp(8);
+        btnRow.addView(cancelEdit, clp);
+        rows.addView(btnRow);
+
+        LinearLayout ruleList = ui.column();
+        rows.addView(ruleList);
+        final int[] editIdx = {-1};
+
+        Runnable resetForm = () -> {
+            editIdx[0] = -1;
+            valIn.setText("");
+            kindIn.setText("API_KEY");
+            isRegex[0] = false;
+            updateTabs.run();
+            cancelEdit.setVisibility(android.view.View.GONE);
+            save.setText(L("添加", "Add"));
+        };
+        cancelEdit.setOnClickListener(v -> resetForm.run());
+
+        Runnable[] renderRules = new Runnable[1];
+        renderRules[0] = () -> {
+            ruleList.removeAllViews();
+            org.json.JSONArray arr = settings.optJSONArray("redactRules");
+            if (arr == null || arr.length() == 0) {
+                TextView none = ui.text(L("还没有自定义规则", "No custom rules yet"), Ui.SP_BODY,
+                        M3.ON_SURFACE_VARIANT, false);
+                none.setPadding(ui.dp(4), ui.dp(6), 0, ui.dp(6));
+                ruleList.addView(none);
+                return;
+            }
+            for (int i = 0; i < arr.length(); i++) {
+                org.json.JSONObject r = arr.optJSONObject(i);
+                if (r == null) continue;
+                final int index = i;
+                String kind = r.optString("kind", "CUSTOM");
+                String prefix = r.optString("prefix", "");
+                String regex = r.optString("regex", "");
+                LinearLayout item = ui.column();
+                item.setBackground(ui.round(ui.polishedCardFill(), 13));
+                item.setPadding(ui.dp(14), ui.dp(10), ui.dp(12), ui.dp(10));
+                LinearLayout.LayoutParams ilp = ui.matchWrap(6);
+                item.setLayoutParams(ilp);
+                item.addView(ui.text(kind, Ui.SP_BODY, M3.ON_SURFACE, true));
+                TextView detail = ui.text(prefix.length() > 0
+                        ? L("前缀 ", "Prefix ") + prefix
+                        : L("匹配 ", "Matches ") + regex, Ui.SP_CAPTION, M3.ON_SURFACE_VARIANT, false);
+                detail.setTextIsSelectable(true);
+                detail.setLayoutParams(ui.matchWrap(6));
+                item.addView(detail);
+
+                LinearLayout actions = ui.row();
+                TextView edit = ui.text(L("编辑", "Edit"), Ui.SP_CAPTION, M3.PRIMARY, true);
+                edit.setPadding(ui.dp(8), ui.dp(4), ui.dp(16), ui.dp(4));
+                TextView del = ui.text(L("移除", "Remove"), Ui.SP_CAPTION, M3.ERROR, true);
+                del.setPadding(ui.dp(12), ui.dp(4), ui.dp(4), ui.dp(4));
+                edit.setOnClickListener(v -> {
+                    editIdx[0] = index;
+                    kindIn.setText("CUSTOM".equals(kind) ? "" : kind);
+                    isRegex[0] = prefix.length() == 0;
+                    updateTabs.run();
+                    valIn.setText(prefix.length() > 0 ? prefix : regex);
+                    cancelEdit.setVisibility(android.view.View.VISIBLE);
+                    save.setText(L("保存修改", "Save changes"));
+                });
+                del.setOnClickListener(v -> {
+                    org.json.JSONArray cur = settings.optJSONArray("redactRules");
+                    if (cur == null) return;
+                    org.json.JSONArray next = new org.json.JSONArray();
+                    for (int j = 0; j < cur.length(); j++) {
+                        if (j != index && cur.optJSONObject(j) != null) next.put(cur.optJSONObject(j));
+                    }
+                    saveCustomRules(settings, next, status, () -> {
+                        if (editIdx[0] == index) resetForm.run();
+                        renderRules[0].run();
+                    });
+                });
+                actions.addView(edit);
+                actions.addView(del);
+                item.addView(actions);
+                ruleList.addView(item);
+            }
+        };
+        renderRules[0].run();
+
+        save.setOnClickListener(v -> {
+            String kind = kindIn.getText().toString().trim();
+            if (kind.isEmpty()) kind = "CUSTOM";
+            String value = valIn.getText().toString().trim();
+            if (value.isEmpty()) {
+                status.setText(I18n.t(L("请填写前缀或正则", "Enter a prefix or regular expression")));
+                return;
+            }
+            if (!isRegex[0] && (value.length() < 3 || value.length() > 64)) {
+                status.setText(I18n.t(L("前缀长度需为 3–64 个字符", "Prefix must be 3–64 characters")));
+                return;
+            }
+            if (isRegex[0] && value.length() > 300) {
+                status.setText(I18n.t(L("正则最长 300 个字符", "Regex must be at most 300 characters")));
+                return;
+            }
+            org.json.JSONObject rule = new org.json.JSONObject();
+            try {
+                rule.put("kind", kind);
+                if (isRegex[0]) rule.put("regex", value);
+                else rule.put("prefix", value);
+            } catch (Exception ignored) {}
+            org.json.JSONArray cur = settings.optJSONArray("redactRules");
+            org.json.JSONArray next = new org.json.JSONArray();
+            boolean replaced = false;
+            if (cur != null) {
+                for (int i = 0; i < cur.length(); i++) {
+                    org.json.JSONObject o = cur.optJSONObject(i);
+                    if (o == null) continue;
+                    if (editIdx[0] >= 0 && i == editIdx[0]) {
+                        next.put(rule);
+                        replaced = true;
+                    } else {
+                        next.put(o);
+                    }
+                }
+            }
+            if (!replaced) next.put(rule);
+            saveCustomRules(settings, next, status, () -> {
+                resetForm.run();
+                renderRules[0].run();
+            });
+        });
+    }
+
+    private android.widget.EditText ruleInput(String hint) {
+        android.widget.EditText input = new android.widget.EditText(host);
+        input.setSingleLine(true);
+        input.setHint(I18n.t(hint));
+        input.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, ui.spPx(13));
+        input.setTextColor(ui.col(M3.ON_SURFACE));
+        input.setHintTextColor(ui.col(M3.ON_SURFACE_VARIANT));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(ui.col(M3.SURFACE_CONTAINER_HIGHEST));
+        bg.setCornerRadius(ui.dp(12));
+        bg.setStroke(ui.dp(1), ui.col(M3.OUTLINE_VARIANT));
+        input.setBackground(bg);
+        input.setPadding(ui.dp(12), ui.dp(12), ui.dp(12), ui.dp(12));
+        input.setLayoutParams(ui.matchWrap(6));
+        return input;
+    }
+
+    /** 自定义规则走内核专用接口（先在内核校验正则/前缀长度，失败不改本地状态与表单）。 */
+    private void saveCustomRules(JSONObject settings, org.json.JSONArray next,
+                                 TextView status, Runnable onOk) {
+        if (!Prefs.maskMaster(host)) {
+            status.setText(I18n.t(L("总开关已关闭：先回脱敏页打开右上角总开关",
+                    "Master switch is off: turn on masking on the Masking page first")));
+            return;
+        }
+        status.setText(I18n.t(L("保存中…", "Saving…")));
+        org.json.JSONObject body = new org.json.JSONObject();
+        try { body.put("rules", next); } catch (Exception ignored) {}
+        host.bg(() -> {
+            MagpieApi.Result r = MagpieApi.post(host, "/api/settings/redact-rules", body.toString(), 20000);
+            host.post(() -> {
+                if (r.ok()) {
+                    try { settings.put("redactRules", next); } catch (Exception ignored) {}
+                    status.setText(I18n.t(L("已保存，下一个请求生效", "Saved. Takes effect on the next request")));
+                    onOk.run();
+                    refresh(true);
+                } else {
+                    status.setText(I18n.t(L("保存失败：", "Save failed: ") + r.why()));
+                }
+            });
+        });
+    }
+
+    private View saveToggleRow(String title, String sub, boolean on, JSONObject settings,
+                               String key, boolean defaultValue, TextView status) {
+        LinearLayout row = (LinearLayout) toggleRow(title, sub, on, next -> {});
+        LinearLayout texts = (LinearLayout) row.getChildAt(0);
+        ((android.widget.TextView) texts.getChildAt(0)).setText(title);
+        ((android.widget.TextView) texts.getChildAt(1)).setText(sub);
+        LinearLayout sw = (LinearLayout) row.getChildAt(row.getChildCount() - 1);
+        sw.setOnClickListener(v -> {
+            boolean next = !isToggleOn(sw);
+            setToggleVisual(ui, sw, next);
+            saveTopBool(settings, key, next, defaultValue, status, () -> {
+                setToggleVisual(ui, sw, !next);
+                sw.setContentDescription(I18n.t(!next ? title + "已开启，点按关闭" : title + "已关闭，点按开启"));
+            });
+            sw.setContentDescription(I18n.t(next ? title + "已开启，点按关闭" : title + "已关闭，点按开启"));
+        });
+        return row;
+    }
+
+    private View saveKindToggleRow(String title, String sub, boolean on, JSONObject settings,
+                                   String kindId, TextView status) {
+        LinearLayout row = (LinearLayout) toggleRow(title, sub, on, next -> {});
+        LinearLayout texts = (LinearLayout) row.getChildAt(0);
+        ((android.widget.TextView) texts.getChildAt(0)).setText(title);
+        ((android.widget.TextView) texts.getChildAt(1)).setText(sub);
+        LinearLayout sw = (LinearLayout) row.getChildAt(row.getChildCount() - 1);
+        sw.setOnClickListener(v -> {
+            boolean next = !isToggleOn(sw);
+            setToggleVisual(ui, sw, next);
+            if (!Prefs.maskMaster(host)) {
+                status.setText(I18n.t(L("总开关已关闭：先回脱敏页打开右上角总开关",
+                        "Master switch is off: turn on masking on the Masking page first")));
+                setToggleVisual(ui, sw, !next);
+                return;
+            }
+            org.json.JSONObject patch = new org.json.JSONObject();
+            org.json.JSONObject oldKinds = settings.optJSONObject("redactKinds");
+            try {
+                org.json.JSONObject merged = oldKinds == null ? new org.json.JSONObject()
+                        : new org.json.JSONObject(oldKinds.toString());
+                merged.put(kindId, next);
+                patch.put("redactKinds", merged);
+            } catch (Exception ignored) {}
+            status.setText(I18n.t(L("保存中…", "Saving…")));
+            host.bg(() -> {
+                MagpieApi.Result r = MagpieApi.post(host, "/api/settings", patch.toString(), 20000);
+                host.post(() -> {
+                    if (r.ok()) {
+                        try { settings.put("redactKinds", patch.getJSONObject("redactKinds")); }
+                        catch (Exception ignored) {}
+                        status.setText(I18n.t(L("已保存，下一个请求生效", "Saved. Takes effect on the next request")));
+                    } else {
+                        setToggleVisual(ui, sw, !next);
+                        status.setText(I18n.t(L("保存失败：", "Save failed: ") + r.why()));
+                    }
+                });
+            });
+        });
+        return row;
+    }
+
+    private void saveTopBool(JSONObject settings, String key, boolean next, boolean defVal,
+                             TextView status, Runnable onFail) {
+        if (!Prefs.maskMaster(host)) {
+            status.setText(I18n.t(L("总开关已关闭：先回脱敏页打开右上角总开关",
+                    "Master switch is off: turn on masking on the Masking page first")));
+            onFail.run();
+            return;
+        }
+        boolean oldVal = settings.optBoolean(key, defVal);
+        try { settings.put(key, next); } catch (Exception ignored) {}
+        status.setText(I18n.t(L("保存中…", "Saving…")));
+        org.json.JSONObject body = new org.json.JSONObject();
+        try { body.put(key, next); } catch (Exception ignored) {}
+        host.bg(() -> {
+            MagpieApi.Result r = MagpieApi.post(host, "/api/settings", body.toString(), 20000);
+            host.post(() -> {
+                if (r.ok()) {
+                    status.setText(I18n.t(L("已保存，下一个请求生效", "Saved. Takes effect on the next request")));
+                } else {
+                    try { settings.put(key, oldVal); } catch (Exception ignored) {}
+                    onFail.run();
+                    status.setText(I18n.t(L("保存失败：", "Save failed: ") + r.why()));
+                }
+            });
+        });
+    }
+
+    private static String L(String zh, String en) {
+        return I18n.isEnglish() ? en : zh;
     }
 
     /** 一个开关行：标题 + 说明 + 右侧开关胶囊。 */
