@@ -684,8 +684,15 @@ final class NativePageAccounts extends NativePage {
             }
         }
         for (String k : sw.keySet()) {
-            if (k.startsWith("plugin:") && !order.contains(k) && !pluginOnly.contains(k)
-                    && hasAccounts(k)) {
+            if (!k.startsWith("plugin:") || order.contains(k) || pluginOnly.contains(k)) {
+                continue;
+            }
+            // 内置 vendor 的别名（qoder / trae-cn / minimax-code …）已经由内置行代表，
+            // 不能再追加成一个 plugin: 行（A06：同一家出现两个自动签到开关）。
+            if (Checkins.isBuiltinAlias(k.substring("plugin:".length()))) {
+                continue;
+            }
+            if (hasAccounts(k)) {
                 pluginOnly.add(k);
             }
         }
@@ -888,16 +895,9 @@ final class NativePageAccounts extends NativePage {
 
     /** 这个插件 provider id 是不是内置四家某个变体（弹层里不重复列）。 */
     private static boolean isInheritedPluginId(String id) {
-        for (String[] m : new String[][]{
-                {"workbuddy", "workbuddy"}, {"workbuddy", "workbuddy-ai"},
-                {"trae", "trae-cn"},
-                {"minimax", "minimax-code"}, {"minimax", "minimax-code-global"},
-                {"qoder", "qoder"}, {"qoder", "qoder-cn"}}) {
-            if (m[1].equals(id)) {
-                return true;
-            }
-        }
-        return false;
+        // 以 vendorOf 的归一映射为准（trae-cn→trae、minimax-code→minimax…），
+        // 再保留历史口径里另算的 workbuddy-ai。
+        return Checkins.isBuiltinAlias(id) || "workbuddy-ai".equals(id);
     }
 
     private static String vendorTitle(String vendor) {

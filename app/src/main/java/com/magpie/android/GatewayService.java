@@ -453,6 +453,10 @@ public class GatewayService extends Service {
         } catch (Exception ignored) {
         }
         MagpieWidgetProvider.refresh(ctx);
+        try {
+            NativeHome.onGatewayStopped();
+        } catch (Throwable ignored) {
+        }
     }
 
     /** Stops magpie and starts it again in one go. */
@@ -1263,6 +1267,10 @@ public class GatewayService extends Service {
         SilentAudio.stop(this);
         stopWakeSleeper(this);
         MagpieWidgetProvider.refresh(this);
+        try {
+            NativeHome.onGatewayStopped();
+        } catch (Throwable ignored) {
+        }
         releaseWakeLock();
     }
 
@@ -1501,6 +1509,39 @@ public class GatewayService extends Service {
                 }
             }
             return all.substring(from);
+        }
+    }
+
+    /**
+     * 读持久日志 magpie.log 的尾部（最多 maxBytes 字节）。
+     *
+     * <p>内存里的 tail 只有本次进程的 64KB，进程被杀/重启后就没了；
+     * appendLog 同时写盘的 magpie.log 还在。控制后台失败页的「查看日志」
+     * 要读这份持久日志，才能看到上一轮启动失败前最后的输出。
+     */
+    static String logFileTail(int maxBytes) {
+        try {
+            File f = logFile(App.context());
+            if (f == null || !f.isFile() || f.length() <= 0) {
+                return lastLog(0);
+            }
+            long len = f.length();
+            long start = Math.max(0, len - Math.max(0, maxBytes));
+            byte[] buf = new byte[(int) Math.min(len, Math.max(1, maxBytes))];
+            try (java.io.RandomAccessFile raf = new java.io.RandomAccessFile(f, "r")) {
+                raf.seek(start);
+                raf.readFully(buf);
+            }
+            String s = new String(buf, StandardCharsets.UTF_8);
+            if (start > 0) {
+                int nl = s.indexOf('\n');
+                if (nl >= 0) {
+                    s = s.substring(nl + 1);
+                }
+            }
+            return s;
+        } catch (Throwable t) {
+            return lastLog(0);
         }
     }
 

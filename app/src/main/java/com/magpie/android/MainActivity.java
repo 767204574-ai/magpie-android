@@ -1771,15 +1771,19 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
                     return;
                 }
                 showStatus();
+                String boot = bootSummary();
+                String bootTail = boot.isEmpty() ? "" : "\n" + boot;
                 if (fResult == WebGatewayWait.Result.OCCUPIED) {
                     statusTitle.setText(I18n.t("端口被占用"));
                     statusTitle.setTextColor(M3.current(this)[M3.ERROR]);
                     statusBody.setText(I18n.isEnglish()
                             ? "Web port " + port + " is used by another app (uid " + fForeign + "). To protect your access key it was not sent. Close that app, then tap Retry."
                             : "网页端口 " + port + " 被其他应用占用（uid " + fForeign + "）。为保护访问密钥，未向它发送密钥。请关闭该应用后点「重试」。");
+                    statusBody.setText(statusBody.getText() + bootTail);
                 } else if (fResult == WebGatewayWait.Result.MAINTENANCE) {
                     statusTitle.setText(I18n.isEnglish() ? "Maintenance in progress" : "正在维护文件");
                     statusBody.setText(I18n.isEnglish() ? "Please wait, then tap Retry." : "请稍等，再点「重试」。");
+                    statusBody.setText(statusBody.getText() + bootTail);
                 } else {
                     statusTitle.setText(I18n.isEnglish() ? "Console is not ready" : "控制后台暂时无法连接");
                     String detail;
@@ -1794,7 +1798,8 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
                     String timing = I18n.isEnglish()
                             ? String.format(java.util.Locale.US, "This check has ended (%d attempts, %.1f s).", fAttempts, fElapsed / 1000.0)
                             : String.format(java.util.Locale.US, "本轮检查已结束（检查 %d 次，用时 %.1f 秒）。", fAttempts, fElapsed / 1000.0);
-                    statusBody.setText(timing + "\n" + detail + "\n" + (I18n.isEnglish() ? "Tap Retry to check again." : "请点「重试」重新检查。"));
+                    statusBody.setText(timing + "\n" + detail + bootTail + "\n"
+                            + (I18n.isEnglish() ? "Tap Retry to check again." : "请点「重试」重新检查。"));
                 }
                 overlay.setVisibility(View.VISIBLE);
             });
@@ -2201,19 +2206,56 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
         sb.append("二进制    ").append(GatewayService.binary(this))
                 .append(GatewayService.binary(this).exists() ? "" : "（尚未释放）").append('\n');
         sb.append("日志      ").append(GatewayService.logFile(this)).append('\n');
-        if (GatewayService.bootError() != null && !GatewayService.bootError().isEmpty()) {
-            sb.append('\n').append("启动错误  ").append(GatewayService.bootError()).append('\n');
-        }
-        int code = GatewayService.exitCode();
-        if (code >= 0) {
-            sb.append("退出码    ").append(code).append('\n');
+        String boot = bootSummary();
+        if (!boot.isEmpty()) {
+            sb.append('\n').append(boot).append('\n');
         }
         sb.append("\n── magpie 最近输出 ──────────────\n");
-        String log = GatewayService.lastLog(60);
+        String log = GatewayService.logFileTail(16 * 1024);
+        if (log == null || log.trim().isEmpty()) {
+            log = GatewayService.lastLog(60);
+        }
         if (log == null || log.trim().isEmpty()) {
             sb.append("(空)\n");
         } else {
-            sb.append(log).append('\n');
+            sb.append(Redact.text(log)).append('\n');
+        }
+        return sb.toString();
+    }
+
+    /**
+     * 网关上次启动失败的脱敏类别摘要：只给异常类名 / 已知类别和退出码。
+     * 不回显 bootError 原文 —— e.toString() 里可能带 URL（含 k=）、密钥或响应体。
+     */
+    private static String bootSummary() {
+        StringBuilder sb = new StringBuilder();
+        String raw = GatewayService.bootError();
+        if (raw != null && !raw.trim().isEmpty()) {
+            String t = raw.trim();
+            if (!"用量归档事务需要恢复".equals(t)) {
+                int colon = t.indexOf(':');
+                if (colon > 0) {
+                    t = t.substring(0, colon);
+                }
+                int dot = t.lastIndexOf('.');
+                if (dot >= 0 && dot + 1 < t.length()) {
+                    t = t.substring(dot + 1);
+                }
+                t = Redact.text(t).trim();
+                if (t.length() > 60) {
+                    t = t.substring(0, 60);
+                }
+            }
+            if (!t.isEmpty()) {
+                sb.append(I18n.t("启动错误  ")).append(t);
+            }
+        }
+        int code = GatewayService.exitCode();
+        if (code >= 0) {
+            if (sb.length() > 0) {
+                sb.append(" · ");
+            }
+            sb.append(I18n.t("退出码    ")).append(code);
         }
         return sb.toString();
     }
@@ -2249,10 +2291,16 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
     }
 
     private void showLog() {
-        String tail = GatewayService.lastLog(0);
+        // 读持久日志 magpie.log 的尾部（内存 tail 只有本次进程的 64KB，重启就没了）。
+        String tail = GatewayService.logFileTail(64 * 1024);
+        if (tail == null || tail.trim().isEmpty()) {
+            tail = GatewayService.lastLog(0);
+        }
         if (tail == null || tail.isEmpty()) {
             tail = "(还没有输出)";
         }
+        // 日志里会有内核打印的 ?k=<web key> 之类，展示前先脱敏。
+        tail = Redact.text(tail);
         final String log = tail;
         AlertDialog logDialog = new AlertDialog.Builder(this)
                 .setTitle(I18n.t("magpie 日志（" + GatewayService.logFile(this).getAbsolutePath() + "）"))

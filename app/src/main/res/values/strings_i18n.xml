@@ -4242,4 +4242,41 @@
     <string name="i18n_4239" formatted="false">"• 修复路由历史请求迟到后覆盖当前实时页的问题：切换标签后旧请求的回调不再改页面"</string>
     <string name="i18n_4240" formatted="false">"• 修复概览页和用量页切换周期/筛选时的竞态：每轮请求固定使用切换时的筛选快照，旧请求返回后不会再写错缓存或覆盖新画面"</string>
     <string name="i18n_4241" formatted="false">"• 看板模式切换时同步取消自动恢复定时；自动恢复闹钟收到广播后先复核开关和看板状态，不再无条件续排"</string>
+    <string name="i18n_4242" formatted="false">"账号打码"</string>
+    <string name="i18n_4243" formatted="false">"账号已打码"</string>
+    <string name="i18n_4244" formatted="false">"已取消账号打码"</string>
+    <string name="i18n_4245" formatted="false">"1 个账号 · 1 个读不到"</string>
+    <string name="i18n_4246" formatted="false">"约 3 天后重置"</string>
+    <string name="i18n_4247" formatted="false">"额度 约 3 天后过期"</string>
+    <string name="i18n_4248" formatted="false">"已重置重置"</string>
+    <string name="i18n_4249" formatted="false">"额度 已重置过期"</string>
+    <string name="i18n_4250" formatted="false">"更新下载残留"</string>
+    <string name="i18n_4251" formatted="false">" · 内核更新下载后留下的临时文件（自动清理包含）"</string>
+    <string name="i18n_4252" formatted="false">"脱敏离线模型（"</string>
+    <string name="i18n_4253" formatted="false">"当前脱敏已关闭；再开脱敏会在设置里重新下载（手动项，不参与自动清理）"</string>
+    <string name="i18n_4254" formatted="false">"models.json · 模型列表索引，下次用到时自动重新下载（自动清理包含）"</string>
+    <string name="i18n_4255" formatted="false">"plugin-github.json · 打开插件市场时重新拉取（自动清理包含）"</string>
+    <string name="i18n_4256" formatted="false">"plugin-npm.json · 打开插件市场时重新拉取（自动清理包含）"</string>
+    <string name="i18n_4257" formatted="false">"labs.json · 下次使用时自动重新下载（自动清理包含）"</string>
+    <string name="i18n_4258" formatted="false">"page-v1.json · 下次打开用量页时自动重建（自动清理包含）"</string>
+    <string name="i18n_4259" formatted="false">"log-v1.bin · 从请求记录重建，下次打开用量页可能慢几秒（自动清理包含）"</string>
+    <string name="i18n_4260" formatted="false">"（自动清理包含）"</string>
+    <string name="i18n_4261" formatted="false">"（不参与自动清理）"</string>
+    <string name="i18n_4262" formatted="false">"备份失败，未删除任何原记录"</string>
+    <string name="i18n_4263" formatted="false">"没有可清理的旧记录（0 B）"</string>
+    <string name="i18n_4264" formatted="false">"（部分项备份失败已保留原文件）"</string>
+    <string name="i18n_4265" formatted="false">"\n备份位置："</string>
+    <string name="i18n_4266" formatted="false">"；网关已重启"</string>
+    <string name="i18n_4267" formatted="false">"已清理 1 项，释放 2.3 MB；网关已重启"</string>
+    <string name="i18n_4268" formatted="false">"1 天前"</string>
+    <string name="i18n_4269" formatted="false">"2 天前"</string>
+    <string name="i18n_4270" formatted="false">"3 天前"</string>
+    <string name="i18n_4271" formatted="false">"5 天前"</string>
+    <string name="i18n_4272" formatted="false">"7 天前"</string>
+    <string name="i18n_4273" formatted="false">"14 天前"</string>
+    <string name="i18n_4274" formatted="false">"30 天前"</string>
+    <string name="i18n_4275" formatted="false">"• 修复同一家供应商的自动签到开关重复（内置与插件别名归并后只保留一行）"</string>
+    <string name="i18n_4276" formatted="false">"• 输出速度中文文案改为「平均输出速度 / 典型输出速度」，不再把平均值/中位数叫峰值"</string>
+    <string name="i18n_4277" formatted="false">"• 控制后台失败页保留启动错误类别和退出码摘要，查看日志读取持久日志尾部；快捷磁贴停止后清掉首页旧就绪状态"</string>
+    <string name="i18n_4278" formatted="false">"• 系统备份还原与 ZIP 恢复统一走维护租约；大日志清理预估改用流式扫描，概览速度中位数直接按直方图计数；补齐多处英文词条"</string>
 </resources>

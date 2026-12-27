@@ -270,21 +270,12 @@ final class BackupCenter {
             throw new IOException("数据目录不可写：" + data);
         }
 
-        // ① 先停网关。
-        //
-        // 不停就写文件有两个后果：magpie 内存里还留着旧配置，退出时会把旧值
-        // 写回去，把刚恢复的覆盖掉；而且它可能正在读某个 json，读到半截。
-        GatewayService.stop(ctx);
-        int gw = GatewayService.gatewayPort(ctx);
-        for (int i = 0; i < 40 && GatewayService.portBusy(gw); i++) {
-            sleep(150);
-        }
+        // ① 网关已由 GatewayMaintenance 在租约里停掉并确认停写；close 时按原状态恢复。
 
         // ② 打一份「恢复前」快照；打不出来就取消，绝不冒险。
         try {
             makeBackup(ctx);
         } catch (Throwable t) {
-            GatewayService.restart(ctx);
             throw new IOException("无法先备份当前数据，已取消恢复（避免数据丢失）");
         }
 
@@ -348,20 +339,17 @@ final class BackupCenter {
                     keep.renameTo(touched.get(i));
                 }
             }
-            GatewayService.restart(ctx);
             throw e;
         }
         if (n == 0) {
-            GatewayService.restart(ctx);
             throw new IOException("这个压缩包里没有可恢复的文件");
         }
-        // ③ 成功：清掉 .pre-restore，重启让 magpie 重新读配置
+        // ③ 成功：清掉 .pre-restore；网关由 lease.close 按原状态恢复
         for (File keep : backups) {
             if (keep != null) {
                 keep.delete();
             }
         }
-        GatewayService.restart(ctx);
         return n;
     }
 
@@ -623,58 +611,50 @@ final class BackupCenter {
             int n = 0;
             final java.util.List<File> written = new java.util.ArrayList<>();
             final java.util.List<Boolean> had = new java.util.ArrayList<>();
-            try {
-                // ① 停网关（和 restore 一样的理由）
-                GatewayService.stop(act);
-                int gw = GatewayService.gatewayPort(act);
-                int wp = GatewayService.webPort(act);
-                boolean freed = !GatewayService.portBusy(gw) && !GatewayService.portBusy(wp);
-                for (int i = 0; i < 40 && !freed; i++) {
-                    sleep(150);
-                    freed = !GatewayService.portBusy(gw) && !GatewayService.portBusy(wp);
-                }
-                if (!freed) {
-                    // 端口还在被占：此刻写文件会被 magpie 缓存里的旧值覆盖回去，
-                    // 还原等于白做。宁可报错让用户手动停止网关，也不要假装成功。
-                    throw new IOException("网关端口 " + gw + " 还在被占用，"
-                            + "请先在菜单里停止网关再重试");
-                }
-                // ② 先把当前状态整份备份，失败就放弃
-                File safe = makeBackup(act);
-                if (safe == null) {
-                    throw new IOException("打不出还原前的备份，已取消（不动现有文件）");
-                }
-                // ③ 逐文件覆盖：先把原文件改名为 .pre-bak（原文件不存在就记下，失败时删除新建）
-                for (int i = 0; i < baks.size(); i++) {
-                    File src = baks.get(i);
-                    File dst = targets.get(i);
-                    File keep = new File(dst.getParentFile(), dst.getName() + ".pre-bak");
-                    boolean existed = dst.isFile();
-                    if (existed) copyTo(dst, keep);
-                    written.add(dst); had.add(existed); n++;
-                    copyTo(src, dst);
-                }
-                // ④ 成功后清掉 .pre-bak
-                for (File dst : written) {
-                    File keep = new File(dst.getParentFile(), dst.getName() + ".pre-bak");
-                    //noinspection ResultOfMethodCallIgnored
-                    keep.delete();
+            try (GatewayMaintenance lease = GatewayMaintenance.open(act, true)) {
+                // ① 网关已由 GatewayMaintenance 停掉并确认端口释放；lease.close 按原状态恢复
+                try {
+                    // ② 先把当前状态整份备份，失败就放弃
+                    File safe = makeBackup(act);
+                    if (safe == null) {
+                        throw new IOException("打不出还原前的备份，已取消（不动现有文件）");
+                    }
+                    // ③ 逐文件覆盖：先把原文件改名为 .pre-bak（原文件不存在就记下，失败时删除新建）
+                    for (int i = 0; i < baks.size(); i++) {
+                        File src = baks.get(i);
+                        File dst = targets.get(i);
+                        File keep = new File(dst.getParentFile(), dst.getName() + ".pre-bak");
+                        boolean existed = dst.isFile();
+                        if (existed) copyTo(dst, keep);
+                        written.add(dst); had.add(existed); n++;
+                        copyTo(src, dst);
+                    }
+                    // ④ 成功后清掉 .pre-bak
+                    for (File dst : written) {
+                        File keep = new File(dst.getParentFile(), dst.getName() + ".pre-bak");
+                        //noinspection ResultOfMethodCallIgnored
+                        keep.delete();
+                    }
+                } catch (Throwable t) {
+                    err = t.getClass().getSimpleName()
+                            + (t.getMessage() == null ? "" : "：" + t.getMessage());
+                    // 回滚到逐字节一致的旧文件；原来不存在的目标删掉
+                    for (int i = 0; i < written.size(); i++) {
+                        File dst = written.get(i);
+                        File keep = new File(dst.getParentFile(), dst.getName() + ".pre-bak");
+                        try {
+                            if (i < had.size() && had.get(i)) {
+                                if (keep.isFile()) { copyTo(keep, dst); keep.delete(); }
+                            } else {
+                                dst.delete();
+                            }
+                        } catch (IOException ignored) { }
+                    }
                 }
             } catch (Throwable t) {
+                // GatewayMaintenance.open 失败（网关没停干净等）：没有改任何文件
                 err = t.getClass().getSimpleName()
                         + (t.getMessage() == null ? "" : "：" + t.getMessage());
-                // 回滚到逐字节一致的旧文件；原来不存在的目标删掉
-                for (int i = 0; i < written.size(); i++) {
-                    File dst = written.get(i);
-                    File keep = new File(dst.getParentFile(), dst.getName() + ".pre-bak");
-                    try {
-                        if (i < had.size() && had.get(i)) {
-                            if (keep.isFile()) { copyTo(keep, dst); keep.delete(); }
-                        } else {
-                            dst.delete();
-                        }
-                    } catch (IOException ignored) { }
-                }
             }
             final String e = err;
             final int count = n;
@@ -687,7 +667,6 @@ final class BackupCenter {
                 } else {
                     I18n.toast(act, "已还原 " + count + " 个文件，正在重启网关…", Toast.LENGTH_LONG).show();
                 }
-                GatewayService.restart(act);
             });
         }, "bak-restore").start();
     }

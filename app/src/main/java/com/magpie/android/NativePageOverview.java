@@ -567,14 +567,16 @@ final class NativePageOverview extends NativePage {
             line.addView(cnt, clp);
         }
         speed.addView(line);
-        // 两个峰值的说明行
+        // 平均/典型输出速度的说明行
         LinearLayout dual = ui.row();
         dual.setGravity(android.view.Gravity.CENTER_VERTICAL);
         dual.setPadding(0, ui.dp(8), 0, 0);
-        TextView labActual = ui.text("实际峰值 " + speedOf(speedActual), 11.5f,
+        TextView labActual = ui.text((I18n.isEnglish() ? "Average output speed " : "平均输出速度 ")
+                + speedOf(speedActual), 11.5f,
                 M3.ON_SURFACE_VARIANT, false);
         dual.addView(labActual, ui.weight(1));
-        TextView labPeak = ui.text("理论峰值 " + (speedMedian > 0 ? speedOf(speedMedian) : "—"),
+        TextView labPeak = ui.text((I18n.isEnglish() ? "Typical output speed " : "典型输出速度 ")
+                + (speedMedian > 0 ? speedOf(speedMedian) : "—"),
                 11.5f, M3.PRIMARY, false);
         dual.addView(labPeak);
         speed.addView(dual);
@@ -699,7 +701,11 @@ final class NativePageOverview extends NativePage {
             org.json.JSONObject rates = usage == null ? null : usage.optJSONObject("rates");
             org.json.JSONObject hist = rates == null ? null : rates.optJSONObject("s");
             if (hist != null) {
-                java.util.List<Integer> bins = new java.util.ArrayList<>();
+                // 直方图是 {bin: 条数}。以前把每个样本展开成一条 list 再排序——样本
+                // 一多（几十万条）又慢又占内存。改成按 bin 排序后累计频数找到两个
+                // 中位点，结果与展开排序完全一致。
+                java.util.List<int[]> bins = new java.util.ArrayList<>();
+                long total = 0;
                 java.util.Iterator<String> it = hist.keys();
                 while (it.hasNext()) {
                     String k = it.next();
@@ -710,15 +716,33 @@ final class NativePageOverview extends NativePage {
                         continue;
                     }
                     int c = hist.optInt(k, 0);
-                    for (int j = 0; j < c; j++) {
-                        bins.add(b);
+                    if (c <= 0) {
+                        continue;
                     }
+                    bins.add(new int[]{b, c});
+                    total += c;
                 }
-                if (bins.size() > 1) {
-                    java.util.Collections.sort(bins);
-                    int n = bins.size();
-                    double v1 = Math.pow(1.02, bins.get((n - 1) >> 1) - 399.5);
-                    double v2 = Math.pow(1.02, bins.get(n >> 1) - 399.5);
+                if (total > 1) {
+                    bins.sort((a, b) -> Integer.compare(a[0], b[0]));
+                    long lo = (total - 1) >> 1;
+                    long hi = total >> 1;
+                    int b1 = bins.get(0)[0];
+                    int b2 = b1;
+                    long seen = 0;
+                    boolean gotLo = false;
+                    for (int[] bin : bins) {
+                        seen += bin[1];
+                        if (!gotLo && seen > lo) {
+                            b1 = bin[0];
+                            gotLo = true;
+                        }
+                        if (seen > hi) {
+                            b2 = bin[0];
+                            break;
+                        }
+                    }
+                    double v1 = Math.pow(1.02, b1 - 399.5);
+                    double v2 = Math.pow(1.02, b2 - 399.5);
                     return (v1 + v2) / 2.0;
                 }
             }
@@ -805,7 +829,7 @@ final class NativePageOverview extends NativePage {
                 designCellLp(true));
         grid.addView(row2);
 
-        // 主数字 = 实际峰值（全程平均，含思考/工具/首字等待）
+        // 主数字 = 平均输出速度（全程平均，含思考/工具/首字等待）
         double speedVal = decodeMs > 0 ? decodeOut * 1000.0 / decodeMs : 0;
         String speedText = speedOf(speedVal);
         StringBuilder ttft = new StringBuilder();
@@ -897,17 +921,17 @@ final class NativePageOverview extends NativePage {
      *
      * <pre>
      * 输出速度
-     * 78 token/秒            ← 实际平均峰值（全程平均）
-     * 实际平均峰值
-     * 143 token/秒           ← 理论峰值（纯生成阶段中位数）
-     * 理论峰值
+     * 78 token/秒            ← 平均输出速度（全程平均）
+     * 平均输出速度
+     * 143 token/秒           ← 典型输出速度（纯生成阶段中位数）
+     * 典型输出速度
      * </pre>
      *
      * <p>为什么不用 {@link #designCell}：那张卡只有一个大数字，第二个数只能挤进副文小字，
      * 用户读不出来是两个口径。这里两行同权，各自都是可读的大字。
      */
     private LinearLayout designSpeedCard(double actual, double median, CharSequence sub) {
-        // 与玻璃主题同一个输出速度卡片：两列并排（实际平均峰值 / 理论峰值），
+        // 与玻璃主题同一个输出速度卡片：两列并排（平均输出速度 / 典型输出速度），
         // 右上角显示「首字平均 X · N 次计时」。
         return PolishedViews.speedCardInner(ui, actual, median,
                 sub == null ? "" : sub.toString(), false);

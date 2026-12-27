@@ -407,14 +407,16 @@ final class PolishedViews {
         row.setLayoutParams(lp);
 
         LinearLayout left = inset(ui);
-        left.addView(ui.text("实际平均峰值", 11.5f, M3.ON_SURFACE_VARIANT, false));
+        left.addView(ui.text(I18n.isEnglish() ? "Average output speed" : "平均输出速度",
+                11.5f, M3.ON_SURFACE_VARIANT, false));
         left.addView(speedNum(ui, actual, M3.ON_SURFACE), ui.matchWrap(4));
         LinearLayout.LayoutParams llp = lpW(1f);
         llp.rightMargin = ui.dp(5);
         row.addView(left, llp);
 
         LinearLayout right = insetBg(ui, ui.col(M3.SECONDARY_CONTAINER));
-        right.addView(ui.text("理论峰值", 11.5f, M3.ON_PRIMARY_CONTAINER, false));
+        right.addView(ui.text(I18n.isEnglish() ? "Typical output speed" : "典型输出速度",
+                11.5f, M3.ON_PRIMARY_CONTAINER, false));
         right.addView(speedNum(ui, median, M3.PRIMARY), ui.matchWrap(4));
         LinearLayout.LayoutParams rlp = lpW(1f);
         rlp.leftMargin = ui.dp(5);

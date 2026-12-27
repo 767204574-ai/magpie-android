@@ -290,7 +290,12 @@ final class CacheCleaner {
         return new long[]{total, clean};
     }
 
-    /** 历史记录清理目标（kind 1/2）。useUsage / useMask 分别控制是否包含用量 / 脱敏。 */
+    /**
+     * 历史记录清理目标（kind 1/2）。useUsage / useMask 分别控制是否包含用量 / 脱敏。
+     *
+     * <p>这里只构造目标、不预扫大小：调用方在界面线程调用，不能再全读 usage.jsonl。
+     * 真正清理时 cleanUsage/cleanMasking 自己流式处理；预计大小已在后台扫描里算好。
+     */
     static List<Target> historyTargets(Context ctx, int keepDays, boolean useUsage, boolean useMask) {
         List<Target> out = new ArrayList<>();
         // keepDays == 0 表示「不按时间，全部清理」（仅 StorageActivity 的直接清理按钮使用）
@@ -300,17 +305,13 @@ final class CacheCleaner {
         if (useUsage) {
             File usageFile = new File(GatewayService.dataDir(ctx), "usage.jsonl");
             if (usageFile.isFile()) {
-                Target t = new Target("用量记录", "", usageFile, false, 1, keepDays, false);
-                t.size = cleanableSize(t);
-                out.add(t);
+                out.add(new Target("用量记录", "", usageFile, false, 1, keepDays, false));
             }
         }
         if (useMask) {
             File maskingDir = new File(GatewayService.dataDir(ctx), "masking");
             if (maskingDir.isDirectory()) {
-                Target t = new Target("脱敏记录", "", maskingDir, true, 2, keepDays, false);
-                t.size = cleanableSize(t);
-                out.add(t);
+                out.add(new Target("脱敏记录", "", maskingDir, true, 2, keepDays, false));
             }
         }
         return out;
@@ -1093,7 +1094,7 @@ final class CacheCleaner {
 
     // ---- 按时间清理的辅助 ----
 
-    /** kind 1/2 的「将清理掉的字节数」。 */
+    /** kind 1/2 的「将清理掉的字节数」。kind 1 流式扫描，不把整个 usage.jsonl 读进内存。 */
     static long cleanableSize(Target t) {
         try {
             long cutoff = System.currentTimeMillis() - (long) t.keepDays * 86_400_000L;
@@ -1101,18 +1102,7 @@ final class CacheCleaner {
                 if (!t.path.isFile()) {
                     return 0;
                 }
-                String all = readAll(t.path);
-                long sum = 0;
-                for (String line : all.split("\n")) {
-                    if (line.isEmpty()) {
-                        continue;
-                    }
-                    long ts = parseLineTime(line);
-                    if (ts > 0 && ts < cutoff) {
-                        sum += line.getBytes("UTF-8").length + 1;
-                    }
-                }
-                return sum;
+                return UsageJournal.estimate(t.path, cutoff, CacheCleaner::parseLineTime).bytes;
             } else if (t.kind == 2) {
                 File[] fs = t.path.listFiles();
                 if (fs == null) {

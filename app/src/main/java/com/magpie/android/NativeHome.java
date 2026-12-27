@@ -97,6 +97,17 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
     /** 当前存活的 NativeHome（weak），供网页宿主把菜单动作委派给活实例。 */
     static java.lang.ref.WeakReference<NativeHome> CURRENT;
 
+    /**
+     * 网关被外部路径（快捷磁贴、设置页等）停掉后，清掉首页缓存的 gatewayReady。
+     * 不清的话状态点/通知还会按旧值报「运行中」。
+     */
+    static void onGatewayStopped() {
+        NativeHome cur = CURRENT == null ? null : CURRENT.get();
+        if (cur != null) {
+            cur.gatewayReady = false;
+        }
+    }
+
     static final int TAB_OVERVIEW = 0;
     static final int TAB_USAGE = 1;
     static final int TAB_ACCOUNTS = 2;
@@ -2102,6 +2113,13 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
     private LinearLayout headerSlot;
 
     private void refreshHeader(boolean force) {
+        // 网关被快捷磁贴/设置页等外部路径停掉后，缓存的 gatewayReady 可能还是旧 true。
+        // 以 GatewayService 的实时状态纠正（都不是活动态就清掉），别让顶栏/通知误报运行。
+        if (!dashboard && gatewayReady
+                && !GatewayService.isAlive() && !GatewayService.isReady()
+                && !GatewayService.isStarting()) {
+            gatewayReady = false;
+        }
         if (minimal) {
             boolean alive = GatewayService.isAlive() || GatewayService.isReady() || gatewayReady;
             int state = gatewayReady ? 2 : alive ? 1 : 0;

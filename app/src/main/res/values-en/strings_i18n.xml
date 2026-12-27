@@ -790,7 +790,7 @@
     <string name="i18n_0787" formatted="false">"These are all regenerable data. Configuration, logs, and usage records are not affected.\n\n"</string>
     <string name="i18n_0788" formatted="false">"Confirm cleanup?"</string>
     <string name="i18n_0789" formatted="false">"Clean cache"</string>
-    <string name="i18n_0790" formatted="false">"Cleaned "</string>
+    <string name="i18n_0790" formatted="false">"Cleared "</string>
     <string name="i18n_0791" formatted="false">"— backup failed; some old records may not have been backed up"</string>
     <string name="i18n_0792" formatted="false">"; gateway restarted"</string>
     <string name="i18n_0793" formatted="false">"— the gateway may not have fully exited"</string>
@@ -1545,7 +1545,7 @@
     <string name="i18n_1542" formatted="false">" token/s"</string>
     <string name="i18n_1543" formatted="false">"Time to first token"</string>
     <string name="i18n_1544" formatted="false">"Waiting"</string>
-    <string name="i18n_1545" formatted="false">"Elapsed"</string>
+    <string name="i18n_1545" formatted="false">"Answered"</string>
     <string name="i18n_1546" formatted="false">" s ago"</string>
     <string name="i18n_1547" formatted="false">"just now"</string>
     <string name="i18n_1548" formatted="false">"Live · what the gateway is deciding"</string>
@@ -1917,7 +1917,7 @@
     <string name="i18n_1914" formatted="false">"Provider didn't provide quota"</string>
     <string name="i18n_1915" formatted="false">"in"</string>
     <string name="i18n_1916" formatted="false">"~ "</string>
-    <string name="i18n_1917" formatted="false">"Reset"</string>
+    <string name="i18n_1917" formatted="false">"Already reset"</string>
     <string name="i18n_1918" formatted="false">"Account: "</string>
     <string name="i18n_1919" formatted="false">"Provider didn't provide quota windows"</string>
     <string name="i18n_1920" formatted="false">"No data"</string>
@@ -2164,11 +2164,11 @@
     <string name="i18n_2161" formatted="false">"Send to author's email"</string>
     <string name="i18n_2162" formatted="false">"Save locally"</string>
     <string name="i18n_2163" formatted="false">"Saved: "</string>
-    <string name="i18n_2164" formatted="false">" diagnostics feedback"</string>
-    <string name="i18n_2165" formatted="false">"Problem description:\n\n\n(The attached error diagnostics pack, "</string>
+    <string name="i18n_2164" formatted="false">" Diagnostic report"</string>
+    <string name="i18n_2165" formatted="false">"Issue description:\n\n\n(The attached error diagnostics pack, "</string>
     <string name="i18n_2166" formatted="false">"contains logs/plugin status/traffic attribution and other live info; keys are masked)"</string>
     <string name="i18n_2167" formatted="false">"Send diagnostics pack"</string>
-    <string name="i18n_2168" formatted="false">"Problem description:\n\nDiagnostics pack location: "</string>
+    <string name="i18n_2168" formatted="false">"Issue description:\n\nDiagnostics pack location: "</string>
     <string name="i18n_2169" formatted="false">"The email app doesn't support attachments; the author's email has been copied: "</string>
     <string name="i18n_2170" formatted="false">"\nDiagnostics pack location: "</string>
     <string name="i18n_2171" formatted="false">"This settings page doesn't exist on this system"</string>
@@ -2395,8 +2395,8 @@
     <string name="i18n_2392" formatted="false">" canceled"</string>
     <string name="i18n_2393" formatted="false">" unpriced calls"</string>
     <string name="i18n_2394" formatted="false">" requests not counted: their providers don't report cache"</string>
-    <string name="i18n_2395" formatted="false">"Actual peak "</string>
-    <string name="i18n_2396" formatted="false">"Theoretical peak "</string>
+    <string name="i18n_2395" formatted="false">"Average output speed "</string>
+    <string name="i18n_2396" formatted="false">"Typical output speed "</string>
     <string name="i18n_2397" formatted="false">"No timing data"</string>
     <string name="i18n_2398" formatted="false">"Requests"</string>
     <string name="i18n_2399" formatted="false">" · failed "</string>
@@ -2744,7 +2744,7 @@
     <string name="i18n_2741" formatted="false">" · plus "</string>
     <string name="i18n_2742" formatted="false">" providers with token/currency quotas not counted"</string>
     <string name="i18n_2743" formatted="false">" · tightest "</string>
-    <string name="i18n_2744" formatted="false">" unreadable"</string>
+    <string name="i18n_2744" formatted="false">" quota unavailable"</string>
     <string name="i18n_2745" formatted="false">"&gt; Logs below are automatically redacted (keys, tokens, and cookies replaced with "</string>
     <string name="i18n_2746" formatted="false">"). Scan it once more before posting.\n\n"</string>
     <string name="i18n_2747" formatted="false">"Describe what happened in one sentence; the version, device model, and log tail are attached automatically."</string>
@@ -2758,7 +2758,7 @@
     <string name="i18n_2755" formatted="false">"### Description\n\n"</string>
     <string name="i18n_2756" formatted="false">"### Environment\n\n"</string>
     <string name="i18n_2757" formatted="false">"- App version: "</string>
-    <string name="i18n_2758" formatted="false">"- Device: "</string>
+    <string name="i18n_2758" formatted="false">"- Device model: "</string>
     <string name="i18n_2759" formatted="false">"- magpie kernel: "</string>
     <string name="i18n_2760" formatted="false">"- Gateway port: "</string>
     <string name="i18n_2761" formatted="false">" / web "</string>
@@ -2905,11 +2905,11 @@
     <string name="i18n_2902" formatted="false">"mirror API"</string>
     <string name="i18n_2903" formatted="false">"mirror atom"</string>
     <string name="i18n_2904" formatted="false">"GitHub unreachable (neither API nor atom could be read)"</string>
-    <string name="i18n_2905" formatted="false">" min ago"</string>
-    <string name="i18n_2906" formatted="false">" h ago"</string>
-    <string name="i18n_2907" formatted="false">" d ago"</string>
-    <string name="i18n_2908" formatted="false">"Last successful check: "</string>
-    <string name="i18n_2909" formatted="false">", latest was "</string>
+    <string name="i18n_2905" formatted="false">" minutes ago"</string>
+    <string name="i18n_2906" formatted="false">" hours ago"</string>
+    <string name="i18n_2907" formatted="false">" days ago"</string>
+    <string name="i18n_2908" formatted="false">"Last checked successfully "</string>
+    <string name="i18n_2909" formatted="false">". The latest version then was "</string>
     <string name="i18n_2910" formatted="false">"(no redirect address given)"</string>
     <string name="i18n_2911" formatted="false">" redirect has no tag"</string>
     <string name="i18n_2912" formatted="false">" invalid tag"</string>
@@ -3283,7 +3283,7 @@
     <string name="i18n_3280" formatted="false">"Size mismatch: expected "</string>
     <string name="i18n_3281" formatted="false">"Complete ("</string>
     <string name="i18n_3282" formatted="false">"Can't delete old "</string>
-    <string name="i18n_3283" formatted="false">"Trying the new version…"</string>
+    <string name="i18n_3283" formatted="false">"Testing the new version…"</string>
     <string name="i18n_3284" formatted="false">"The new binary failed to run; this update was abandoned ("</string>
     <string name="i18n_3285" formatted="false">"The new binary didn't report a version; this update was abandoned"</string>
     <string name="i18n_3286" formatted="false">"Backing up current version…"</string>
@@ -4242,4 +4242,41 @@
     <string name="i18n_4239" formatted="false">"• Fixed late route-history responses overwriting the live page after switching tabs: stale callbacks can no longer draw over the current view"</string>
     <string name="i18n_4240" formatted="false">"• Fixed a race when switching period or filters in Overview and Usage: each request uses a snapshot of the selection, so stale responses can no longer write the wrong cache or redraw the new view"</string>
     <string name="i18n_4241" formatted="false">"• Entering or leaving dashboard mode now cancels auto-revive schedules; a revive alarm re-checks the switch and dashboard mode before rescheduling"</string>
+    <string name="i18n_4242" formatted="false">"Hide account names"</string>
+    <string name="i18n_4243" formatted="false">"Account names hidden."</string>
+    <string name="i18n_4244" formatted="false">"Account names visible."</string>
+    <string name="i18n_4245" formatted="false">"1 account · Quota unavailable for 1 account"</string>
+    <string name="i18n_4246" formatted="false">"Resets in about 3 days"</string>
+    <string name="i18n_4247" formatted="false">"Quota expires in about 3 days"</string>
+    <string name="i18n_4248" formatted="false">"Already reset"</string>
+    <string name="i18n_4249" formatted="false">"Quota expired"</string>
+    <string name="i18n_4250" formatted="false">"Leftover update downloads"</string>
+    <string name="i18n_4251" formatted="false">" · Temporary files left after a kernel update download (included in auto-cleanup)"</string>
+    <string name="i18n_4252" formatted="false">"Offline masking model ("</string>
+    <string name="i18n_4253" formatted="false">"Masking is off. Enabling it again will download the model. Manual cleanup only."</string>
+    <string name="i18n_4254" formatted="false">"models.json · Model list index; downloaded again when next used (included in auto-cleanup)"</string>
+    <string name="i18n_4255" formatted="false">"plugin-github.json · Refreshed when you open the plugin marketplace (included in auto-cleanup)"</string>
+    <string name="i18n_4256" formatted="false">"plugin-npm.json · Refreshed when you open the plugin marketplace (included in auto-cleanup)"</string>
+    <string name="i18n_4257" formatted="false">"labs.json · Downloaded again when next used (included in auto-cleanup)"</string>
+    <string name="i18n_4258" formatted="false">"page-v1.json · Rebuilt when you next open the usage page (included in auto-cleanup)"</string>
+    <string name="i18n_4259" formatted="false">"log-v1.bin · Rebuilt from request history; the usage page may take a few seconds longer to open next time (included in auto-cleanup)"</string>
+    <string name="i18n_4260" formatted="false">" (included in auto-cleanup)"</string>
+    <string name="i18n_4261" formatted="false">" (not included in auto-cleanup)"</string>
+    <string name="i18n_4262" formatted="false">"Backup failed. No original records were deleted."</string>
+    <string name="i18n_4263" formatted="false">"No old records to clean (0 B)"</string>
+    <string name="i18n_4264" formatted="false">" (some items kept because the backup failed)"</string>
+    <string name="i18n_4265" formatted="false">"\nBackup location: "</string>
+    <string name="i18n_4266" formatted="false">"; gateway restarted"</string>
+    <string name="i18n_4267" formatted="false">"Cleared 1 item and freed 2.3 MB. Gateway restart requested."</string>
+    <string name="i18n_4268" formatted="false">"1 day ago"</string>
+    <string name="i18n_4269" formatted="false">"2 days ago"</string>
+    <string name="i18n_4270" formatted="false">"3 days ago"</string>
+    <string name="i18n_4271" formatted="false">"5 days ago"</string>
+    <string name="i18n_4272" formatted="false">"7 days ago"</string>
+    <string name="i18n_4273" formatted="false">"14 days ago"</string>
+    <string name="i18n_4274" formatted="false">"30 days ago"</string>
+    <string name="i18n_4275" formatted="false">"• Fixed duplicate auto check-in switches for the same provider (built-in and plugin aliases now merge to one row)"</string>
+    <string name="i18n_4276" formatted="false">"• Output-speed Chinese labels now say Average output speed / Typical output speed instead of calling an average or median a peak"</string>
+    <string name="i18n_4277" formatted="false">"• The Console failure page keeps a safe startup-error category and exit-code summary, View log reads the persistent log tail, and a tile stop clears the home page's stale-ready state"</string>
+    <string name="i18n_4278" formatted="false">"• System backup restore and ZIP restore now share the maintenance lease; large-log cleanup estimates stream, the overview speed median counts histogram buckets directly; added more English translations"</string>
 </resources>

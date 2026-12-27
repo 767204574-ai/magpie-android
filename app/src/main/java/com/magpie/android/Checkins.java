@@ -92,6 +92,15 @@ final class Checkins {
         return out.toArray(new String[0]);
     }
 
+    /**
+     * 这个插件 provider id 是不是某个内置 vendor 的别名（{@link #vendorOf} 归到内置）。
+     * 这种 id 的开关已经并进内置那一行了，不能再单独产出 plugin:&lt;id&gt;，否则同一家
+     * 会出现两个开关（qoder 和 plugin:qoder）。
+     */
+    static boolean isBuiltinAlias(String id) {
+        return builtinApi(vendorOf(id)) != null;
+    }
+
     /** 这家供应商有没有签到能力（内置四家，或插件层里出现过）。 */
     static boolean isCheckinVendor(JSONObject state, String providerId) {
         String vendor = vendorOf(providerId);
@@ -393,6 +402,11 @@ final class Checkins {
                         continue;
                     }
                     String id = NativeData.str(p, "id", "");
+                    // 内置 vendor 的别名（qoder / trae-cn / minimax-code …）已并入上面的
+                    // 内置行，跳过，别再产出一条 plugin:<id> 的重复开关。
+                    if (isBuiltinAlias(id)) {
+                        continue;
+                    }
                     // 上游规则：显式 false 优先，其次 checkinPlugins.on，
                     // 都没有时内置四家的插件跟内置开关走
                     boolean on;
@@ -412,6 +426,9 @@ final class Checkins {
                 java.util.Iterator<String> it = pc.keys();
                 while (it.hasNext()) {
                     String id = it.next();
+                    if (isBuiltinAlias(id)) {
+                        continue;
+                    }
                     String key = "plugin:" + id;
                     if (!out.containsKey(key)) {
                         out.put(key, pc.optBoolean(id, false));

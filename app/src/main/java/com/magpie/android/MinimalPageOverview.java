@@ -245,7 +245,7 @@ final class MinimalPageOverview extends MinimalPage {
         content.addView(foot);
     }
 
-    /** 输出速度卡：实际平均峰值 + 理论峰值（与完整模式同一套算法）。 */
+    /** 输出速度卡：平均输出速度 + 典型输出速度（与完整模式同一套算法）。 */
     private View speedCard(JSONObject u) {
         long timed = NativeData.num(u, "timed");
         double ttftMs = NativeData.dec(u, "ttft_ms");
@@ -260,7 +260,8 @@ final class MinimalPageOverview extends MinimalPage {
         TextView big1 = bigNum(speedText(actual) + " token/秒", 32f, cText());
         LinearLayout.LayoutParams l1 = matchWrap(6);
         card.addView(big1, l1);
-        card.addView(text("实际平均峰值", 11.5f, cFaint(), false), matchWrap(4));
+        card.addView(text(I18n.isEnglish() ? "Average output speed" : "平均输出速度",
+                11.5f, cFaint(), false), matchWrap(4));
 
         View d = divider();
         LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
@@ -270,7 +271,8 @@ final class MinimalPageOverview extends MinimalPage {
 
         TextView big2 = bigNum(speedText(median) + " token/秒", 22f, cText());
         card.addView(big2, matchWrap(12));
-        card.addView(text("理论峰值", 11.5f, cFaint(), false), matchWrap(4));
+        card.addView(text(I18n.isEnglish() ? "Typical output speed" : "典型输出速度",
+                11.5f, cFaint(), false), matchWrap(4));
 
         String note = timed > 0
                 ? "首字平均 " + NativeData.ms(Math.round(ttftMs / timed)) + " · " + timed + " 次计时"
