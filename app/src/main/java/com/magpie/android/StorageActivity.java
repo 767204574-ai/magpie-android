@@ -343,8 +343,8 @@ public class StorageActivity extends I18nActivity {
         c1.addView(bar, ui.matchWrap(10));
 
         LinearLayout leg = ui.row();
-        leg.addView(ui.text("● " + L("缓存 ", "Cache ") + CacheCleaner.human(cacheBucket), 11, 0xFF2F66F5, true), ui.weight(1));
-        leg.addView(ui.text("● " + L("内核与运行库 ", "Kernel ") + CacheCleaner.human(kernelBucket), 11, 0xFF7C3AED, true), ui.weight(1));
+        leg.addView(ui.textColor("● " + L("缓存 ", "Cache ") + CacheCleaner.human(cacheBucket), 11, 0xFF2F66F5, true), ui.weight(1));
+        leg.addView(ui.textColor("● " + L("内核与运行库 ", "Kernel ") + CacheCleaner.human(kernelBucket), 11, 0xFF7C3AED, true), ui.weight(1));
         leg.addView(ui.text("● " + L("账号与数据 ", "Data ") + CacheCleaner.human(dataBucket), 11, M3.ON_SURFACE_VARIANT, false), ui.weight(1));
         c1.addView(leg, ui.matchWrap(8));
 
@@ -758,7 +758,7 @@ public class StorageActivity extends I18nActivity {
         LinearLayout head = ui.row();
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.addView(ui.text(L("内核与运行环境", "Kernel & runtime"), 14.5f, M3.ON_SURFACE, true), ui.weight(1));
-        TextView tag = ui.text(L("核心程序，不自动清", "Core program, not auto-cleaned"), 10.5f, 0xFF7444D8, true);
+        TextView tag = ui.textColor(L("核心程序，不自动清", "Core program, not auto-cleaned"), 10.5f, 0xFF7444D8, true);
         tag.setBackground(ui.round(0xFFF3EDFF, 6f));
         tag.setPadding(ui.dp(6), ui.dp(2), ui.dp(6), ui.dp(2));
         head.addView(tag);
@@ -768,7 +768,7 @@ public class StorageActivity extends I18nActivity {
         hero.setGravity(Gravity.CENTER_VERTICAL);
         hero.setBackground(ui.round(0xFFF5F2FF, 11f));
         hero.setPadding(ui.dp(10), ui.dp(10), ui.dp(10), ui.dp(10));
-        TextView kIcon = ui.text(L("核", "K"), 14, Color.WHITE, true);
+        TextView kIcon = ui.textColor(L("核", "K"), 14, Color.WHITE, true);
         kIcon.setGravity(Gravity.CENTER);
         kIcon.setBackground(ui.round(0xFF8B5CF6, 10f));
         LinearLayout.LayoutParams klp = new LinearLayout.LayoutParams(ui.dp(34), ui.dp(34));
@@ -1006,7 +1006,7 @@ public class StorageActivity extends I18nActivity {
                 case "warn": col = 0xFFD98A00; break;
                 default: col = 0xFF2F66F5; break;
             }
-            TextView tag = ui.text(r[0] + " ", 11.5f, col, true);
+            TextView tag = ui.textColor(r[0] + " ", 11.5f, col, true);
             tag.setMinWidth(ui.dp(50));
             line.addView(tag);
             TextView body = ui.text(Zh.of(r[2]), 11.5f, M3.ON_SURFACE_VARIANT, false);

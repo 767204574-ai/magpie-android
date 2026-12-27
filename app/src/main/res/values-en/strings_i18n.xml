@@ -4137,4 +4137,6 @@
     <string name="i18n_4134" formatted="false">"• Removed the \"show last screen first\" static snapshot (just a non-interactive image); the control panel loads directly again"</string>
     <string name="i18n_4135" formatted="false">"• \"Storage analysis\" is now a full Storage &amp; Cache page and a first-level settings entry: three-part storage breakdown, explicit auto-cleanup rules, auto/manual cache items, separate history card with backup, kernel &amp; previous-backup section, and collapsible folder breakdown"</string>
     <string name="i18n_4136" formatted="false">"• Fixed old dialog issues: masking model pre-checked even while masking is on, icon cache deleted by auto-cleanup, re-enabling auto-cleanup resetting interval to 7 days, and inconsistent storage totals"</string>
+    <string name="i18n_4137" formatted="false">"• Fixed crash opening Storage &amp; Cache (a raw colour was passed as a colour-role index; now uses ui.textColor)"</string>
+    <string name="i18n_4138" formatted="false">"• The settings home page now shows File manager and Storage &amp; Cache directly; the Files &amp; storage subpage is gone"</string>
 </resources>

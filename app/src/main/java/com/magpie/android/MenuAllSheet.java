@@ -35,7 +35,7 @@ import java.util.Set;
  *   <li>外观 → 界面主题 / 布局与字号</li>
  *   <li>诊断 → 错误诊断 / AI 排查端口</li>
  *   <li>保活 → 悬浮球 / 保活策略实验室</li>
- *   <li>文件与存储 → 文件管理器 / 存储分析</li>
+ *   <li>文件与存储 → 文件管理器；存储与缓存（文件与存储下面的一级入口）</li>
  *   <li>检查更新 → 内核 + App 一起查（原来两个入口）</li>
  * </ul>
  */
@@ -205,7 +205,7 @@ final class MenuAllSheet {
             case "chromelogin":
                 return "粘贴 Marvis 回调 / E2Sci / ChatExcel 网页登录";
             case "files":
-                return "文件管理器与存储清理";
+                return "文件管理器";
             case "backup":
                 return "把配置打包导出到手机，或从 zip 恢复；不含插件本体与缓存";
             case "webbrowser":
@@ -297,9 +297,8 @@ final class MenuAllSheet {
                         Item.act("toolbox", R.drawable.ic_package, 2, 4, "工具箱"),
                         Item.act("importplugin", R.drawable.ic_folder, 2, 0, "导入本地插件"),
                         Item.act("chromelogin", R.drawable.ic_external_link, 2, 1, "插件 Chrome 登录"),
-                        Item.sub("files", R.drawable.ic_folder_open, "文件与存储",
-                                Item.act("files.manager", R.drawable.ic_folder, 2, 2, "文件管理器"),
-                                Item.nav("files.storage", R.drawable.ic_folder_open, 2, 3, "存储与缓存"))),
+                        Item.act("files.manager", R.drawable.ic_folder, 2, 2, "文件管理器"),
+                        storageItem(act)),
 
                 new Section("备份",
                         Item.nav("backup", R.drawable.ic_folder_open, 7, 0, "备份与恢复")),
@@ -467,7 +466,6 @@ final class MenuAllSheet {
                     Item.nav("update", R.drawable.ic_download, 5, 0, "检查 App 更新"),
                     Item.nav("updatesettings", R.drawable.ic_settings_2, 3, 2, "更新设置"),
                     Item.nav("appsettings", R.drawable.ic_settings, 4, 2, "App 设置"),
-                    storageItem(act),
                     languageItem(act),
                     Item.act("about", R.drawable.ic_info, 4, 3, "关于"),
                     Item.act("guide", R.drawable.ic_hand_heart, 4, 4, "新手引导"));
@@ -477,7 +475,6 @@ final class MenuAllSheet {
                 Item.nav("kernelupdate", R.drawable.ic_download, 5, 1, "检查内核更新"),
                 Item.nav("updatesettings", R.drawable.ic_settings_2, 3, 2, "更新设置"),
                 Item.nav("appsettings", R.drawable.ic_settings, 4, 2, "App 设置"),
-                storageItem(act),
                     languageItem(act),
                 Item.act("about", R.drawable.ic_info, 4, 3, "关于"),
                 Item.act("guide", R.drawable.ic_hand_heart, 4, 4, "新手引导"));

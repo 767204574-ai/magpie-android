@@ -4215,6 +4215,8 @@ final class I18nCatalog {
         m.put("• 移除「进入后台先显示上次画面」的静态快照（只是不可交互的一张图），恢复直接加载控制后台", R.string.i18n_4134);
         m.put("• 「存储分析」升级为整页「存储与缓存」并放到设置一级：空间总览（缓存/内核/数据三段同源相加）、自动清理规则写清楚（清什么/不清什么/何时跑）、可清理缓存分自动与手动、历史记录独立卡片先备份再清、内核与上一版备份单独说明、目录明细折叠在底部", R.string.i18n_4135);
         m.put("• 修复旧弹窗「脱敏模型」在脱敏开启时也被默认勾选（有误删风险）、图标缓存被自动清理误删、重开自动清理开关强制重置为 7 天、顶部总占用口径不一致的问题", R.string.i18n_4136);
+        m.put("• 修复打开「存储与缓存」闪退（把颜色值当成了颜色角色下标，已改用 ui.textColor）", R.string.i18n_4137);
+        m.put("• 设置主页直接显示「文件管理器」和「存储与缓存」，去掉「文件与存储」二级页", R.string.i18n_4138);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -8419,6 +8421,8 @@ final class I18nCatalog {
         m.put("• 移除「进入后台先显示上次画面」的静态快照（只是不可交互的一张图），恢复直接加载控制后台", "• Removed the \"show last screen first\" static snapshot (just a non-interactive image); the control panel loads directly again");
         m.put("• 「存储分析」升级为整页「存储与缓存」并放到设置一级：空间总览（缓存/内核/数据三段同源相加）、自动清理规则写清楚（清什么/不清什么/何时跑）、可清理缓存分自动与手动、历史记录独立卡片先备份再清、内核与上一版备份单独说明、目录明细折叠在底部", "• \"Storage analysis\" is now a full Storage & Cache page and a first-level settings entry: three-part storage breakdown, explicit auto-cleanup rules, auto/manual cache items, separate history card with backup, kernel & previous-backup section, and collapsible folder breakdown");
         m.put("• 修复旧弹窗「脱敏模型」在脱敏开启时也被默认勾选（有误删风险）、图标缓存被自动清理误删、重开自动清理开关强制重置为 7 天、顶部总占用口径不一致的问题", "• Fixed old dialog issues: masking model pre-checked even while masking is on, icon cache deleted by auto-cleanup, re-enabling auto-cleanup resetting interval to 7 days, and inconsistent storage totals");
+        m.put("• 修复打开「存储与缓存」闪退（把颜色值当成了颜色角色下标，已改用 ui.textColor）", "• Fixed crash opening Storage & Cache (a raw colour was passed as a colour-role index; now uses ui.textColor)");
+        m.put("• 设置主页直接显示「文件管理器」和「存储与缓存」，去掉「文件与存储」二级页", "• The settings home page now shows File manager and Storage & Cache directly; the Files & storage subpage is gone");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");
