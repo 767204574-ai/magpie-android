@@ -74,6 +74,8 @@ public class StorageActivity extends I18nActivity {
     private TextView histSummaryTv;
     private TextView histBtnTv;
     private LinearLayout histBtnBox;
+    private TextView histDirectBtnTv;
+    private LinearLayout histDirectBtnBox;
     private LinearLayout usageCheckBox, maskCheckBox, choiceBackupBox, choiceDirectBox;
 
     // 三段占用
@@ -642,6 +644,11 @@ public class StorageActivity extends I18nActivity {
         histBtnTv = (TextView) histBtnBox.getChildAt(0);
         c.addView(histBtnBox, btnLp(10));
 
+        // 直接清理按钮：不管「只保留最近」选了什么，按当前勾选类别清掉全部历史（5 秒倒计时确认）
+        histDirectBtnBox = dangerOutlineBtn("", v -> onHistoryDirectAllClicked());
+        histDirectBtnTv = (TextView) histDirectBtnBox.getChildAt(0);
+        c.addView(histDirectBtnBox, btnLp(8));
+
         updateHistorySummary();
         return c;
     }
@@ -732,6 +739,35 @@ public class StorageActivity extends I18nActivity {
         boolean can = valid && est > 0 && !cleaning;
         histBtnBox.setEnabled(can);
         histBtnBox.setAlpha(can ? 1f : 0.5f);
+
+        if (histDirectBtnTv != null && histDirectBtnBox != null) {
+            long all = (selUsageHist ? usageTotal : 0) + (selMaskHist ? maskTotal : 0);
+            if (!hasSel) {
+                histDirectBtnTv.setText(L("直接清理全部历史记录（请先勾选类别）", "Delete all history (tick a type first)"));
+            } else if (all <= 0) {
+                histDirectBtnTv.setText(L("直接清理全部历史记录（没有可清理的记录）", "Delete all history (no records)"));
+            } else {
+                histDirectBtnTv.setText(L("直接清理全部历史记录（", "Delete all history (")
+                        + CacheCleaner.human(all) + L("，不按所选时间，5 秒倒计时）", ", ignores retention, 5s countdown)"));
+            }
+            boolean canAll = hasSel && all > 0 && !cleaning;
+            histDirectBtnBox.setEnabled(canAll);
+            histDirectBtnBox.setAlpha(canAll ? 1f : 0.5f);
+        }
+    }
+
+    /** 直接清理：不按「只保留最近」的所选时间，按当前勾选类别清掉全部历史记录。 */
+    private void onHistoryDirectAllClicked() {
+        if (!selUsageHist && !selMaskHist) {
+            I18n.toast(this, L("请先勾选要清理的类别", "Tick a record type first"), android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
+        long all = (selUsageHist ? usageTotal : 0) + (selMaskHist ? maskTotal : 0);
+        if (all <= 0) {
+            I18n.toast(this, L("没有可清理的历史记录", "No history to clean"), android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
+        showHistoryDirectAllSheet(all);
     }
 
     private void onHistoryCleanClicked() {
@@ -822,51 +858,100 @@ public class StorageActivity extends I18nActivity {
                         list.addView(sheetButtons(L("取消", "Cancel"), L("备份并清理", "Back up & clean"), false, dlg, () ->
                                 runHistoryClean(u, m, days, true)), cardInSheetLp(12));
                     } else {
-                        // 5 秒倒计时确认
-                        final LinearLayout btnRow = ui.row();
-                        final TextView cancel = sheetHalfBtn(L("取消", "Cancel"), false);
-                        cancel.setOnClickListener(v -> dlg.dismiss());
-                        btnRow.addView(cancel, halfLp(false));
-
-                        final TextView confirm = sheetHalfBtn("", true);
-                        confirm.setEnabled(false);
-                        btnRow.addView(confirm, halfLp(true));
-
-                        final Handler h = new Handler(Looper.getMainLooper());
-                        final int[] left = {5};
-                        final Runnable tick = new Runnable() {
-                            @Override
-                            public void run() {
-                                if (!dlg.isShowing()) return;
-                                if (left[0] > 0) {
-                                    confirm.setText(L("等待确认（" + left[0] + "s）", "Please wait (" + left[0] + "s)"));
-                                    confirm.setEnabled(false);
-                                    confirm.setBackground(ui.round(0xFFF3C9CB, 12f));
-                                    confirm.setTextColor(0xFF9E2A30);
-                                    left[0]--;
-                                    h.postDelayed(this, 1000);
-                                } else {
-                                    confirm.setText(L("确认永久删除", "Confirm permanent delete"));
-                                    confirm.setEnabled(true);
-                                    confirm.setBackground(ui.round(ui.col(M3.ERROR), 12f));
-                                    confirm.setTextColor(ui.col(M3.ON_ERROR));
-                                }
-                            }
-                        };
-                        tick.run();
-                        confirm.setOnClickListener(v -> {
-                            if (!confirm.isEnabled()) return;
-                            h.removeCallbacks(tick);
-                            dlg.dismiss();
-                            runHistoryClean(u, m, days, false);
-                        });
-                        dlg.setOnDismissListener(d -> h.removeCallbacks(tick));
-
-                        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                        lp.topMargin = ui.dp(12);
-                        list.addView(btnRow, lp);
+                        list.addView(sheetCountdownButtons(dlg, () -> runHistoryClean(u, m, days, false)), cardInSheetLp(12));
                     }
                 });
+    }
+
+    /** 不按保留天数、按勾选类别清掉全部历史记录的 5 秒倒计时确认弹层。 */
+    private void showHistoryDirectAllSheet(final long est) {
+        final boolean u = selUsageHist, m = selMaskHist;
+        final long uEst = u ? usageTotal : 0;
+        final long mEst = m ? maskTotal : 0;
+
+        SheetPanel.show(this, ui,
+                L("直接清理全部历史记录（不按所选时间）", "Delete all history (ignores retention)"),
+                L("不备份 · 永久删除 · 5 秒倒计时确认", "No backup · permanent delete · 5-second countdown"),
+                (list, dlg) -> {
+                    LinearLayout info = innerCard();
+                    info.addView(kvRow(L("预计释放空间", "Space to free"), "≈ " + CacheCleaner.human(est), M3.ON_TERTIARY_CONTAINER));
+                    if (u) {
+                        info.addView(kvRow(L("用量记录（全部日期）", "Usage (all dates)"), CacheCleaner.human(uEst)));
+                        info.addView(ui.text(L("执行时会先停止网关，清理后自动重启（约几秒）", "Stops gateway first and restarts it after cleaning"),
+                                11, M3.ON_SURFACE_VARIANT, false), ui.matchWrap(2));
+                    }
+                    if (m) {
+                        info.addView(kvRow(L("脱敏记录（全部日期）", "Masking (all dates)"), CacheCleaner.human(mEst)));
+                        info.addView(ui.text(L("删除后直接生效，不需要重启网关", "Effective immediately, no gateway restart needed"),
+                                11, M3.ON_SURFACE_VARIANT, false), ui.matchWrap(2));
+                    }
+                    list.addView(info, cardInSheetLp());
+
+                    list.addView(plainTipBox(L("⚠ 本次不创建备份，将删除所选类别的全部历史记录（不只是所选天数之前的）。删除后无法找回。",
+                            "No backup will be created. ALL history in the ticked types will be deleted (not just older than retention). Cannot be recovered."), true));
+                    list.addView(sheetCountdownButtons(dlg, () -> runHistoryCleanAll(u, m)), cardInSheetLp(12));
+                });
+    }
+
+    /** 底部弹层 5 秒倒计时确认：取消始终可点；确认按钮倒数到 0 才可点。 */
+    private LinearLayout sheetCountdownButtons(final Dialog dlg, final Runnable onConfirmed) {
+        final LinearLayout btnRow = ui.row();
+        final TextView cancel = sheetHalfBtn(L("取消", "Cancel"), false);
+        cancel.setOnClickListener(v -> dlg.dismiss());
+        btnRow.addView(cancel, halfLp(false));
+
+        final TextView confirm = sheetHalfBtn("", true);
+        confirm.setEnabled(false);
+        btnRow.addView(confirm, halfLp(true));
+
+        final Handler h = new Handler(Looper.getMainLooper());
+        final int[] left = {5};
+        final Runnable tick = new Runnable() {
+            @Override
+            public void run() {
+                if (!dlg.isShowing()) return;
+                if (left[0] > 0) {
+                    confirm.setText(L("等待确认（" + left[0] + "s）", "Please wait (" + left[0] + "s)"));
+                    confirm.setEnabled(false);
+                    confirm.setBackground(ui.round(0xFFF3C9CB, 12f));
+                    confirm.setTextColor(0xFF9E2A30);
+                    left[0]--;
+                    h.postDelayed(this, 1000);
+                } else {
+                    confirm.setText(L("确认永久删除", "Confirm permanent delete"));
+                    confirm.setEnabled(true);
+                    confirm.setBackground(ui.round(ui.col(M3.ERROR), 12f));
+                    confirm.setTextColor(ui.col(M3.ON_ERROR));
+                }
+            }
+        };
+        tick.run();
+        confirm.setOnClickListener(v -> {
+            if (!confirm.isEnabled()) return;
+            h.removeCallbacks(tick);
+            dlg.dismiss();
+            onConfirmed.run();
+        });
+        dlg.setOnDismissListener(d -> h.removeCallbacks(tick));
+
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = ui.dp(4);
+        btnRow.setLayoutParams(lp);
+        return btnRow;
+    }
+
+    private void runHistoryCleanAll(boolean u, boolean m) {
+        List<CacheCleaner.Target> ht = CacheCleaner.historyTargets(this, 0, u, m);
+        if (ht.isEmpty()) {
+            I18n.toast(this, L("没有可清理的记录", "No records to clean"), android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
+        cleaning = true;
+        updateSummaryViews();
+        CacheCleaner.runCleanAsync(this, ht, false, summary -> {
+            cleaning = false;
+            scanAndRender();
+        });
     }
 
     private void runHistoryClean(boolean u, boolean m, int days, boolean backup) {
@@ -1303,6 +1388,20 @@ public class StorageActivity extends I18nActivity {
         t.setSingleLine(true);
         b.addView(t);
         Motion.press(b);
+        if (click != null) b.setOnClickListener(click);
+        return b;
+    }
+
+    private LinearLayout dangerOutlineBtn(String text, View.OnClickListener click) {
+        LinearLayout b = ui.row();
+        b.setGravity(Gravity.CENTER);
+        b.setBackground(ui.roundStroke(0xFFFFF2F2, 10f, ui.col(M3.ERROR), 1.2f));
+        b.setClickable(true);
+        b.setFocusable(true);
+        TextView t = ui.textColor(text, 12.5f, ui.col(M3.ERROR), true);
+        t.setSingleLine(true);
+        b.addView(t);
+        Motion.press(b, 0.985f, false);
         if (click != null) b.setOnClickListener(click);
         return b;
     }

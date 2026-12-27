@@ -4153,4 +4153,16 @@
     <string name="i18n_4150" formatted="false">"• Storage &amp; Cache dialogs now use rounded bottom sheets instead of system white boxes; round checkboxes replace system checkboxes; fixed legend wrapping and clipped \"can free\" badge"</string>
     <string name="i18n_4151" formatted="false">"• Usage and masking history can now be ticked separately, with optional backup or direct deletion; direct deletion without backup requires a 5-second countdown confirmation"</string>
     <string name="i18n_4152" formatted="false">"• Fixed a risk where usage records were deleted even if backup writing failed; backup falls back to a permission-free app-specific folder and shows the actual path"</string>
+    <string name="i18n_4153" formatted="false">"Delete all history (tick a type first)"</string>
+    <string name="i18n_4154" formatted="false">"Delete all history (no records)"</string>
+    <string name="i18n_4155" formatted="false">", ignores retention, 5s countdown)"</string>
+    <string name="i18n_4156" formatted="false">"Tick a record type to clean first"</string>
+    <string name="i18n_4157" formatted="false">"No history to clean"</string>
+    <string name="i18n_4158" formatted="false">"Delete all history (ignores retention)"</string>
+    <string name="i18n_4159" formatted="false">"No backup · permanent delete · 5-second countdown"</string>
+    <string name="i18n_4160" formatted="false">"Usage (all dates)"</string>
+    <string name="i18n_4161" formatted="false">"Masking (all dates)"</string>
+    <string name="i18n_4162" formatted="false">"No backup will be created. ALL history in the ticked types will be deleted (not just older than retention). Cannot be recovered."</string>
+    <string name="i18n_4163" formatted="false">"Delete all history ("</string>
+    <string name="i18n_4164" formatted="false">"• Added a \"Delete all history (ignores retention)\" button below the original one in Usage &amp; masking history: ignores retention, deletes all history in the ticked types, with the same 5-second countdown confirmation"</string>
 </resources>

@@ -309,7 +309,8 @@ final class CacheCleaner {
     /** 历史记录清理目标（kind 1/2）。useUsage / useMask 分别控制是否包含用量 / 脱敏。 */
     static List<Target> historyTargets(Context ctx, int keepDays, boolean useUsage, boolean useMask) {
         List<Target> out = new ArrayList<>();
-        if (keepDays <= 0) {
+        // keepDays == 0 表示「不按时间，全部清理」（仅 StorageActivity 的直接清理按钮使用）
+        if (keepDays < 0) {
             return out;
         }
         if (useUsage) {

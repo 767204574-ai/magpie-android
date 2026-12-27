@@ -4231,6 +4231,18 @@ final class I18nCatalog {
         m.put("• 「存储与缓存」所有弹窗改用底部圆角弹层（不再用系统白框），勾选框换成圆角小方块，修复顶部图例折行与「可安全释放」被裁切", R.string.i18n_4150);
         m.put("• 用量记录与脱敏记录支持分开勾选清理，并可选「先备份再清理」或「不备份直接清理」；不备份清理需等 5 秒倒计时确认后才会执行", R.string.i18n_4151);
         m.put("• 修复「先备份」在备份写入失败时仍删除原用量记录的风险；备份目录写不进公共 Download 时自动回退到免权限的 App 专属备份目录并提示具体路径", R.string.i18n_4152);
+        m.put("直接清理全部历史记录（请先勾选类别）", R.string.i18n_4153);
+        m.put("直接清理全部历史记录（没有可清理的记录）", R.string.i18n_4154);
+        m.put("，不按所选时间，5 秒倒计时）", R.string.i18n_4155);
+        m.put("请先勾选要清理的类别", R.string.i18n_4156);
+        m.put("没有可清理的历史记录", R.string.i18n_4157);
+        m.put("直接清理全部历史记录（不按所选时间）", R.string.i18n_4158);
+        m.put("不备份 · 永久删除 · 5 秒倒计时确认", R.string.i18n_4159);
+        m.put("用量记录（全部日期）", R.string.i18n_4160);
+        m.put("脱敏记录（全部日期）", R.string.i18n_4161);
+        m.put("⚠ 本次不创建备份，将删除所选类别的全部历史记录（不只是所选天数之前的）。删除后无法找回。", R.string.i18n_4162);
+        m.put("直接清理全部历史记录（", R.string.i18n_4163);
+        m.put("• 「用量与脱敏历史记录」原按钮下方新增「直接清理全部历史记录（不按所选时间）」按钮：无视保留天数，按当前勾选类别清掉全部历史，同样需要 5 秒倒计时确认后才会执行", R.string.i18n_4164);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -4255,6 +4267,7 @@ final class I18nCatalog {
         fillPhrases18(m);
         fillPhrases19(m);
         fillPhrases20(m);
+        fillPhrases21(m);
     }
 
     private static void fillPhrases0(HashMap<String, String> m) {
@@ -8451,6 +8464,18 @@ final class I18nCatalog {
         m.put("• 「存储与缓存」所有弹窗改用底部圆角弹层（不再用系统白框），勾选框换成圆角小方块，修复顶部图例折行与「可安全释放」被裁切", "• Storage & Cache dialogs now use rounded bottom sheets instead of system white boxes; round checkboxes replace system checkboxes; fixed legend wrapping and clipped \"can free\" badge");
         m.put("• 用量记录与脱敏记录支持分开勾选清理，并可选「先备份再清理」或「不备份直接清理」；不备份清理需等 5 秒倒计时确认后才会执行", "• Usage and masking history can now be ticked separately, with optional backup or direct deletion; direct deletion without backup requires a 5-second countdown confirmation");
         m.put("• 修复「先备份」在备份写入失败时仍删除原用量记录的风险；备份目录写不进公共 Download 时自动回退到免权限的 App 专属备份目录并提示具体路径", "• Fixed a risk where usage records were deleted even if backup writing failed; backup falls back to a permission-free app-specific folder and shows the actual path");
+        m.put("直接清理全部历史记录（请先勾选类别）", "Delete all history (tick a type first)");
+        m.put("直接清理全部历史记录（没有可清理的记录）", "Delete all history (no records)");
+        m.put("，不按所选时间，5 秒倒计时）", ", ignores retention, 5s countdown)");
+        m.put("请先勾选要清理的类别", "Tick a record type to clean first");
+        m.put("没有可清理的历史记录", "No history to clean");
+        m.put("直接清理全部历史记录（不按所选时间）", "Delete all history (ignores retention)");
+        m.put("不备份 · 永久删除 · 5 秒倒计时确认", "No backup · permanent delete · 5-second countdown");
+        m.put("用量记录（全部日期）", "Usage (all dates)");
+        m.put("脱敏记录（全部日期）", "Masking (all dates)");
+        m.put("⚠ 本次不创建备份，将删除所选类别的全部历史记录（不只是所选天数之前的）。删除后无法找回。", "No backup will be created. ALL history in the ticked types will be deleted (not just older than retention). Cannot be recovered.");
+        m.put("直接清理全部历史记录（", "Delete all history (");
+        m.put("• 「用量与脱敏历史记录」原按钮下方新增「直接清理全部历史记录（不按所选时间）」按钮：无视保留天数，按当前勾选类别清掉全部历史，同样需要 5 秒倒计时确认后才会执行", "• Added a \"Delete all history (ignores retention)\" button below the original one in Usage & masking history: ignores retention, deletes all history in the ticked types, with the same 5-second countdown confirmation");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");
@@ -8486,6 +8511,8 @@ final class I18nCatalog {
         m.put("后台策略：", "Background policy: ");
         m.put("最近日志：", "Recent log: ");
         m.put("守护脚本：跳过（权限未授权）", "Guard script: skipped (not authorized)");
+    }
+    private static void fillPhrases21(HashMap<String, String> m) {
         m.put("请确认网关正在运行，然后重新打开本页。", "Make sure the gateway is running, then reopen this page.");
         m.put("输出速度 ", "Output speed ");
         m.put("可点「更换更新源」换镜像后重试。", "Tap 'Change update source' to switch mirrors and try again.");

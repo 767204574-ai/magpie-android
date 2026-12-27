@@ -4153,4 +4153,16 @@
     <string name="i18n_4150" formatted="false">"• 「存储与缓存」所有弹窗改用底部圆角弹层（不再用系统白框），勾选框换成圆角小方块，修复顶部图例折行与「可安全释放」被裁切"</string>
     <string name="i18n_4151" formatted="false">"• 用量记录与脱敏记录支持分开勾选清理，并可选「先备份再清理」或「不备份直接清理」；不备份清理需等 5 秒倒计时确认后才会执行"</string>
     <string name="i18n_4152" formatted="false">"• 修复「先备份」在备份写入失败时仍删除原用量记录的风险；备份目录写不进公共 Download 时自动回退到免权限的 App 专属备份目录并提示具体路径"</string>
+    <string name="i18n_4153" formatted="false">"直接清理全部历史记录（请先勾选类别）"</string>
+    <string name="i18n_4154" formatted="false">"直接清理全部历史记录（没有可清理的记录）"</string>
+    <string name="i18n_4155" formatted="false">"，不按所选时间，5 秒倒计时）"</string>
+    <string name="i18n_4156" formatted="false">"请先勾选要清理的类别"</string>
+    <string name="i18n_4157" formatted="false">"没有可清理的历史记录"</string>
+    <string name="i18n_4158" formatted="false">"直接清理全部历史记录（不按所选时间）"</string>
+    <string name="i18n_4159" formatted="false">"不备份 · 永久删除 · 5 秒倒计时确认"</string>
+    <string name="i18n_4160" formatted="false">"用量记录（全部日期）"</string>
+    <string name="i18n_4161" formatted="false">"脱敏记录（全部日期）"</string>
+    <string name="i18n_4162" formatted="false">"⚠ 本次不创建备份，将删除所选类别的全部历史记录（不只是所选天数之前的）。删除后无法找回。"</string>
+    <string name="i18n_4163" formatted="false">"直接清理全部历史记录（"</string>
+    <string name="i18n_4164" formatted="false">"• 「用量与脱敏历史记录」原按钮下方新增「直接清理全部历史记录（不按所选时间）」按钮：无视保留天数，按当前勾选类别清掉全部历史，同样需要 5 秒倒计时确认后才会执行"</string>
 </resources>
