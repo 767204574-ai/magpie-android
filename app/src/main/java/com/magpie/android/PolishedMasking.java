@@ -228,14 +228,15 @@ final class PolishedMasking {
         MaskBars(Ui ui, JSONArray arr) {
             super(ui.ctx);
             this.ui = ui;
-            int n = Math.min(arr.length(), 14);
+            int n = arr.length();
             vals = new float[n];
             labels = new String[n];
+            String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
             for (int i = 0; i < n; i++) {
                 JSONObject d = NativeData.at(arr, i);
                 vals[i] = d == null ? 0 : (float) NativeData.lng(d, "n");
                 String day = d == null ? "" : NativeData.str(d, "day", "");
-                if (i == n - 1) {
+                if (day.equals(today)) {
                     labels[i] = "今天";
                 } else if (day.length() >= 10) {
                     labels[i] = day.substring(5, 7) + "/" + day.substring(8, 10);
@@ -274,17 +275,18 @@ final class PolishedMasking {
             float barW = Math.min(ui.dp(24), step * 0.42f);
             for (int i = 0; i < vals.length; i++) {
                 float ratio = vals[i] / maxV;
-                float bh = Math.max(ui.dp(4), (bottom - top) * ratio);
+                float bh = vals[i] > 0 ? Math.max(ui.dp(4), (bottom - top) * ratio) : 0f;
                 float left = step * i + (step - barW) / 2f;
                 float right = left + barW;
-                boolean hi = (i == peak || i == vals.length - 1) && vals[i] > 0;
+                boolean isToday = "今天".equals(labels[i]);
+                boolean hi = (i == peak || isToday) && vals[i] > 0;
                 p.setColor(hi ? ui.col(M3.PRIMARY)
                         : Ui.blend(ui.col(M3.PRIMARY), ui.polishedCardFill(), 0.45f));
-                canvas.drawRoundRect(new android.graphics.RectF(left, bottom - bh, right, bottom),
+                if (vals[i] > 0) canvas.drawRoundRect(new android.graphics.RectF(left, bottom - bh, right, bottom),
                         ui.dp(6), ui.dp(6), p);
-                textP.setColor(i == vals.length - 1 ? ui.col(M3.PRIMARY) : ui.col(M3.ON_SURFACE_VARIANT));
+                textP.setColor(isToday ? ui.col(M3.PRIMARY) : ui.col(M3.ON_SURFACE_VARIANT));
                 textP.setTypeface(Typeface.create("sans-serif",
-                        i == vals.length - 1 ? Typeface.BOLD : Typeface.NORMAL));
+                        isToday ? Typeface.BOLD : Typeface.NORMAL));
                 canvas.drawText(I18n.t(labels[i]), left + barW / 2f, h - ui.dp(4), textP);
             }
         }

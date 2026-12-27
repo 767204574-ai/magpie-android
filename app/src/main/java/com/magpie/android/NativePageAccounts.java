@@ -572,7 +572,7 @@ final class NativePageAccounts extends NativePage {
         if (true) {
             QuotaAgg.Total tot = QuotaAgg.total(accounts);
             boolean anyOn = checkinState != null && anyCheckinOn(checkinState);
-            return PolishedViews.accountSummary(ui, accounts, providers, tot.value, tot.note, anyOn,
+            return PolishedViews.accountSummary(ui, accounts, providers, tot.value, tot.note, tot.label, anyOn,
                     this::showCheckinStationOffline, this::showCheckinSheet, this::toggleAccountMask);
         }
         // 宽度必须和下面的供应商卡一致（用户实测「上宽下小不好看」）。
@@ -599,7 +599,7 @@ final class NativePageAccounts extends NativePage {
         // 第三格：总积分。比原来的「0 家已关闭」有用得多——那个值几乎恒为 0，
         // 白占三分之一栏位；积分是每天都会看的数。
         QuotaAgg.Total tot = QuotaAgg.total(accounts);
-        row.addView(ui.stat(tot.value, "总积分", M3.ON_SURFACE, 1f));
+        row.addView(ui.stat(tot.value, tot.label, M3.ON_SURFACE, 1f));
 
         card.addView(row);
 
@@ -2834,8 +2834,8 @@ final class NativePageAccounts extends NativePage {
             MagpieApi.Result r = MagpieApi.post(host, path, body, 30_000);
             host.post(() -> {
                 button.setEnabled(true);
-                button.setText(I18n.t(wantOn ? "停用" : "启用"));
                 if (!r.ok()) {
+                    button.setText(I18n.t(nowOn ? "停用" : "启用"));
                     toast("操作失败：" + r.why());
                     return;
                 }

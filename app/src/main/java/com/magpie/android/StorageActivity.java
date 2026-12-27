@@ -907,7 +907,7 @@ public class StorageActivity extends I18nActivity {
             seg.setOnClickListener(x -> {
                 keepDays = v;
                 sp().edit().putInt(K_KEEP_DAYS, v).apply();
-                refreshAllKeepPosition();
+                scanAndRender(); // recompute history estimates for the new retention
             });
             segs.addView(seg, segLp(i));
         }
@@ -1225,7 +1225,8 @@ public class StorageActivity extends I18nActivity {
                 }
             }
         };
-        tick.run();
+        // Body is built before Dialog.show(); the first sync tick would see !isShowing().
+        dlg.setOnShowListener(d -> tick.run());
         confirm.setOnClickListener(v -> {
             if (!confirm.isEnabled()) return;
             h.removeCallbacks(tick);

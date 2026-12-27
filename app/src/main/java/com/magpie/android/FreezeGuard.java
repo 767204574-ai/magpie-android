@@ -173,12 +173,17 @@ final class FreezeGuard {
     // 通知
     // ------------------------------------------------------------------
 
-    private static void createChannel(Context ctx) {
+    /** 切换语言只更新已有渠道，不给未使用提醒的设备新增渠道。 */
+    static void refreshLanguage(Context ctx) {
+        createChannel(ctx, true);
+    }
+
+    private static void createChannel(Context ctx, boolean existingOnly) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
             return;
         }
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm == null) {
+        if (nm == null || (existingOnly && nm.getNotificationChannel(CHANNEL_ID) == null)) {
             return;
         }
         NotificationChannel ch = new NotificationChannel(
@@ -205,7 +210,7 @@ final class FreezeGuard {
 
     private static void post(Context ctx, String title, String body) {
         try {
-            createChannel(ctx);
+            createChannel(ctx, false);
             NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null) {
                 return;

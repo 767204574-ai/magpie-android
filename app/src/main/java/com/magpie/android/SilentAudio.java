@@ -408,6 +408,36 @@ final class SilentAudio {
     // MediaSession + 通知
     // ------------------------------------------------------------------
 
+    /** 沿用原会话和播放状态；不能为了切语言重启音轨或打断让路。 */
+    static synchronized void refreshLanguage(Context app) {
+        if (running && session != null) {
+            updateMetadata(session);
+            postMediaNotification(app);
+        } else if (Build.VERSION.SDK_INT >= 26) {
+            NotificationManager nm = app.getSystemService(NotificationManager.class);
+            NotificationChannel ch = nm == null ? null : nm.getNotificationChannel(CHANNEL);
+            if (ch != null) {
+                ch.setName(I18n.t("静音保活"));
+                nm.createNotificationChannel(ch);
+            }
+        }
+    }
+
+    private static String mediaTitle() {
+        return I18n.isEnglish() ? "Magpie is running in the background" : "Magpie 后台运行中";
+    }
+
+    private static void updateMetadata(MediaSession ms) {
+        try {
+            ms.setMetadata(new MediaMetadata.Builder()
+                    .putString(MediaMetadata.METADATA_KEY_TITLE, mediaTitle())
+                    .putString(MediaMetadata.METADATA_KEY_ARTIST, I18n.t("静音保活"))
+                    .putString(MediaMetadata.METADATA_KEY_ALBUM, "Magpie")
+                    .build());
+        } catch (Throwable ignored) {
+        }
+    }
+
     private static void initSession(Context app) {
         MediaSession ms = new MediaSession(app, "magpie-keepalive");
         try {
@@ -415,14 +445,7 @@ final class SilentAudio {
                     | MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
         } catch (Throwable ignored) {
         }
-        try {
-            ms.setMetadata(new MediaMetadata.Builder()
-                    .putString(MediaMetadata.METADATA_KEY_TITLE, I18n.t("Magpie 后台运行中"))
-                    .putString(MediaMetadata.METADATA_KEY_ARTIST, I18n.t("静音保活"))
-                    .putString(MediaMetadata.METADATA_KEY_ALBUM, "magpie")
-                    .build());
-        } catch (Throwable ignored) {
-        }
+        updateMetadata(ms);
         try {
             ms.setCallback(new MediaSession.Callback() {
                 @Override
@@ -462,8 +485,9 @@ final class SilentAudio {
                     ? new Notification.Builder(app, CHANNEL)
                     : new Notification.Builder(app);
             b.setSmallIcon(R.drawable.ic_shield_check)
-                    .setContentTitle(I18n.t("Magpie 后台运行中"))
+                    .setContentTitle(mediaTitle())
                     .setContentText(I18n.t("静音保活已启用"))
+                    .setOnlyAlertOnce(true)
                     .setOngoing(true)
                     .setShowWhen(false)
                     .setVisibility(Notification.VISIBILITY_PUBLIC);

@@ -317,33 +317,12 @@ final class NativeData {
 
     /** 解析 Go 的 RFC3339Nano：2026-11-14T15:04:05.999+08:00 / …Z。 */
     static long parseTime(String s) {
-        if (s == null || s.length() < 19) {
-            return 0;
-        }
-        String t = s.trim();
-        int offsetSec = 0;
-        Matcher m = TZ.matcher(t);
-        if (m.find()) {
-            offsetSec = (Integer.parseInt(m.group(1)) * 60 + Integer.parseInt(m.group(2))) * 60;
-            t = t.substring(0, m.start());
-        } else if (t.endsWith("Z")) {
-            t = t.substring(0, t.length() - 1);
-        }
-        int dot = t.indexOf('.');
-        if (dot > 0) {
-            t = t.substring(0, dot);
-        }
+        if (s == null || s.length() < 19) return 0;
         try {
-            synchronized (ISO) {
-                Date d = ISO.parse(t);
-                if (d == null) {
-                    return 0;
-                }
-                // Go 的零值时间（0001-01-01T00:00:00Z）在界面上等于「没有」
-                long ms = d.getTime() - offsetSec * 1000L;
-                return ms < 0 ? 0 : ms;
-            }
-        } catch (Exception e) {
+            // Actual offset (including half-hour and negative offsets) and nanosecond precision.
+            long ms = java.time.OffsetDateTime.parse(s.trim()).toInstant().toEpochMilli();
+            return ms < 0 ? 0 : ms;   // Go zero time has no meaningful expiry
+        } catch (Throwable ignored) {
             return 0;
         }
     }

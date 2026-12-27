@@ -10,7 +10,6 @@ import android.widget.RemoteViews;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.Locale;
 
 /**
  * 桌面小部件：显示网关运行状态 + 今日 Token 用量 / 输出速度 / 缓存命中率。
@@ -92,7 +91,7 @@ public class MagpieWidgetProvider extends AppWidgetProvider {
             v.setTextViewText(R.id.widget_cache, I18n.t(TodayStats.cacheText(ctx)));
             int prog = (int) Math.round(Math.max(0, Math.min(100, s.cacheHit)) * 10);
             v.setProgressBar(R.id.widget_cache_bar, 1000, prog, false);
-            String time = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date(s.at));
+            String time = new SimpleDateFormat("HH:mm", I18n.javaLocale()).format(new Date(s.at));
             v.setTextViewText(R.id.widget_updated, I18n.t("今日统计 · 更新 " + time));
         } else {
             v.setTextViewText(R.id.widget_tokens, I18n.t("—"));

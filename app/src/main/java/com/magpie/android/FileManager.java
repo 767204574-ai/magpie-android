@@ -609,14 +609,20 @@ final class FileManager {
                 if (!destDir.isDirectory() && !destDir.mkdirs()) {
                     throw new IOException("无法进入目录 " + destDir.getAbsolutePath());
                 }
-                try (InputStream in = act.getContentResolver().openInputStream(uri);
-                     FileOutputStream out = new FileOutputStream(dst)) {
-                    byte[] buf = new byte[1 << 16];
-                    int n;
-                    while ((n = in.read(buf)) != -1) {
-                        out.write(buf, 0, n);
+                File tmp = new File(destDir, fname + ".import.tmp");
+                try (InputStream in = act.getContentResolver().openInputStream(uri)) {
+                    if (in == null) throw new IOException("无法打开来源文件");
+                    try (FileOutputStream out = new FileOutputStream(tmp)) {
+                        byte[] buf = new byte[1 << 16];
+                        int n;
+                        while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+                        out.flush();
+                        out.getFD().sync();
                     }
-                    out.flush();
+                    if (dst.exists()) throw new IOException("目标文件已存在，请先改名或删除原文件");
+                    if (!tmp.renameTo(dst)) throw new IOException("无法写入目标文件");
+                } finally {
+                    if (tmp.exists() && tmp != dst) tmp.delete();
                 }
             } catch (Exception e) {
                 err = e.getMessage() == null ? e.toString() : e.getMessage();

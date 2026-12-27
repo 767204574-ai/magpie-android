@@ -5,6 +5,8 @@ import android.os.Build;
 import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;
 
+import java.lang.ref.WeakReference;
+
 /**
  * 快捷设置磁贴：下拉状态栏一键启停网关。
  *
@@ -12,6 +14,16 @@ import android.service.quicksettings.TileService;
  * 磁贴和服务在同一进程，开销可以忽略。
  */
 public class GatewayTileService extends TileService {
+
+    // 仅刷新已展开的磁贴。未展开时由下次 onStartListening 读取新语言，不唤醒服务。
+    private static WeakReference<GatewayTileService> listening = new WeakReference<>(null);
+
+    static void refreshLanguage() {
+        GatewayTileService service = listening.get();
+        if (service != null) {
+            service.refresh();
+        }
+    }
 
     @Override
     public void onTileAdded() {
@@ -22,7 +34,16 @@ public class GatewayTileService extends TileService {
     @Override
     public void onStartListening() {
         super.onStartListening();
+        listening = new WeakReference<>(this);
         refresh();
+    }
+
+    @Override
+    public void onStopListening() {
+        if (listening.get() == this) {
+            listening.clear();
+        }
+        super.onStopListening();
     }
 
     @Override

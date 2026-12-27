@@ -510,7 +510,7 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
         }
         if (webReleased && web == null) {
             rebuildWeb(false);
-            webReleased = false;
+            // Do not clear the flag here: rebuildWeb clears it only after the new WebView exists.
         }
         // 从设置页回来可能换了背景/莫奈色，重画一遍
         applyTheme();
@@ -519,7 +519,7 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
         if (patchNote != null && !patchNote.isEmpty()) {
             I18n.toast(this, patchNote, Toast.LENGTH_LONG).show();
         }
-        if (!loaded && !polling && GatewayService.isAlive()) {
+        if (!loaded && !polling && (GatewayService.isAlive() || GatewayService.isReady() || GatewayService.isStarting())) {
             poll();
         }
     }
@@ -1160,20 +1160,16 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
      * 直接重新加载首页最可靠。网关的数据不受影响。
      */
     private void rebuildWeb(final boolean crashed) {
-        if (webRebuilding || isFinishing() || isDestroyed() || webCard == null || web == null) {
+        if (webRebuilding || isFinishing() || isDestroyed() || webCard == null) {
             return;
         }
         webRebuilding = true;
         try {
             ViewGroup parent = (ViewGroup) webCard;
-            try {
-                web.setWebViewClient(null);
-            } catch (Exception ignored) {
-            }
-            parent.removeView(web);
-            try {
-                web.destroy();
-            } catch (Exception ignored) {
+            if (web != null) {
+                try { web.setWebViewClient(null); } catch (Exception ignored) {}
+                try { parent.removeView(web); } catch (Exception ignored) {}
+                try { web.destroy(); } catch (Exception ignored) {}
             }
 
             web = new WebView(this);
@@ -1186,9 +1182,10 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
             web.setBackgroundColor(M3.current(this)[M3.SURFACE]);
 
             loaded = false;
+            if (webReleased) webReleased = false;
             I18n.toast(this, crashed ? R.string.web_render_crashed : R.string.web_restarted,
                     Toast.LENGTH_LONG).show();
-            if (GatewayService.isAlive()) {
+            if (GatewayService.isAlive() || GatewayService.isReady()) {
                 loadPage();
             } else {
                 showStatus();
@@ -1693,6 +1690,7 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
     // ------------------------------------------------------------------
 
     private void startGatewayAndWait() {
+        if (polling) return; // repeated taps must not queue another service start/restart
         coveringLoad = false;
         ui.removeCallbacks(pollPageVisibleTask);
         ui.removeCallbacks(coverFallbackTask);
@@ -1700,11 +1698,13 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
         ui.removeCallbacks(showOpeningTask);
         ui.postDelayed(showOpeningTask, 350);
         try {
-            Intent i = new Intent(this, GatewayService.class);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                startForegroundService(i);
-            } else {
-                startService(i);
+            if (!GatewayService.isAlive() && !GatewayService.isReady() && !GatewayService.isStarting()) {
+                Intent i = new Intent(this, GatewayService.class);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    startForegroundService(i);
+                } else {
+                    startService(i);
+                }
             }
         } catch (Exception e) {
             Log.e(TAG, "cannot start the service", e);
@@ -1713,113 +1713,90 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
     }
 
     private void poll() {
-        if (polling) {
-            return;
-        }
+        if (polling) return;
         polling = true;
         final int myGen = ++pollGen;
-        String host = Prefs.browserHost(this);
-        int port = GatewayService.webPort(this);
+        final String host = Prefs.browserHost(this);
+        final int port = GatewayService.webPort(this);
         ui.post(() -> {
             if (myGen == pollGen && !isFinishing() && !isDestroyed()) {
                 statusTitle.setText(R.string.status_starting);
             }
         });
         new Thread(() -> {
-            // 不能只看「端口通了」就加载页面。
-            //
-            // magpie 在部分内核版本上不采纳 MAGPIE_WEB_KEY（实测 0.1.6011：
-            // 界面传 b37e86b7，magpie 自己生成了 f71d1e3b），所以端口刚打开那一刻
-            // 本地 key 很可能还是错的。这时 loadUrl 会落到 magpie 的 Sign in 页，
-            // 而之后即使 syncKeyFromLine 把 key 对齐了，也没人叫 WebView 重载 ——
-            // 用户就一直卡在登录框（除非切后台再回来触发 onResume）。
-            //
-            // 所以这里等「端口通 + key 校验通过」两个条件都满足；**等不到就不加载页面**，
-            // 显示状态页让用户重试，避免带旧 key / 半就绪状态把页面加载成白屏。
-            boolean portUp = false;
-            boolean keyOk = false;
-            boolean directFallback = false;
-            long portUpAt = 0L;
-            int foreignUid = -1;
-            int keyWaited = 0;
-            final boolean procNetOk = GatewayService.procNetReadable();
-            for (int i = 0; i < 400; i++) {
-                if (myGen != pollGen || Thread.currentThread().isInterrupted()) {
-                    return;
-                }
-                if (GatewayService.portOpen(host, port)) {
-                    portUp = true;
-                    if (portUpAt == 0L) {
-                        portUpAt = System.currentTimeMillis();
-                    }
-                    // 先确认「监听这个端口的是不是我们自己」，再决定要不要把 key 发过去。
-                    // 顺序反了就等于把 webKey 递给抢占者：本机任何 App 抢先在 3430
-                    // 上 listen，只要能回 200，这一步就会把密钥当 Cookie 发出去（S10）。
-                    if (procNetOk) {
+            final int[] foreign = {-1};
+            final WebGatewayWait wait = new WebGatewayWait(android.os.SystemClock.elapsedRealtime());
+            WebGatewayWait.Probe probe = new WebGatewayWait.Probe() {
+                @Override public long now() { return android.os.SystemClock.elapsedRealtime(); }
+                @Override public void pause(long ms) throws InterruptedException { Thread.sleep(ms); }
+                @Override public WebGatewayWait.Port port() {
+                    if (!GatewayService.portOpen(host, port)) return WebGatewayWait.Port.CLOSED;
+                    if (GatewayService.procNetReadable()) {
                         int uid = GatewayService.listeningUid(port);
-                        int mine = android.os.Process.myUid();
-                        if (uid > 0 && uid != mine) {
-                            foreignUid = uid;
-                            break;
+                        if (uid > 0 && uid != android.os.Process.myUid()) {
+                            foreign[0] = uid;
+                            return WebGatewayWait.Port.OCCUPIED;
                         }
                     }
-                    if (GatewayService.gatewayIsOursPublic(this, port)) {
-                        keyOk = true;
-                        break;   // 端口通 + 是我们的 + key 对得上：加载
-                    }
-                    // 端口是我们的但 key / 状态还没对上（新内核刚起、key 还在同步）。
-                    // 有些内核不采纳 MAGPIE_WEB_KEY、自己生成 key：过几秒从启动横幅回读一次，
-                    // 对齐后下一轮校验就能通过；等不到也不硬加载，交给状态页 + 重试。
-                    if (keyWaited == 3 || keyWaited == 10 || keyWaited == 20) {
-                        GatewayService.resyncKeyFromLog(this);
-                    }
-                    // 端口已开且是本进程内核在跑：HTTP 探测若因冷启动繁忙超时，最多再等 15 秒
-                    // 就直接让 WebView 用 ?k= 加载（浏览器也是这么做的，WebView 会自己拿 303 Cookie），
-                    // 不再无限卡在「网页端口已打开，但还没通过校验」。
-                    if (System.currentTimeMillis() - portUpAt >= 15000L
-                            && GatewayService.isAlive()) {
-                        directFallback = true;
-                        break;
-                    }
-                    if (++keyWaited >= 60) {
-                        break;
-                    }
+                    return WebGatewayWait.Port.OPEN;
                 }
-                GatewayService.sleep(300);
+                @Override public WebGatewayWait.Result http(long deadline) {
+                    int code = GatewayService.gatewayHttpState(MainActivity.this, port, deadline);
+                    if (code == GatewayService.GW_PROBE_OK) return WebGatewayWait.Result.READY;
+                    if (code == GatewayService.GW_PROBE_BAD_KEY) return WebGatewayWait.Result.REJECTED;
+                    if (now() >= deadline) return WebGatewayWait.Result.TIMEOUT;
+                    return WebGatewayWait.Result.UNVERIFIED;
+                }
+                @Override public void refresh() { GatewayService.resyncKeyFromLog(MainActivity.this); }
+            };
+            WebGatewayWait.Result result;
+            try {
+                result = wait.run(probe);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            } catch (Throwable e) {
+                result = WebGatewayWait.Result.UNVERIFIED;
             }
-            final boolean go = portUp && foreignUid < 0 && (keyOk || directFallback);
-            final boolean fKeyOk = keyOk;
-            final boolean fPortUp = portUp;
-            final int fUid = foreignUid;
+            final WebGatewayWait.Result fResult = result;
+            final int fAttempts = wait.attempts;
+            final long fElapsed = Math.max(0, android.os.SystemClock.elapsedRealtime() - wait.start);
+            final int fForeign = foreign[0];
             ui.post(() -> {
-                if (myGen != pollGen || isFinishing() || isDestroyed()) {
-                    return;
-                }
+                if (myGen != pollGen || isFinishing() || isDestroyed()) return;
                 polling = false;
                 ui.removeCallbacks(showOpeningTask);
-                if (fUid > 0) {
-                    // 端口被别人占着：绝不把 key 发过去，也不加载那一页。
-                    statusTitle.setText(I18n.t("端口被占用"));
-                    statusTitle.setTextColor(M3.current(this)[M3.ERROR]);
-                    I18n.toast(this, "网页端口 " + port + " 被其他应用占用（uid "
-                                    + fUid + "），为安全不会把你的访问密钥发过去。"
-                                    + "请关掉那个应用后点重试",
-                            Toast.LENGTH_LONG).show();
-                    showStatus();
+                if (fResult == WebGatewayWait.Result.READY) {
+                    loadPage();
                     return;
                 }
-                if (go) {
-                    loadPage();
+                showStatus();
+                if (fResult == WebGatewayWait.Result.OCCUPIED) {
+                    statusTitle.setText(I18n.t("端口被占用"));
+                    statusTitle.setTextColor(M3.current(this)[M3.ERROR]);
+                    statusBody.setText(I18n.isEnglish()
+                            ? "Web port " + port + " is used by another app (uid " + fForeign + "). To protect your access key it was not sent. Close that app, then tap Retry."
+                            : "网页端口 " + port + " 被其他应用占用（uid " + fForeign + "）。为保护访问密钥，未向它发送密钥。请关闭该应用后点「重试」。");
+                } else if (fResult == WebGatewayWait.Result.MAINTENANCE) {
+                    statusTitle.setText(I18n.isEnglish() ? "Maintenance in progress" : "正在维护文件");
+                    statusBody.setText(I18n.isEnglish() ? "Please wait, then tap Retry." : "请稍等，再点「重试」。");
                 } else {
-                    showStatus();
-                    if (fPortUp && !fKeyOk) {
-                        // 端口已开但还没通过鉴权 / 状态校验：别显示成「内核没运行」误导用户
-                        statusTitle.setText(I18n.t("网关还在启动…"));
-                        statusBody.setText(I18n.t("网页端口已打开，但还没通过校验（密钥可能还在同步，"
-                                + "或内核刚更新完还在初始化）。\n请稍等几秒再点「重试」。"));
-                        overlay.setVisibility(View.VISIBLE);
+                    statusTitle.setText(I18n.isEnglish() ? "Console is not ready" : "控制后台暂时无法连接");
+                    String detail;
+                    switch (fResult) {
+                        case CLOSED: detail = I18n.isEnglish() ? "No web port was detected." : "没有检测到网页端口。"; break;
+                        case LOST: detail = I18n.isEnglish() ? "The web port was reachable earlier, but has now closed." : "网页端口曾经打开，但现在已经关闭。"; break;
+                        case TIMEOUT: detail = I18n.isEnglish() ? "The time limit was reached before a usable web response." : "检查达到总时限，未取得可用的网页响应。"; break;
+                        case REJECTED: detail = I18n.isEnglish() ? "The page authentication check did not pass." : "页面认证校验未通过。"; break;
+                        case PAGE_ERROR: detail = I18n.isEnglish() ? "The page failed to load." : "页面加载失败。"; break;
+                        default: detail = I18n.isEnglish() ? "The web port was reachable, but full verification did not pass." : "网页端口已打开，但未通过完整校验。"; break;
                     }
+                    String timing = I18n.isEnglish()
+                            ? String.format(java.util.Locale.US, "This check has ended (%d attempts, %.1f s).", fAttempts, fElapsed / 1000.0)
+                            : String.format(java.util.Locale.US, "本轮检查已结束（检查 %d 次，用时 %.1f 秒）。", fAttempts, fElapsed / 1000.0);
+                    statusBody.setText(timing + "\n" + detail + "\n" + (I18n.isEnglish() ? "Tap Retry to check again." : "请点「重试」重新检查。"));
                 }
+                overlay.setVisibility(View.VISIBLE);
             });
         }, "magpie-wait").start();
     }

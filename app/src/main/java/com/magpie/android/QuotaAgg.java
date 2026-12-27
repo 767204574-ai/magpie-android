@@ -166,6 +166,8 @@ final class QuotaAgg {
     static final class Total {
         /** 主数字，如 "1.2万"、"366.08"；读不到就是 "—"。 */
         String value = "—";
+        /** 主数字的单位标题；只有货币余额时不是“总积分”。 */
+        String label = "总积分";
         /** 副文，如 "剩余：1710 / 10903 积分"；读不到就是空串。 */
         String note = "";
     }
@@ -261,7 +263,8 @@ final class QuotaAgg {
         // 主数字优先积分，没有积分就用第一种货币；其余各组列在后面，绝不混加。
         String mainKey = sums.containsKey("credits") ? "credits" : sums.keySet().iterator().next();
         double mainSum = sums.get(mainKey);
-        t.value = brief(mainSum);
+        t.value = ("credits".equals(mainKey) ? "" : mainKey) + brief(mainSum);
+        t.label = "credits".equals(mainKey) ? "总积分" : "账户余额";
         StringBuilder note = new StringBuilder("剩余：").append(brief(mainSum));
         for (Map.Entry<String, Double> ge : sums.entrySet()) {
             if (ge.getKey().equals(mainKey)) {

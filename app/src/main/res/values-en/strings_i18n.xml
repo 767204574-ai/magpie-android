@@ -1696,7 +1696,7 @@
     <string name="i18n_1693" formatted="false">"Open a diagnostics port on this device for AI software to connect"</string>
     <string name="i18n_1694" formatted="false">"Desktop floating ball: icon, size, position, and whether it can be dragged off-screen are all on this page"</string>
     <string name="i18n_1695" formatted="false">"Floating ball keep-alive; icon and size adjustable"</string>
-    <string name="i18n_1696" formatted="false">"Why the diagnostics background service gets frozen"</string>
+    <string name="i18n_1696" formatted="false">"Find out why Android freezes Magpie in the background."</string>
     <string name="i18n_1697" formatted="false">"Check background keep-alive: per device model, lists missing permissions and jumps to settings with one tap"</string>
     <string name="i18n_1698" formatted="false">"Browse, import, and delete files in HOME"</string>
     <string name="i18n_1699" formatted="false">"Remove old Bun versions, leftover update packages, and other rebuildable content"</string>
@@ -1721,8 +1721,8 @@
     <string name="i18n_1718" formatted="false">"Export the configuration as an archive to the phone or restore from zip; plugin bodies and caches are excluded"</string>
     <string name="i18n_1719" formatted="false">"Turn on if the console page won't open"</string>
     <string name="i18n_1720" formatted="false">"Check for a new app version (APK) and download it directly"</string>
-    <string name="i18n_1721" formatted="false">"Check for a new magpie kernel; no app reinstall needed after updating"</string>
-    <string name="i18n_1722" formatted="false">"Stable/beta channels and update feeds for the kernel and the app"</string>
+    <string name="i18n_1721" formatted="false">"Update the Magpie core without reinstalling the app."</string>
+    <string name="i18n_1722" formatted="false">"Choose update channels and sources for the Magpie core and the app separately."</string>
     <string name="i18n_1723" formatted="false">"Port, LAN access, background release, and launch at boot"</string>
     <string name="i18n_1724" formatted="false">"Official repository, port author, and license"</string>
     <string name="i18n_1725" formatted="false">"Quick tour: long-press the icon to customize the top bar, open the console"</string>
@@ -1758,12 +1758,12 @@
     <string name="i18n_1755" formatted="false">"Files &amp; storage"</string>
     <string name="i18n_1756" formatted="false">"Backup"</string>
     <string name="i18n_1757" formatted="false">"Updates &amp; system"</string>
-    <string name="i18n_1758" formatted="false">"Check app update"</string>
+    <string name="i18n_1758" formatted="false">"Check for app updates"</string>
     <string name="i18n_1759" formatted="false">"Update settings"</string>
     <string name="i18n_1760" formatted="false">"App settings"</string>
     <string name="i18n_1761" formatted="false">"About"</string>
     <string name="i18n_1762" formatted="false">"Getting started"</string>
-    <string name="i18n_1763" formatted="false">"Check kernel update"</string>
+    <string name="i18n_1763" formatted="false">"Check for Magpie core updates"</string>
     <string name="i18n_1764" formatted="false">"\" settings"</string>
     <string name="i18n_1765" formatted="false">"No match for \""</string>
     <string name="i18n_1766" formatted="false">"Settings"</string>
@@ -1812,7 +1812,7 @@
     <string name="i18n_1809" formatted="false">" requests"</string>
     <string name="i18n_1810" formatted="false">"No requests"</string>
     <string name="i18n_1811" formatted="false">"Saved "</string>
-    <string name="i18n_1812" formatted="false">"Avg first response"</string>
+    <string name="i18n_1812" formatted="false">"Avg. time to first token"</string>
     <string name="i18n_1813" formatted="false">" timed samples"</string>
     <string name="i18n_1814" formatted="false">"No timing samples"</string>
     <string name="i18n_1815" formatted="false">"Today"</string>
@@ -1820,10 +1820,10 @@
     <string name="i18n_1817" formatted="false">"No requests today."</string>
     <string name="i18n_1818" formatted="false">"Success includes success after rerouting; reroutes and final errors are counted separately."</string>
     <string name="i18n_1819" formatted="false">"Output speed"</string>
-    <string name="i18n_1820" formatted="false">"Actual average peak"</string>
-    <string name="i18n_1821" formatted="false">"Theoretical peak"</string>
+    <string name="i18n_1820" formatted="false">"Average output speed"</string>
+    <string name="i18n_1821" formatted="false">"Typical output speed"</string>
     <string name="i18n_1822" formatted="false">" timings"</string>
-    <string name="i18n_1823" formatted="false">"Avg first token "</string>
+    <string name="i18n_1823" formatted="false">"Avg. TTFT: "</string>
     <string name="i18n_1824" formatted="false">"No first-token timing data"</string>
     <string name="i18n_1825" formatted="false">"Gateway address"</string>
     <string name="i18n_1826" formatted="false">"For local calls, Authorization can be any value; other devices use the address and key above."</string>
@@ -1839,14 +1839,14 @@
     <string name="i18n_1836" formatted="false">"Matched "</string>
     <string name="i18n_1837" formatted="false">"No matching requests."</string>
     <string name="i18n_1838" formatted="false">"No requests to display."</string>
-    <string name="i18n_1839" formatted="false">"First response "</string>
+    <string name="i18n_1839" formatted="false">"TTFT "</string>
     <string name="i18n_1840" formatted="false">" · Duration "</string>
     <string name="i18n_1841" formatted="false">"Request details"</string>
     <string name="i18n_1842" formatted="false">"Time"</string>
     <string name="i18n_1843" formatted="false">"Account"</string>
     <string name="i18n_1844" formatted="false">"Status code"</string>
     <string name="i18n_1845" formatted="false">"Duration"</string>
-    <string name="i18n_1846" formatted="false">"First response"</string>
+    <string name="i18n_1846" formatted="false">"Time to first token"</string>
     <string name="i18n_1847" formatted="false">"Attempts"</string>
     <string name="i18n_1848" formatted="false">"Input"</string>
     <string name="i18n_1849" formatted="false">"Output"</string>
@@ -1931,7 +1931,7 @@
     <string name="i18n_1928" formatted="false">"Search providers or route groups"</string>
     <string name="i18n_1929" formatted="false">"Target model"</string>
     <string name="i18n_1930" formatted="false">"Select model"</string>
-    <string name="i18n_1931" formatted="false">"Test page"</string>
+    <string name="i18n_1931" formatted="false">"Test models on this page"</string>
     <string name="i18n_1932" formatted="false">"Tap a model to switch and test its speed immediately"</string>
     <string name="i18n_1933" formatted="false">"Filter models by name or ID"</string>
     <string name="i18n_1934" formatted="false">"Previous"</string>
@@ -1939,13 +1939,13 @@
     <string name="i18n_1936" formatted="false">"Connectivity test"</string>
     <string name="i18n_1937" formatted="false">"Streaming probe"</string>
     <string name="i18n_1938" formatted="false">"Stop probe"</string>
-    <string name="i18n_1939" formatted="false">"First token TTFT"</string>
+    <string name="i18n_1939" formatted="false">"TTFT"</string>
     <string name="i18n_1940" formatted="false">"Frames/s"</string>
     <string name="i18n_1941" formatted="false">"Total time"</string>
     <string name="i18n_1942" formatted="false">"Upstream sources · Load failed"</string>
     <string name="i18n_1943" formatted="false">"Tap to retry"</string>
     <string name="i18n_1944" formatted="false">"No providers or models found"</string>
-    <string name="i18n_1945" formatted="false">"Dashboard mode: Connectivity test and Test page work; Streaming probe needs the local gateway"</string>
+    <string name="i18n_1945" formatted="false">"Dashboard mode supports “Connectivity test” and “Test models on this page”. Streaming probes require the local gateway."</string>
     <string name="i18n_1946" formatted="false">" models · tap Connectivity test or Streaming probe below to start"</string>
     <string name="i18n_1947" formatted="false">" targets"</string>
     <string name="i18n_1948" formatted="false">"No available targets in group"</string>
@@ -1978,10 +1978,10 @@
     <string name="i18n_1975" formatted="false">"Stream test: "</string>
     <string name="i18n_1976" formatted="false">"Streaming probe of "</string>
     <string name="i18n_1977" formatted="false">"No testable models on this page"</string>
-    <string name="i18n_1978" formatted="false">"Page 0/"</string>
+    <string name="i18n_1978" formatted="false">"Testing 0/"</string>
     <string name="i18n_1979" formatted="false">" models on this page one by one…"</string>
     <string name="i18n_1980" formatted="false">"Testing all "</string>
-    <string name="i18n_1981" formatted="false">"Page test "</string>
+    <string name="i18n_1981" formatted="false">"Testing "</string>
     <string name="i18n_1982" formatted="false">"Stopped"</string>
     <string name="i18n_1983" formatted="false">"Partially available"</string>
     <string name="i18n_1984" formatted="false">" partially available · "</string>
@@ -1992,8 +1992,8 @@
     <string name="i18n_1989" formatted="false">"Probe error"</string>
     <string name="i18n_1990" formatted="false">"Stream error"</string>
     <string name="i18n_1991" formatted="false">"Failed: "</string>
-    <string name="i18n_1992" formatted="false">"Page test complete"</string>
-    <string name="i18n_1993" formatted="false">"Page test stopped"</string>
+    <string name="i18n_1992" formatted="false">"Model tests complete"</string>
+    <string name="i18n_1993" formatted="false">"Model tests stopped"</string>
     <string name="i18n_1994" formatted="false">" failed"</string>
     <string name="i18n_1995" formatted="false">" passed, ❌ "</string>
     <string name="i18n_1996" formatted="false">"(done "</string>
@@ -2089,16 +2089,16 @@
     <string name="i18n_2086" formatted="false">"Copied "</string>
     <string name="i18n_2087" formatted="false">"Copy key"</string>
     <string name="i18n_2088" formatted="false">"Full key copied"</string>
-    <string name="i18n_2089" formatted="false">"Copy local call"</string>
+    <string name="i18n_2089" formatted="false">"Copy local setup instructions"</string>
     <string name="i18n_2090" formatted="false">"Gateway address: "</string>
     <string name="i18n_2091" formatted="false">"Authorization: Bearer magpie  (Magpie default key: magpie)"</string>
-    <string name="i18n_2092" formatted="false">"Address and call instructions copied"</string>
+    <string name="i18n_2092" formatted="false">"Gateway URL and local setup instructions copied"</string>
     <string name="i18n_2093" formatted="false">"Local gateway address and access key"</string>
     <string name="i18n_2094" formatted="false">"Gateway info"</string>
     <string name="i18n_2095" formatted="false">"LAN key (for other devices to connect)"</string>
     <string name="i18n_2096" formatted="false">"None yet (LAN sharing is off; it's generated after enabling)"</string>
     <string name="i18n_2097" formatted="false">"Local calls don't need a key (Authorization can be any value, e.g. magpie)."</string>
-    <string name="i18n_2098" formatted="false">"Copy gateway"</string>
+    <string name="i18n_2098" formatted="false">"Copy gateway URL"</string>
     <string name="i18n_2099" formatted="false">"LAN access"</string>
     <string name="i18n_2100" formatted="false">"Devices on the same Wi-Fi connect with the address and key below"</string>
     <string name="i18n_2101" formatted="false">"LAN access is off; external devices can't connect right now"</string>
@@ -2222,7 +2222,7 @@
     <string name="i18n_2219" formatted="false">"Can't read check-in status; try again later"</string>
     <string name="i18n_2220" formatted="false">"No accounts to check in"</string>
     <string name="i18n_2221" formatted="false">"Auto check-in"</string>
-    <string name="i18n_2222" formatted="false">"When on, checks in this account daily for credits; you can also tap \"Check in\" on the card manually."</string>
+    <string name="i18n_2222" formatted="false">"Turn on daily check-ins for eligible accounts with this provider to earn credits. You can also tap “Check in” on an account card."</string>
     <string name="i18n_2223" formatted="false">" accounts turned off individually"</string>
     <string name="i18n_2224" formatted="false">" auto check-in: "</string>
     <string name="i18n_2225" formatted="false">"All models"</string>
@@ -2822,8 +2822,8 @@
     <string name="i18n_2819" formatted="false">"② Allow auto-start, allow background activity"</string>
     <string name="i18n_2820" formatted="false">"③ Lock Magpie in Recents so one-tap cleanup doesn't remove it"</string>
     <string name="i18n_2821" formatted="false">"Android battery optimization exemption"</string>
-    <string name="i18n_2822" formatted="false">"Android battery optimization exemption granted, reducing standard power-saving limits; vendor background policies still need separate confirmation"</string>
-    <string name="i18n_2823" formatted="false">"Android battery optimization is not exempted yet; exempting it is recommended to reduce the risk of screen-off restrictions (vendor policies may still not allow it)"</string>
+    <string name="i18n_2822" formatted="false">"Magpie is exempt from Android battery optimization. Check your device’s own background restrictions separately."</string>
+    <string name="i18n_2823" formatted="false">"Magpie isn’t exempt from Android battery optimization. Exempt the app to reduce restrictions when the screen is off. Device-specific limits may still apply."</string>
     <string name="i18n_2824" formatted="false">"Exempt"</string>
     <string name="i18n_2825" formatted="false">"Notification permission"</string>
     <string name="i18n_2826" formatted="false">"Notifications are allowed, so you can see the gateway foreground service status and recovery alerts"</string>
@@ -2873,7 +2873,7 @@
     <string name="i18n_2870" formatted="false">"Light"</string>
     <string name="i18n_2871" formatted="false">"Dark"</string>
     <string name="i18n_2872" formatted="false">"Follow system"</string>
-    <string name="i18n_2873" formatted="false">"Wan / Yi"</string>
+    <string name="i18n_2873" formatted="false">"万 (10K) / 亿 (100M)"</string>
     <string name="i18n_2874" formatted="false">"$ USD"</string>
     <string name="i18n_2875" formatted="false">"¥ CNY"</string>
     <string name="i18n_2876" formatted="false">"Never release"</string>
@@ -4221,11 +4221,18 @@
     <string name="i18n_4218" formatted="false">"• Fixed auto-archive staying on after dismissing the enable prompt with Back: auto archiving now turns on only after choosing \"Archive now\" or \"Not now\"; Back/outside tap/swipe down cancels and keeps it off"</string>
     <string name="i18n_4219" formatted="false">"• Fixed \"Archive now\" briefly stopping and restarting the gateway even when there are no records older than retention: it now checks read-only first and returns immediately without touching the gateway (still records the auto-archive time)"</string>
     <string name="i18n_4220" formatted="false">"• Fixed the archive card not refreshing \"Estimated to archive\" after changing retention days (showed stale value); it now rescans and keeps the scroll position"</string>
-    <string name="i18n_4221" formatted="false">"Check-in station temporarily unavailable"</string>
-    <string name="i18n_4222" formatted="false">"Due to risk-control reasons, the check-in station is temporarily unavailable.\\n\\nYou can search the plugin market for keywords like \"猫猫旅行\" or \"签到\" to download a corresponding plugin."</string>
-    <string name="i18n_4223" formatted="false">"Open plugin market"</string>
+    <string name="i18n_4221" formatted="false">"Check-in center temporarily unavailable"</string>
+    <string name="i18n_4222" formatted="false">"The check-in center is temporarily unavailable due to risk controls.\n\nSearch the plugin marketplace for “猫猫旅行” or “签到” to find a suitable plugin."</string>
+    <string name="i18n_4223" formatted="false">"Open plugin marketplace"</string>
     <string name="i18n_4224" formatted="false">"• The built-in Check-in station feature is removed (the Check-in station button stays): tapping it shows a notice that it is temporarily unavailable due to risk-control reasons and suggests searching the plugin market for \"猫猫旅行\"/\"签到\" plugins"</string>
     <string name="i18n_4225" formatted="false">"• Fixed crash when expanding account details with \"unreadable / login expired / network error\" banners (raw color passed as color role index; now uses ui.textColor)"</string>
     <string name="i18n_4226" formatted="false">"• New launcher icon \"Midnight Aurora\": obsidian dark background, cyan-to-purple aurora wave and a larger white magpie, with adaptive and legacy icons"</string>
     <string name="i18n_4227" formatted="false">"• Fixed the Midnight Aurora launcher icon showing three stripes on MIUI: adaptive background/foreground and legacy icon now use high-res PNG bitmaps instead of vectors inside a layer-list, matching the preview"</string>
+    <string name="i18n_4228" formatted="false">"Review storage usage, clear cached files, and set up automatic cleanup."</string>
+    <string name="i18n_4229" formatted="false">"No accounts are available for individual testing. API-key sources do not support per-account tests."</string>
+    <string name="i18n_4230" formatted="false">"• Fixed the Console \"Gateway is still starting…\" page still showing in progress after a check has ended and never rechecking: the check now has a total time limit, says when this round has ended, lets you retry manually, and repeated taps do not queue another start"</string>
+    <string name="i18n_4231" formatted="false">"• Fixed failure to rebuild the WebView after background release and the Background WebView release time picker saving the previous choice"</string>
+    <string name="i18n_4232" formatted="false">"• Data safety: generated images/videos are no longer offered in cache cleanup; archiving and usage cleanup use recoverable transaction files after confirming the gateway stopped writing; a backup read failure is no longer reported as success; system backup restore rolls back fully; same-name import no longer clears the original"</string>
+    <string name="i18n_4233" formatted="false">"• Fixed menu text on light backgrounds for the fixed-dark Instrument/Ink themes, the truncated 30-day masking trend chart, and currency-only balances labelled as total credits"</string>
+    <string name="i18n_4234" formatted="false">"• Fixed several broken English concatenations (storage/cache, account masking, archive prompts, counts) and English search in Settings"</string>
 </resources>

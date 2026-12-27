@@ -102,7 +102,7 @@ final class BackupCenter {
         }
         File out = new File(backupDir(ctx), "magpie-"
                 + new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date()) + ".zip");
-        int[] count = new int[2];   // [文件数, 跳过数]
+        int[] count = new int[3];   // [文件数, 跳过数, 读取失败数]
         try (ZipOutputStream z = new ZipOutputStream(
                 new BufferedOutputStream(new FileOutputStream(out)))) {
             // 清单放最前面：恢复时先读它，能提前判断版本
@@ -118,6 +118,10 @@ final class BackupCenter {
         } catch (IOException e) {
             out.delete();
             throw e;
+        }
+        if (count[2] > 0) {
+            out.delete();
+            throw new IOException("备份不完整：有 " + count[2] + " 个文件读取失败");
         }
         if (count[0] == 0) {
             out.delete();
@@ -191,7 +195,7 @@ final class BackupCenter {
             z.closeEntry();
             count[0]++;
         } catch (Throwable t) {
-            count[1]++;
+            count[2]++;   // a read failure must not look like an intentional skip
         }
     }
 
@@ -612,6 +616,7 @@ final class BackupCenter {
             String err = null;
             int n = 0;
             final java.util.List<File> written = new java.util.ArrayList<>();
+            final java.util.List<Boolean> had = new java.util.ArrayList<>();
             try {
                 // ① 停网关（和 restore 一样的理由）
                 GatewayService.stop(act);
@@ -632,17 +637,15 @@ final class BackupCenter {
                 if (safe == null) {
                     throw new IOException("打不出还原前的备份，已取消（不动现有文件）");
                 }
-                // ③ 逐文件覆盖，每个目标留 .pre-bak 以便失败回滚
+                // ③ 逐文件覆盖：先把原文件改名为 .pre-bak（原文件不存在就记下，失败时删除新建）
                 for (int i = 0; i < baks.size(); i++) {
                     File src = baks.get(i);
                     File dst = targets.get(i);
                     File keep = new File(dst.getParentFile(), dst.getName() + ".pre-bak");
-                    if (dst.isFile()) {
-                        copyTo(dst, keep);
-                    }
+                    boolean existed = dst.isFile();
+                    if (existed) copyTo(dst, keep);
+                    written.add(dst); had.add(existed); n++;
                     copyTo(src, dst);
-                    written.add(dst);
-                    n++;
                 }
                 // ④ 成功后清掉 .pre-bak
                 for (File dst : written) {
@@ -653,17 +656,17 @@ final class BackupCenter {
             } catch (Throwable t) {
                 err = t.getClass().getSimpleName()
                         + (t.getMessage() == null ? "" : "：" + t.getMessage());
-                // 回滚
-                for (File dst : written) {
+                // 回滚到逐字节一致的旧文件；原来不存在的目标删掉
+                for (int i = 0; i < written.size(); i++) {
+                    File dst = written.get(i);
                     File keep = new File(dst.getParentFile(), dst.getName() + ".pre-bak");
-                    if (keep.isFile()) {
-                        try {
-                            copyTo(keep, dst);
-                            //noinspection ResultOfMethodCallIgnored
-                            keep.delete();
-                        } catch (IOException ignored) {
+                    try {
+                        if (i < had.size() && had.get(i)) {
+                            if (keep.isFile()) { copyTo(keep, dst); keep.delete(); }
+                        } else {
+                            dst.delete();
                         }
-                    }
+                    } catch (IOException ignored) { }
                 }
             }
             final String e = err;

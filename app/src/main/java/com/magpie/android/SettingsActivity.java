@@ -41,8 +41,7 @@ public class SettingsActivity extends I18nActivity {
     private RadioGroup unitsGroup;
     private RadioGroup themeGroup;
     private Switch shellAutoCheck;
-    /** 释放时机药丸列表（选中态由 Ui.pillGroup 维护，这里只记下标）。 */
-    private LinearLayout webReleasePills;
+    private static final String RELEASE_SELECTION = "web_release_selection";
     /** 当前选中的释放档位：0 从不 / 1 十分钟 / 2 十五 / 3 三十 / 4 自定义。 */
     private int webReleaseSelected;
     private EditText webReleaseCustomMinutes;
@@ -66,7 +65,7 @@ public class SettingsActivity extends I18nActivity {
 
         port = findViewById(R.id.port);
         webReleaseCustomMinutes = findViewById(R.id.web_release_custom_minutes);
-        setupWebReleasePicker();
+        setupWebReleasePicker(savedInstanceState);
         findViewById(R.id.open_notification_settings).setOnClickListener(v -> openNotificationSettings());
         findViewById(R.id.open_battery_settings).setOnClickListener(v -> openBatterySettings());
         findViewById(R.id.open_background_guide).setOnClickListener(v ->
@@ -160,32 +159,38 @@ public class SettingsActivity extends I18nActivity {
         paint();
     }
 
-    /** 后台 WebView 释放时间：0/15/30/用户自定义分钟。 */
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putInt(RELEASE_SELECTION, webReleaseSelected);
+    }
+
     /**
      * 后台释放管理页 WebView 的时机：五档，用药丸列表而不是 RadioButton。
      *
      * <p>五个圆圈竖排像表单；药丸靠整行填充表达选中，点哪行都是一次大目标点击，
      * 也顺手把「自定义」那档的输入框显隐挂到同一条回调上。
      */
-    private void setupWebReleasePicker() {
+    private void setupWebReleasePicker(Bundle saved) {
         int minutes = Prefs.webReleaseMinutes(this);
         int sel = minutes == 10 ? 1 : minutes == 15 ? 2 : minutes == 30 ? 3
                 : minutes > 0 ? 4 : 0;
         if (sel == 4) {
             webReleaseCustomMinutes.setText(String.valueOf(minutes));
-            webReleaseCustomMinutes.setVisibility(View.VISIBLE);
         }
+        selectWebRelease(saved == null ? sel : saved.getInt(RELEASE_SELECTION, sel));
         LinearLayout slot = findViewById(R.id.web_release_slot);
         final Ui ui = new Ui(this);
         final LinearLayout pills = ui.pillGroup(
                 new String[]{"从不释放", "后台 10 分钟后释放", "后台 15 分钟后释放",
                         "后台 30 分钟后释放", "自定义时间"},
-                sel,
-                idx -> webReleaseCustomMinutes.setVisibility(
-                        idx == 4 ? View.VISIBLE : View.GONE));
+                webReleaseSelected, this::selectWebRelease);
         slot.addView(pills);
-        webReleasePills = pills;
-        webReleaseSelected = sel;
+    }
+
+    private void selectWebRelease(int index) {
+        webReleaseSelected = index;
+        webReleaseCustomMinutes.setVisibility(index == 4 ? View.VISIBLE : View.GONE);
     }
 
     private boolean saveWebReleasePicker() {

@@ -814,6 +814,10 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
         refreshHeader(true);
         NativePage p = currentPage();
         p.onAttach();
+        if (!gatewayReady && !polling && System.currentTimeMillis() >= pollRetryAt
+                && (GatewayService.isAlive() || GatewayService.isReady() || GatewayService.isStarting())) {
+            pollGateway();  // foreground after a paused startup: don't stay "Starting…" forever
+        }
         if (MainActivity.webReturnAt > lastHandledWebReturn) {
             // 从 magpie 网页（WebView）退出/切走走回原生：强刷当前页，不等节流、不被 inFlight 挡
             lastHandledWebReturn = MainActivity.webReturnAt;
@@ -2099,7 +2103,7 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
 
     private void refreshHeader(boolean force) {
         if (minimal) {
-            boolean alive = GatewayService.isAlive() || gatewayReady;
+            boolean alive = GatewayService.isAlive() || GatewayService.isReady() || gatewayReady;
             int state = gatewayReady ? 2 : alive ? 1 : 0;
             if (force || state != headerState) {
                 headerState = state;
@@ -2113,7 +2117,7 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
                             : R.string.header_stopped);
                 }
             }
-            if (state == 0 && !polling && resumed
+            if (state < 2 && !polling && resumed
                     && System.currentTimeMillis() >= pollRetryAt) {
                 pollGateway();
             }
@@ -2133,7 +2137,7 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
             }
             return;
         }
-        boolean alive = dashboard ? gatewayReady : (GatewayService.isAlive() || gatewayReady);
+        boolean alive = dashboard ? gatewayReady : (GatewayService.isAlive() || GatewayService.isReady() || gatewayReady);
         int state = gatewayReady ? 2 : alive ? 1 : 0;
 
         if (force || state != headerState) {
@@ -2149,7 +2153,7 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
             }
         }
         // 网关没起：只有前台、且过了失败退避时间才续扫，避免退后台还被每 2s 拉起来。
-        if (state == 0 && !polling && resumed
+        if (state < 2 && !polling && resumed
                 && System.currentTimeMillis() >= pollRetryAt) {
             pollGateway();
         }

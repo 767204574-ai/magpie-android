@@ -11,6 +11,7 @@ import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.IBinder;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.util.Log;
 
 import java.io.BufferedInputStream;
@@ -83,6 +84,7 @@ public class GatewayService extends Service {
     private static final int WEB_PORT_OFFSET = 5;
 
     private static final Object LOCK = new Object();
+    private static final java.util.concurrent.atomic.AtomicLong BOOT_GEN = new java.util.concurrent.atomic.AtomicLong();
     private static Process process;
     private static volatile boolean ready;
     /** 最近一次内核启动流程开始的时间戳（供自动恢复做冷启动宽限判断）。 */
@@ -355,6 +357,10 @@ public class GatewayService extends Service {
             stopSelf();
             return START_NOT_STICKY;
         }
+        if (GatewayMaintenance.isStoppingWrites()) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         // startForeground 每次都要求带一个通知，但绝不能无脑写「正在启动网关…」：
         // 服务本来就活着、内核也在跑时，那样会把已经显示「运行中」的通知打回启动文案，
         // 而下面的纠正分支若因 process 引用过期 / starting 残留没执行，就永久卡在「正在启动」。
@@ -403,15 +409,15 @@ public class GatewayService extends Service {
             // 真正「已在运行」的判断交给后台 boot() 里的 gatewayIsOurs()，这里只靠 starting 防重入。
             // CAS 抢占：只有第一个进来的继续，其余记 pendingRestart 后返回。
             if (!starting.compareAndSet(false, true)) {
-                pendingRestart = true;
-                return START_STICKY;
+                return START_STICKY;   // a start is already in progress; a repeated tap is not a restart request
             }
             ready = false;
             lastBootStartedAt = System.currentTimeMillis();
             bootError = "";
             exitCode = -1;
         }
-        Thread t = new Thread(this::boot, "magpie-boot");
+        final long bootGen = BOOT_GEN.incrementAndGet();
+        Thread t = new Thread(() -> boot(bootGen), "magpie-boot");
         t.setDaemon(true);
         t.start();
         return START_STICKY;
@@ -419,6 +425,7 @@ public class GatewayService extends Service {
 
     /** 把网关切掉（服务也停），下次点重试或重新打开 App 再起来。 */
     public static void stop(Context ctx) {
+        BOOT_GEN.incrementAndGet();
         synchronized (LOCK) {
             if (process != null && process.isAlive()) {
                 process.destroy();
@@ -450,6 +457,7 @@ public class GatewayService extends Service {
 
     /** Stops magpie and starts it again in one go. */
     public static void restart(Context ctx) {
+        if (GatewayMaintenance.isStoppingWrites()) return;
         try {
             Prefs.bumpKaRestart(ctx);
         } catch (Throwable ignored) {
@@ -468,8 +476,11 @@ public class GatewayService extends Service {
         }
     }
 
-    private void boot() {
+    private void boot() { boot(BOOT_GEN.get()); }
+
+    private void boot(long bootGen) {
         try {
+            if (bootGen != BOOT_GEN.get() || GatewayMaintenance.isStoppingWrites()) return;
             // ===== 1. 更新后首次启动：无条件清扫 =====
             //
             // 为什么在启动前做、而且不管有没有旧进程都做：
@@ -502,6 +513,16 @@ public class GatewayService extends Service {
                 }
             } catch (Throwable t) {
                 appendLog("数据目录迁移失败（不影响启动）：" + t);
+            }
+            try {
+                if (UsageJournal.pending(GatewayService.dataDir(this))) {
+                    UsageArchive.recoverPending(GatewayService.dataDir(this));
+                    appendLog("已恢复上次未完成的用量归档事务");
+                }
+            } catch (Throwable t) {
+                appendLog("用量归档事务恢复失败，不启动内核：" + t.getClass().getSimpleName());
+                synchronized (LOCK) { starting.set(false); bootError = "用量归档事务需要恢复"; }
+                return;
             }
 
             // ===== 2. 已有内核在服务？判断能不能直接复用 =====
@@ -572,9 +593,11 @@ public class GatewayService extends Service {
                 }
             }
 
+            if (bootGen != BOOT_GEN.get() || GatewayMaintenance.isStoppingWrites()) return;
             patchPlugins(this);
             File bin = ensureBinary(this);
-            startProcess(this, bin);
+            if (bootGen != BOOT_GEN.get() || GatewayMaintenance.isStoppingWrites()) return;
+            startProcess(this, bin, bootGen);
             // ===== 4. 启动后校验：网关端口必须由「我刚拉起的那个进程」在服务 =====
             //
             // 这一步是防「假成功」的最后一道。1.8.259 就是没做这一步：日志写着
@@ -586,11 +609,11 @@ public class GatewayService extends Service {
             q.start();
         } catch (Exception e) {
             Log.e(TAG, "boot failed", e);
-            synchronized (LOCK) {
+            if (bootGen == BOOT_GEN.get()) synchronized (LOCK) {
                 starting.set(false);
                 bootError = e.toString();
             }
-            postNotice(this, "Magpie 启动失败", e.toString());
+            if (bootGen == BOOT_GEN.get()) postNotice(this, "Magpie 启动失败", e.toString());
         }
     }
 
@@ -668,7 +691,7 @@ public class GatewayService extends Service {
         }
     }
 
-    private void startProcess(Context ctx, File bin) throws IOException {
+    private void startProcess(Context ctx, File bin, long bootGen) throws IOException {
         String gwHost = bindHost(ctx);
         int gwPort = gatewayPort(ctx);
         int web = webPort(ctx);
@@ -752,6 +775,10 @@ public class GatewayService extends Service {
         }
 
         synchronized (LOCK) {
+            if (bootGen != BOOT_GEN.get() || GatewayMaintenance.isStoppingWrites()) {
+                p.destroy();
+                return;
+            }
             process = p;
             starting.set(false);
             // 记录 pid：ourKernelPid 以它为准（不靠 exe 名，
@@ -1108,11 +1135,12 @@ public class GatewayService extends Service {
                 killProcess();
                 waitPortsFree();
                 retries.set(0);
+                final long gen = BOOT_GEN.incrementAndGet();
                 synchronized (LOCK) {
                     starting.set(false);
                 }
                 stopping.set(false);
-                boot();
+                boot(gen);
             } finally {
                 restarting = false;
             }
@@ -1216,6 +1244,7 @@ public class GatewayService extends Service {
             nt.interrupt();
         }
         Process p;
+        BOOT_GEN.incrementAndGet();
         synchronized (LOCK) {
             stopping.set(true);
             // 复位状态：服务被系统销毁再重建（同一个 App 进程内）时，别让旧的
@@ -1498,16 +1527,38 @@ public class GatewayService extends Service {
     // state
     // ------------------------------------------------------------------
 
+    static void suspendForMaintenance(Context ctx) { BOOT_GEN.incrementAndGet(); }
+
+    static boolean wasActiveForMaintenance() { return isAlive() || isReady() || isStarting(); }
+
+    static void stopForMaintenance(Context ctx) { stop(ctx); }
+
+    static boolean awaitStoppedForMaintenance(Context ctx, long timeoutMs) {
+        long deadline = SystemClock.elapsedRealtime() + timeoutMs;
+        String host = Prefs.browserHost(ctx);
+        while (SystemClock.elapsedRealtime() < deadline) {
+            if (!isAlive() && !isStarting() && !isReady()
+                    && !portOpen(host, gatewayPort(ctx)) && !portOpen(host, webPort(ctx))) return true;
+            sleep(150);
+        }
+        return false;
+    }
+
+    static void restoreAfterMaintenance(Context ctx) { restart(ctx); }
+
     static boolean isReady() {
         synchronized (LOCK) {
-            return ready && process != null && process.isAlive();
+            return ready && (process == null || process.isAlive());
         }
     }
 
+    /** True when a healthy gateway is reused from an earlier process, without a managed Process. */
+    static boolean isReusingKernel() {
+        synchronized (LOCK) { return ready && (process == null || !process.isAlive()); }
+    }
+
     static boolean isStarting() {
-        synchronized (LOCK) {
-            return starting.get();
-        }
+        return starting.get() || restarting;
     }
 
     static boolean isAlive() {
@@ -1570,7 +1621,7 @@ public class GatewayService extends Service {
     }
 
     static boolean isStartingKernel() {
-        return starting.get();
+        return isStarting();
     }
 
     /** 本机回环 HTTP 一律直连，绝不交给系统/VPN HTTP 代理（否则探测会打到代理自身）。 */
@@ -1599,8 +1650,14 @@ public class GatewayService extends Service {
      * 绝不把超时当成死进程直接杀。
      */
     static int gatewayHttpState(Context ctx, int webPort) {
+        return gatewayHttpState(ctx, webPort, 0L);
+    }
+
+    /** Deadline is SystemClock.elapsedRealtime() absolute; 0 means legacy bounded defaults. */
+    static int gatewayHttpState(Context ctx, int webPort, long deadlineElapsed) {
+        if (deadlineElapsed > 0 && SystemClock.elapsedRealtime() >= deadlineElapsed) return GW_PROBE_FAIL;
         String key = Prefs.webKey(ctx);
-        int code = probeHttpOnce(webPort, "/", key, true);
+        int code = probeHttpOnce(webPort, "/", key, true, deadlineElapsed);
         if (code == 200) {
             return GW_PROBE_OK;
         }
@@ -1610,7 +1667,7 @@ public class GatewayService extends Service {
         } else {
             lastProbeWhy = code > 0 ? "GET / HTTP " + code : lastProbeWhy;
         }
-        int code2 = probeHttpOnce(webPort, "/api/state?last=1", key, false);
+        int code2 = probeHttpOnce(webPort, "/api/state?last=1", key, false, deadlineElapsed);
         if (code2 == 200) {
             return GW_PROBE_OK;
         }
@@ -1625,12 +1682,22 @@ public class GatewayService extends Service {
     }
 
     private static int probeHttpOnce(int webPort, String path, String key, boolean html) {
+        return probeHttpOnce(webPort, path, key, html, 0L);
+    }
+
+    private static int probeHttpOnce(int webPort, String path, String key, boolean html, long deadlineElapsed) {
         java.net.HttpURLConnection c = null;
         try {
             java.net.URL url = new java.net.URL("http://127.0.0.1:" + webPort + path);
             c = openLoopback(url);
-            c.setConnectTimeout(1500);
-            c.setReadTimeout(html ? 4000 : 5000);
+            int connect = 1500, read = html ? 4000 : 5000;
+            if (deadlineElapsed > 0) {
+                long remain = Math.max(1L, deadlineElapsed - SystemClock.elapsedRealtime());
+                connect = (int) Math.min(connect, remain);
+                read = (int) Math.min(read, Math.max(1L, deadlineElapsed - SystemClock.elapsedRealtime()));
+            }
+            c.setConnectTimeout(connect);
+            c.setReadTimeout(read);
             c.setRequestProperty("Connection", "close");
             c.setRequestProperty("Accept", html ? "text/html" : "application/json");
             c.setRequestProperty("Cookie", "magpie_web_" + webPort + "=" + key);
@@ -3076,6 +3143,7 @@ public class GatewayService extends Service {
      * <p>开关与阈值在设置 → 保活策略实验室里配（{@link Prefs}），默认关闭。
      */
     private static void startWakeSleeper(final Context ctx) {
+        if (!isAlive() && !isReady() && !isStarting()) return;
         if (sleeperRunning) {
             return;
         }
@@ -3150,6 +3218,7 @@ public class GatewayService extends Service {
      * 锁却永远放掉（比不修还糟）。
      */
     private static void releaseWakeLockSafelyOff(Context ctx) {
+        if (!isAlive() && !isReady() && !isStarting()) return;
         try {
             if (wakeLock == null || !wakeLock.isHeld()) {
                 acquireWakeLock(ctx);
@@ -3205,6 +3274,7 @@ public class GatewayService extends Service {
      * <p>原来只在启动时决定要不要起省电线程，所以「开」也要等重启才生效。
      */
     static void onWakeSaverChanged(Context ctx) {
+        if (!isAlive() && !isReady() && !isStarting()) return;
         if (Prefs.wakeSaverEnabled(ctx)) {
             startWakeSleeper(ctx);
         } else {
@@ -3329,9 +3399,18 @@ public class GatewayService extends Service {
     /** 通知内容签名：状态、网关地址、今日摘要任一变化都要重发通知。 */
     private static String notifKey(Context ctx, int st) {
         if (st == ST_RUNNING) {
-            return st + "|" + gatewayLine(ctx) + "|" + TodayStats.notifLine(ctx);
+            return st + "|" + I18n.langCode() + "|" + gatewayLine(ctx) + "|" + TodayStats.notifLine(ctx);
         }
-        return String.valueOf(st);
+        return st + "|" + I18n.langCode();
+    }
+
+    /** Called after language switch changes system-facing strings; never starts a stopped service. */
+    static void refreshLanguage(Context ctx) {
+        if (!isAlive() && !isReady() && !isStarting()) return;
+        createChannel(ctx);
+        lastPostedKey = "";
+        postState(ctx, (isAlive() || isReady()) ? ST_RUNNING : ST_STARTING);
+        MagpieWidgetProvider.refresh(ctx);
     }
 
     /** 去重地更新前台通知：内容没变就不重发（notify 有系统频控）。 */
@@ -3357,7 +3436,8 @@ public class GatewayService extends Service {
         // 调用来自 UI 线程：不在这里 portOpen（500ms connect 会卡主线程）。用进程/ready 快判，
         // 真实端口状态由后台对账线程校正（最多 7s）。
         boolean serving = isAlive() || ready;
-        postState(ctx, serving ? ST_RUNNING : ST_DOWN);
+        if (!serving && !isStarting()) return; // stopping must not post a fresh ST_DOWN notification
+        postState(ctx, serving ? ST_RUNNING : ST_STARTING);
     }
 
     /** onStartCommand 用：不在主线程探测端口（500ms connect 会卡主线程），只用快速状态；

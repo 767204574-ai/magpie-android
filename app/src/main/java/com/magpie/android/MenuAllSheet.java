@@ -167,7 +167,7 @@ final class MenuAllSheet {
                 return "浏览、导入、删除 HOME 里的文件";
             case "files.storage":
             case "storagecache":
-                return "查看空间占用，清理缓存与设置自动清理";
+                return "查看空间占用、清理缓存与设置自动清理";
             case "look":
                 return "界面主题与布局字号，选完立刻生效";
             case "diag":
@@ -288,7 +288,7 @@ final class MenuAllSheet {
 
                 new Section("技能",
                         new Item("skillmcp", R.drawable.ic_package, "MCP 技能服务",
-                                Prefs.skillMcpEnabled(act) ? "已开启" : "关闭",
+                                Prefs.skillMcpEnabled(act) ? "已开启" : "已关闭",
                                 false, null, 10, 0, "MCP 技能服务", false)
                                 .withSub("把资源库里的技能开放为 MCP 工具，支持 MCP 的 Agent 连接本机或同一局域网后可按需读取，无需复制技能文件"),
                         Item.act("skillhub", R.drawable.ic_star, 2, 5, "SKILL技能")),
@@ -309,8 +309,8 @@ final class MenuAllSheet {
 
     /** 设置一级入口：存储与缓存（跳整页，不关设置弹层）。 */
     static Item storageItem(Activity act) {
-        return Item.nav("storagecache", R.drawable.ic_trash_2, 2, 3, "存储与缓存")
-                .withSub("查看空间占用、清理缓存与设置自动清理");
+        return new Item("storagecache", R.drawable.ic_trash_2, act.getString(R.string.storage_cache_title),
+                null, false, null, 2, 3, "存储与缓存", true);
     }
 
     private static String langModeLabel(Activity act, int mode) {
@@ -328,7 +328,7 @@ final class MenuAllSheet {
         return new Item("language", R.drawable.ic_globe,
                 act.getString(R.string.settings_language),
                 langModeLabel(act, mode), false, null, 0, 0,
-                act.getString(R.string.settings_language), true)
+                "语言", true)
                 .withSub(act.getString(R.string.settings_language_sub));
     }
 
@@ -436,14 +436,7 @@ final class MenuAllSheet {
         if (mode != Prefs.languageMode(act)) {
             Prefs.setLanguageMode(act, mode);
             I18n.refresh(act);
-            try {
-                GatewayService.createChannel(act);
-            } catch (Throwable ignored) {
-            }
-            try {
-                MagpieWidgetProvider.refresh(act);
-            } catch (Throwable ignored) {
-            }
+            App.refreshLanguageSurfaces(act);
         }
         if (parentDialog != null) {
             try {
@@ -654,17 +647,19 @@ final class MenuAllSheet {
         }
     }
 
-    /** 设置项是否匹配关键词：标题、副标题、说明、二级子项都参与匹配。 */
+    /** 搜索既匹配界面上显示的译文，也保留原始中文关键词。 */
+    private static boolean matchesLabel(String label, String key) {
+        if (label == null || label.isEmpty()) {
+            return false;
+        }
+        return label.toLowerCase(java.util.Locale.ROOT).contains(key)
+                || (I18n.isEnglish() && I18n.t(label).toLowerCase(java.util.Locale.ROOT).contains(key));
+    }
+
     private static boolean matches(Item it, String q) {
-        String k = q.toLowerCase(java.util.Locale.US);
-        if (it.title != null && it.title.toLowerCase(java.util.Locale.US).contains(k)) {
-            return true;
-        }
-        if (it.subtitle != null && it.subtitle.toLowerCase(java.util.Locale.US).contains(k)) {
-            return true;
-        }
-        String d = desc(it.key);
-        if (d != null && d.toLowerCase(java.util.Locale.US).contains(k)) {
+        String k = q.toLowerCase(java.util.Locale.ROOT);
+        if (matchesLabel(it.title, k) || matchesLabel(it.actionTitle, k)
+                || matchesLabel(it.subtitle, k) || matchesLabel(desc(it.key), k)) {
             return true;
         }
         if (it.children != null) {

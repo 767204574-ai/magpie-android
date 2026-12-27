@@ -798,6 +798,13 @@ final class PolishedViews {
     static View accountSummary(Ui ui, JSONArray accounts, int providers, String totValue, String totNote,
                                boolean anyCheckinOn, Runnable onWbCenter, Runnable onCheckinSettings,
                                Runnable onAccountMask) {
+        return accountSummary(ui, accounts, providers, totValue, totNote, "总积分", anyCheckinOn,
+                onWbCenter, onCheckinSettings, onAccountMask);
+    }
+
+    static View accountSummary(Ui ui, JSONArray accounts, int providers, String totValue, String totNote,
+                               String totLabel, boolean anyCheckinOn, Runnable onWbCenter,
+                               Runnable onCheckinSettings, Runnable onAccountMask) {
         LinearLayout card = card(ui);
         LinearLayout row = ui.row();
         row.setBaselineAligned(false);
@@ -825,7 +832,7 @@ final class PolishedViews {
         n3.setSingleLine(true);
         n3.setEllipsize(TextUtils.TruncateAt.END);
         c3.addView(n3);
-        c3.addView(ui.text("总积分", 12f, M3.ON_SURFACE_VARIANT, false), ui.matchWrap(5));
+        c3.addView(ui.text(totLabel == null ? "总积分" : totLabel, 12f, M3.ON_SURFACE_VARIANT, false), ui.matchWrap(5));
         LinearLayout.LayoutParams c3lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.35f);
         c3lp.leftMargin = ui.dp(8);
         row.addView(c3, c3lp);

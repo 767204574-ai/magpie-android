@@ -222,26 +222,10 @@ final class CacheCleaner {
                     bunInstallCache, true, false));
         }
 
-        // 6. AI 生成图片/视频（手动，唯一副本）
-        File home = GatewayService.homeDir(ctx);
-        String[][] genDirs = {
-                {"generated-images", "AI 生成图片（Agent 工作目录）"},
-                {"generated-videos", "AI 生成视频（Agent 工作目录）"},
-        };
-        for (String[] g : genDirs) {
-            File d = new File(home, g[0]);
-            if (d.isDirectory()) {
-                out.add(new Target(g[1],
-                        g[0] + " · 厂商链接过期后这是唯一副本，删前想清楚（不参与自动清理）", d, true, false));
-            }
-        }
-        File pics = new File(home, "Pictures/Magpie");
-        if (pics.isDirectory()) {
-            out.add(new Target("AI 生成图片（Pictures/Magpie）",
-                    "Agent 在 HOME 根目录生成的图片，删前想清楚（不参与自动清理）", pics, true, false));
-        }
+        // 生成的图片/视频可能是唯一副本，不属于可重建缓存，绝不列入普通删除清单。
+        // 用户作品请到文件管理器自行导出或处理。
 
-        // 7. 插件工作目录（手动）
+        // 6. 插件工作目录（手动）
         File pw = new File(root.getParentFile(), "plugin-work");
         if (pw.isDirectory()) {
             long sz = sizeOf(pw);
@@ -383,99 +367,57 @@ final class CacheCleaner {
     static void runCleanAsync(final Activity act, final List<Target> picked, final boolean backup,
                               final CleanCallback cb) {
         boolean hasUsage = false;
-        for (Target t : picked) {
-            if (t.kind == 1) {
-                hasUsage = true;
-                break;
-            }
-        }
+        for (Target t : picked) if (t.kind == 1) { hasUsage = true; break; }
         final boolean fk1 = hasUsage;
         new Thread(() -> {
             long freed = 0;
             int m = 0;
             boolean backupFailed = false;
-            boolean gwNotExited = false;
-            if (fk1) {
-                try {
-                    GatewayService.stop(act);
-                    String host = Prefs.browserHost(act);
-                    int port = GatewayService.gatewayPort(act);
-                    boolean exited = false;
-                    for (int i = 0; i < 40; i++) {
-                        if (!GatewayService.portOpen(host, port)) {
-                            exited = true;
-                            break;
-                        }
-                        try {
-                            Thread.sleep(200);
-                        } catch (InterruptedException ignored) {
-                        }
+            boolean aborted = false;
+            GatewayMaintenance lease = null;
+            try {
+                if (fk1) lease = GatewayMaintenance.open(act, true);
+                for (Target t : picked) {
+                    if (t.kind == 0) {
+                        long sz = sizeOf(t.path);
+                        delete(t.path);
+                        if (!t.path.exists()) { freed += sz; m++; }
+                    } else if (t.kind == 1) {
+                        long[] r = cleanUsage(act, t.keepDays, backup);
+                        freed += r[0];
+                        if (r[1] == 1) m++;
+                        if (r[1] == 0) backupFailed = true;
+                    } else if (t.kind == 2) {
+                        long[] r = cleanMasking(act, t.keepDays, backup);
+                        freed += r[0];
+                        if (r[1] == 1) m++;
+                        if (r[1] == 0) backupFailed = true;
                     }
-                    if (!exited) {
-                        gwNotExited = true;
-                    }
-                } catch (Throwable ignored) {
                 }
-            }
-            for (Target t : picked) {
-                if (t.kind == 0) {
-                    long sz = sizeOf(t.path);
-                    delete(t.path);
-                    if (!t.path.exists()) {
-                        freed += sz;
-                        m++;
-                    }
-                } else if (t.kind == 1) {
-                    long[] r = cleanUsage(act, t.keepDays, backup);
-                    freed += r[0];
-                    if (r[1] == 1) m++;
-                    if (r[1] == 0) backupFailed = true;
-                } else if (t.kind == 2) {
-                    long[] r = cleanMasking(act, t.keepDays, backup);
-                    freed += r[0];
-                    if (r[1] == 1) m++;
-                    if (r[1] == 0) backupFailed = true;
+                if (fk1) {
+                    UsageArchive.invalidateCaches(GatewayService.dataDir(act), act);
                 }
-            }
-            if (fk1) {
-                try {
-                    File root = cacheRoot(act);
-                    delete(new File(root, "log-v1.bin"));
-                    delete(new File(root, "page-v1.json"));
-                    delete(new File(act.getCacheDir(), "page-cache"));
-                    delete(new File(act.getCacheDir(), "usage-cache"));
-                } catch (Throwable ignored) {
-                }
-                try {
-                    GatewayService.restart(act);
-                } catch (Throwable ignored) {
-                }
+            } catch (java.io.IOException e) {
+                aborted = true;
+            } finally {
+                if (lease != null) lease.close();
             }
             StringBuilder sb = new StringBuilder();
-            if (m == 0 && freed == 0) {
+            if (aborted) {
+                sb.append(I18n.isEnglish() ? "Cleanup not started: the gateway could not be stopped safely." : "清理未执行：网关没有安全停止，原文件未改动。");
+            } else if (m == 0 && freed == 0) {
                 sb.append(backupFailed ? "备份失败，未删除任何原记录" : "没有可清理的旧记录（0 B）");
             } else {
                 sb.append("已清理 ").append(m).append(" 项，释放 ").append(human(freed));
             }
-            if (backupFailed && m > 0) {
-                sb.append("（部分项备份失败已保留原文件）");
-            }
-            if (backup && freed > 0 && lastBackupDir.length() > 0) {
-                sb.append("\n备份位置：").append(lastBackupDir);
-            }
-            if (fk1) {
-                sb.append("；网关已重启");
-            }
-            if (gwNotExited) {
-                sb.append("（网关可能未完全退出）");
-            }
+            if (backupFailed && m > 0) sb.append("（部分项备份失败已保留原文件）");
+            if (backup && freed > 0 && lastBackupDir.length() > 0) sb.append("\n备份位置：").append(lastBackupDir);
+            if (fk1 && !aborted) sb.append("；网关已重启");
             final String msg = sb.toString();
             act.runOnUiThread(() -> {
                 if (!act.isFinishing()) {
                     I18n.toast(act, msg, android.widget.Toast.LENGTH_LONG).show();
-                    if (cb != null) {
-                        cb.done(msg);
-                    }
+                    if (cb != null) cb.done(msg);
                 }
             });
         }, "magpie-clean-run").start();
@@ -1223,55 +1165,23 @@ final class CacheCleaner {
 
     /** kind=1：裁剪 usage.jsonl 里早于 cutoff 的行。backup=true 时先备份成功才写回（备份失败保留原文件）。 */
     private static long[] cleanUsage(Context act, int keepDays, boolean backup) {
-        long freed = 0;
-        boolean ok = true;
         try {
             File f = new File(GatewayService.dataDir(act), "usage.jsonl");
-            if (!f.isFile()) {
-                return new long[]{0, 1};
-            }
-            long cutoff = System.currentTimeMillis() - (long) keepDays * 86_400_000L;
-            StringBuilder keep = new StringBuilder();
-            StringBuilder removed = new StringBuilder();
-            java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(
-                    new java.io.FileInputStream(f), java.nio.charset.StandardCharsets.UTF_8));
-            try {
-                String line;
-                while ((line = br.readLine()) != null) {
-                    if (line.isEmpty()) continue;
-                    long ts = parseLineTime(line);
-                    if (ts > 0 && ts < cutoff) {
-                        removed.append(line).append('\n');
-                        freed += line.getBytes("UTF-8").length + 1;
-                    } else {
-                        keep.append(line).append('\n');
-                    }
-                }
-            } finally {
-                br.close();
-            }
-            if (removed.length() == 0) {
-                return new long[]{0, 1};
-            }
+            if (!f.isFile()) return new long[]{0, 1};
+            File backupFile = null;
             if (backup) {
                 File bdir = resolveBackupDir(act);
-                if (bdir == null || !writeText(new File(bdir,
-                        "usage-archive-" + stamp() + ".jsonl"), removed.toString())) {
-                    return new long[]{0, 0};   // 备份失败：绝不改原文件！
-                }
+                if (bdir == null) return new long[]{0, 0};
+                backupFile = new File(bdir, "usage-archive-" + stamp() + ".jsonl");
             }
-            File tmp = new File(f.getAbsolutePath() + ".tmp");
-            try (java.io.FileOutputStream o = new java.io.FileOutputStream(tmp)) {
-                o.write(keep.toString().getBytes("UTF-8"));
-            }
-            if (!tmp.renameTo(f)) {
-                tmp.delete();
-                ok = false;
-            }
+            long cutoff = System.currentTimeMillis() - (long) keepDays * 86_400_000L;
+            // keepDays==0 is the explicit all-dates cleanup; otherwise only dated old lines.
+            long freed = UsageJournal.trim(f, cutoff, keepDays == 0, CacheCleaner::parseLineTime,
+                    backupFile, UsageArchive::syncDirectory);
+            return new long[]{freed, 1};
         } catch (Exception e) {
-            ok = false;
+            return new long[]{0, 0};
         }
-        return new long[]{ok ? freed : 0, ok ? 1 : 0};
     }
 
     /** kind=2：处理 masking/ 下早于 cutoff 的 YYYY-MM-DD.jsonl。backup=true 时备份成功才删源文件。 */

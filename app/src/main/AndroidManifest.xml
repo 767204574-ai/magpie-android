@@ -81,7 +81,7 @@
         <activity
             android:name=".StorageActivity"
             android:exported="false"
-            android:label="存储与缓存"
+            android:label="@string/storage_cache_title"
             android:parentActivityName=".NativeHome" />
         <activity
             android:name=".SettingsActivity"

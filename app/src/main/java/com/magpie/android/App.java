@@ -3,6 +3,7 @@ package com.magpie.android;
 import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.os.Bundle;
 
 /**
@@ -22,12 +23,14 @@ public class App extends Application {
     private static int started;
 
     private static Context ctx;
+    private static boolean surfacesEnglish;
 
     @Override
     public void onCreate() {
         super.onCreate();
         ctx = getApplicationContext();
         I18n.init(this);
+        surfacesEnglish = I18n.isEnglish();
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override
             public void onActivityCreated(Activity a, Bundle b) {
@@ -83,6 +86,40 @@ public class App extends Application {
             ShizukuKeepAlive.resumeGuardAsync(this);
         } catch (Throwable ignored) {
         }
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration config) {
+        super.onConfigurationChanged(config);
+        // 只有后台服务在运行时不会有 Activity.attachBaseContext 来同步语言。
+        I18n.refresh(this);
+        if (surfacesEnglish != I18n.isEnglish()) {
+            refreshLanguageSurfaces(this);
+        }
+    }
+
+    /** 手选语言和系统切换共用；只刷新系统界面，不启动服务或重新发提醒。 */
+    static void refreshLanguageSurfaces(Context context) {
+        Context app = context.getApplicationContext();
+        surfacesEnglish = I18n.isEnglish();
+        // 一个系统组件不可用时，不能让其它组件也停在旧语言。
+        try {
+            GatewayService.refreshLanguage(app);
+        } catch (RuntimeException ignored) {
+        }
+        try {
+            FreezeGuard.refreshLanguage(app);
+        } catch (RuntimeException ignored) {
+        }
+        try {
+            SilentAudio.refreshLanguage(app);
+        } catch (RuntimeException ignored) {
+        }
+        try {
+            GatewayTileService.refreshLanguage();
+        } catch (RuntimeException ignored) {
+        }
+        MagpieWidgetProvider.refresh(app);
     }
 
     /**

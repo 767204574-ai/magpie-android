@@ -322,6 +322,7 @@ final class M3 {
     }
 
     static boolean dark(Context ctx) {
+        if (theme(ctx).fixedDark) return true;   // fixed-dark themes must pair dark text with dark surfaces everywhere
         int mode = Prefs.themeMode(ctx);
         if (mode == 1) {
             return true;
