@@ -4366,6 +4366,8 @@ final class I18nCatalog {
         m.put("• 脱敏设置新增「中国身份证宽松识别规则」一键添加卡：一键写入宽松 18 位身份证自定义正则（包含未通过校验位的号码），自动同步到下方自定义规则列表", R.string.i18n_4282);
         m.put("• 脱敏设置底部新增「实时隐私脱敏沙盒」：可折叠、本机调用内核本地预览接口测试文本，并排显示发送给上游的安全文本与客户端还原明文，不发送给任何厂商", R.string.i18n_4283);
         m.put("• 脱敏词输入框改为常驻在词列表底部（「人名、代号、主机名…」+ 旁边「添加」），添加后保留焦点和输入法便于连续添加，保存失败不丢输入", R.string.i18n_4284);
+        m.put("• 修复单独开关个人信息类别、保存脱敏词或改子开关时，因小补丁未传密钥/个人信息字段导致内核把它们置为关闭、甚至把后台脱敏总状态判为关闭的问题：所有脱敏保存改为先读取完整最新设置再合并整份回传", R.string.i18n_4285);
+        m.put("• 个人信息类别（SSN、护照、IBAN 等 11 项）的显示/隐藏跟随「脱敏个人信息」开关：开启才显示，关闭隐藏，与网页「隐私与安全」一致", R.string.i18n_4286);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -8721,6 +8723,8 @@ final class I18nCatalog {
         m.put("• 脱敏设置新增「中国身份证宽松识别规则」一键添加卡：一键写入宽松 18 位身份证自定义正则（包含未通过校验位的号码），自动同步到下方自定义规则列表", "• Added a one-tap loose China ID recognition card to Masking Settings: writes a loose 18-character custom regex (including IDs that fail checksum) straight into Custom rules below");
         m.put("• 脱敏设置底部新增「实时隐私脱敏沙盒」：可折叠、本机调用内核本地预览接口测试文本，并排显示发送给上游的安全文本与客户端还原明文，不发送给任何厂商", "• Added a Live privacy masking sandbox at the bottom of Masking Settings: collapsible, runs the kernel's local preview endpoint and shows safe upstream text and locally restored text side by side without sending anything to a vendor");
         m.put("• 脱敏词输入框改为常驻在词列表底部（「人名、代号、主机名…」+ 旁边「添加」），添加后保留焦点和输入法便于连续添加，保存失败不丢输入", "• Masking words input is now pinned at the bottom of the word list (hint plus an Add button right beside it), keeping focus and keyboard open for batch entry and preserving input on save failure");
+        m.put("• 修复单独开关个人信息类别、保存脱敏词或改子开关时，因小补丁未传密钥/个人信息字段导致内核把它们置为关闭、甚至把后台脱敏总状态判为关闭的问题：所有脱敏保存改为先读取完整最新设置再合并整份回传", "• Fixed turning individual personal-data category items, masking words or sub-switches off causing the kernel to zero out secret and personal masking (and appear as masking off in the web UI): saves now fetch the full current settings first and send a merged update");
+        m.put("• 个人信息类别（SSN、护照、IBAN 等 11 项）的显示/隐藏跟随「脱敏个人信息」开关：开启才显示，关闭隐藏，与网页「隐私与安全」一致", "• Personal data category items (SSN, passport, IBAN and the other 8) now show or hide with the Mask personal data switch, matching the web UI");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");

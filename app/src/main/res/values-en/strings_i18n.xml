@@ -4285,4 +4285,6 @@
     <string name="i18n_4282" formatted="false">"• Added a one-tap loose China ID recognition card to Masking Settings: writes a loose 18-character custom regex (including IDs that fail checksum) straight into Custom rules below"</string>
     <string name="i18n_4283" formatted="false">"• Added a Live privacy masking sandbox at the bottom of Masking Settings: collapsible, runs the kernel's local preview endpoint and shows safe upstream text and locally restored text side by side without sending anything to a vendor"</string>
     <string name="i18n_4284" formatted="false">"• Masking words input is now pinned at the bottom of the word list (hint plus an Add button right beside it), keeping focus and keyboard open for batch entry and preserving input on save failure"</string>
+    <string name="i18n_4285" formatted="false">"• Fixed turning individual personal-data category items, masking words or sub-switches off causing the kernel to zero out secret and personal masking (and appear as masking off in the web UI): saves now fetch the full current settings first and send a merged update"</string>
+    <string name="i18n_4286" formatted="false">"• Personal data category items (SSN, passport, IBAN and the other 8) now show or hide with the Mask personal data switch, matching the web UI"</string>
 </resources>

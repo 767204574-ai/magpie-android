@@ -1811,23 +1811,39 @@ final class NativePageMasking extends NativePage {
                         "Keys are replaced by made-up keys of the same format (sk_… stays sk_…) instead of placeholders, and restored on return."),
                 settings.optBoolean("redactShape", true), settings, "redactShape", true, status));
 
-        rows.addView(saveToggleRow(L("脱敏个人信息", "Mask personal data"),
+        // ---- 脱敏个人信息（开关直接控制下方类别显隐，对齐网页图 4–5）----
+        final LinearLayout catContainer = ui.column();
+        catContainer.setLayoutParams(ui.matchWrap(0));
+        final boolean[] personalOn = {NativeData.flag(settings, "redactPersonal")};
+
+        LinearLayout personalRow = (LinearLayout) toggleRow(L("脱敏个人信息", "Mask personal data"),
                 L("邮箱、手机号、身份证号和银行卡号也一并脱敏",
                         "Also masks emails, phone numbers, ID numbers and bank card numbers."),
-                NativeData.flag(settings, "redactPersonal"), settings, "redactPersonal", false, status));
+                personalOn[0], next -> {});
+        LinearLayout pTexts = (LinearLayout) personalRow.getChildAt(0);
+        ((android.widget.TextView) pTexts.getChildAt(0)).setText(L("脱敏个人信息", "Mask personal data"));
+        ((android.widget.TextView) pTexts.getChildAt(1)).setText(L(
+                "邮箱、手机号、身份证号和银行卡号也一并脱敏",
+                "Also masks emails, phone numbers, ID numbers and bank card numbers."));
+        LinearLayout psw = (LinearLayout) personalRow.getChildAt(personalRow.getChildCount() - 1);
+        psw.setOnClickListener(v -> {
+            boolean next = !isToggleOn(psw);
+            setToggleVisual(ui, psw, next);
+            catContainer.setVisibility(next ? android.view.View.VISIBLE : android.view.View.GONE);
+            saveTopBool(settings, "redactPersonal", next, false, status, () -> {
+                setToggleVisual(ui, psw, !next);
+                catContainer.setVisibility(!next ? android.view.View.VISIBLE : android.view.View.GONE);
+            });
+        });
+        rows.addView(personalRow);
+        catContainer.setVisibility(personalOn[0] ? android.view.View.VISIBLE : android.view.View.GONE);
+        rows.addView(catContainer);
 
-        // ---- 个人信息类别：redactKinds（内核 redact.Categories 的 11 个 id）----
-        TextView catTitle = ui.text(L("个人信息类别", "Personal data categories"), Ui.SP_BODY_LG,
-                M3.ON_SURFACE, true);
-        catTitle.setPadding(ui.dp(4), ui.dp(8), 0, 0);
-        rows.addView(catTitle, ui.matchWrap(2));
-        TextView catHint = ui.text(L("「脱敏个人信息」开启时按这些类别生效；未改过的项使用默认值",
-                "Applied when \"Mask personal data\" is on; untouched items use defaults"),
+        TextView catHint = ui.text(L("个人信息类别（未单独设置过的项使用默认值）",
+                "Personal data categories (untouched items use defaults)"),
                 Ui.SP_CAPTION, M3.ON_SURFACE_VARIANT, false);
-        catHint.setPadding(ui.dp(4), 0, 0, ui.dp(8));
-        rows.addView(catHint);
-        final Runnable[] customRuleRefresh = {null};
-        buildIdRuleQuickCard(rows, settings, status, customRuleRefresh);
+        catHint.setPadding(ui.dp(4), ui.dp(4), 0, ui.dp(6));
+        catContainer.addView(catHint);
         String[][] cats = {
                 {"ssn", L("美国社会安全号", "US Social Security number"),
                         L("美国 SSN，只认实际会发放的号段", "US SSNs; only issued number ranges are matched")},
@@ -1862,8 +1878,12 @@ final class NativePageMasking extends NativePage {
             boolean defOn = "ssn".equals(c[0]) || "passport".equals(c[0]) || "iban".equals(c[0])
                     || "birthday".equals(c[0]) || "mac".equals(c[0]) || "serial".equals(c[0]);
             boolean on = kinds != null && kinds.has(c[0]) ? kinds.optBoolean(c[0], defOn) : defOn;
-            rows.addView(saveKindToggleRow(c[1], c[2], on, settings, c[0], status));
+            catContainer.addView(saveKindToggleRow(c[1], c[2], on, settings, c[0], status));
         }
+
+        // 中国身份证宽松规则卡放在类别容器外，不受「脱敏个人信息」显隐影响
+        final Runnable[] customRuleRefresh = {null};
+        buildIdRuleQuickCard(rows, settings, status, customRuleRefresh);
 
         // ---- 脱敏词 ----
         LinearLayout wordsHead = ui.row();
@@ -2037,10 +2057,8 @@ final class NativePageMasking extends NativePage {
             return;
         }
         status.setText(I18n.t(L("保存中…", "Saving…")));
-        org.json.JSONObject body = new org.json.JSONObject();
-        try { body.put("redactWords", next); } catch (Exception ignored) {}
         host.bg(() -> {
-            MagpieApi.Result r = MagpieApi.post(host, "/api/settings", body.toString(), 20000);
+            MagpieApi.Result r = postFullSettings(settings, "redactWords", next);
             host.post(() -> {
                 if (r.ok()) {
                     try { settings.put("redactWords", next); } catch (Exception ignored) {}
@@ -2624,21 +2642,19 @@ final class NativePageMasking extends NativePage {
                 setToggleVisual(ui, sw, !next);
                 return;
             }
-            org.json.JSONObject patch = new org.json.JSONObject();
-            org.json.JSONObject oldKinds = settings.optJSONObject("redactKinds");
+            org.json.JSONObject merged = null;
             try {
-                org.json.JSONObject merged = oldKinds == null ? new org.json.JSONObject()
-                        : new org.json.JSONObject(oldKinds.toString());
+                org.json.JSONObject oldKinds = settings.optJSONObject("redactKinds");
+                merged = oldKinds == null ? new org.json.JSONObject() : new org.json.JSONObject(oldKinds.toString());
                 merged.put(kindId, next);
-                patch.put("redactKinds", merged);
             } catch (Exception ignored) {}
+            final org.json.JSONObject newKinds = merged;
             status.setText(I18n.t(L("保存中…", "Saving…")));
             host.bg(() -> {
-                MagpieApi.Result r = MagpieApi.post(host, "/api/settings", patch.toString(), 20000);
+                MagpieApi.Result r = postFullSettings(settings, "redactKinds", newKinds);
                 host.post(() -> {
                     if (r.ok()) {
-                        try { settings.put("redactKinds", patch.getJSONObject("redactKinds")); }
-                        catch (Exception ignored) {}
+                        try { settings.put("redactKinds", newKinds); } catch (Exception ignored) {}
                         status.setText(I18n.t(L("已保存，下一个请求生效", "Saved. Takes effect on the next request")));
                     } else {
                         setToggleVisual(ui, sw, !next);
@@ -2658,23 +2674,47 @@ final class NativePageMasking extends NativePage {
             onFail.run();
             return;
         }
-        boolean oldVal = settings.optBoolean(key, defVal);
-        try { settings.put(key, next); } catch (Exception ignored) {}
         status.setText(I18n.t(L("保存中…", "Saving…")));
-        org.json.JSONObject body = new org.json.JSONObject();
-        try { body.put(key, next); } catch (Exception ignored) {}
         host.bg(() -> {
-            MagpieApi.Result r = MagpieApi.post(host, "/api/settings", body.toString(), 20000);
+            MagpieApi.Result r = postFullSettings(settings, key, next);
             host.post(() -> {
                 if (r.ok()) {
                     status.setText(I18n.t(L("已保存，下一个请求生效", "Saved. Takes effect on the next request")));
                 } else {
-                    try { settings.put(key, oldVal); } catch (Exception ignored) {}
                     onFail.run();
                     status.setText(I18n.t(L("保存失败：", "Save failed: ") + r.why()));
                 }
             });
         });
+    }
+
+    /**
+     * 内核 /api/settings 的 settingsapi.Merge 并不是纯合并：redact / redactPersonal 等字段若没传会被置为 false，
+     * 导致只传 redactKinds / redactWords / 单个 bool 时把密钥脱敏和脱敏个人信息关掉，甚至让后台判定脱敏未开启。
+     * 修复：每次先在后台 GET /api/settings 拉取最新完整设置，叠加本次修改后整份 POST。
+     */
+    private MagpieApi.Result postFullSettings(JSONObject localSettings, String key, Object value) {
+        MagpieApi.Result fresh = MagpieApi.get(host, "/api/settings", 8000, 15000);
+        if (!fresh.ok() || fresh.json() == null) {
+            return fresh;
+        }
+        org.json.JSONObject base = fresh.json();
+        try {
+            if (key != null && value != null) {
+                base.put(key, value);
+            }
+            boolean rFallback = localSettings != null && localSettings.optBoolean("redact", false);
+            boolean pFallback = localSettings != null && localSettings.optBoolean("redactPersonal", false);
+            base.put("redact", base.optBoolean("redact", rFallback));
+            base.put("redactPersonal", base.optBoolean("redactPersonal", pFallback));
+            if (base.optJSONObject("redactKinds") == null) {
+                base.put("redactKinds", new org.json.JSONObject());
+            }
+            if (base.optJSONArray("redactWords") == null) {
+                base.put("redactWords", new org.json.JSONArray());
+            }
+        } catch (Exception ignored) {}
+        return MagpieApi.post(host, "/api/settings", base.toString(), 20000);
     }
 
     private static String L(String zh, String en) {
@@ -2813,16 +2853,13 @@ final class NativePageMasking extends NativePage {
             status.setText(I18n.t("总开关已关闭：先回脱敏页打开右上角总开关"));
             return;
         }
+        final boolean oldBool = key != null && settings.optBoolean(key, false);
         if (key != null) {
-            try {
-                settings.put(key, on);
-            } catch (Exception ignored) {
-            }
+            try { settings.put(key, on); } catch (Exception ignored) {}
         }
         status.setText(I18n.t("保存中…"));
         host.bg(() -> {
-            MagpieApi.Result r = MagpieApi.post(host, "/api/settings",
-                    settings.toString(), 20000);
+            MagpieApi.Result r = postFullSettings(settings, key, key != null ? Boolean.valueOf(on) : null);
             host.post(() -> {
                 if (r.ok()) {
                     status.setText(I18n.t("已保存，下一个请求生效"));
