@@ -204,6 +204,15 @@ ANDROID_JAR=/path/to/android-30/android.jar ./scripts/build-apk-local.sh
 
 手工五步：`aapt2 compile` → `aapt2 link` → `javac` → `d8` → `zipalign` → `apksigner`。
 
+### 本地测试版版本号（2026-12-28 定）
+
+- 没说「发布」的本地修改用 `VERSION_NAME=<下一正式号>-dev.N`：`1.8.492-dev.1` → 后续 `1.8.492-dev.2` …
+  （N 从 1 递增，≤999）。正式发布时才去掉 `-dev`、按正常版本号升（如 `1.8.493`）。
+- `build-apk-local.sh` 的 versionCode：`(major*10000 + minor*1000 + patch) * 1000 + dev序号`
+  （`1.8.492-dev.1` → 18492001，正式 `1.8.493` → 18493000）。新值都高于旧 `18xxx` 公式的
+  已发布历史（≤1.8.491）和本地旧号（1.8.542→18542），可直接覆盖安装。
+- 旧规则 `major*10000 + minor*1000 + patch` 只属于已发布历史 tag，不要改。
+
 - `scripts/tools/aarch64/` 里带了 aarch64 的 `aapt2`、`zipalign`（Google 只发 x86_64 的，
   arm64 机器上 AGP 会 `exec format error`）；
 - `d8`、`apksigner` 是纯 Java，直接 `java -jar`；

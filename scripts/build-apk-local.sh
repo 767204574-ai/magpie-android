@@ -14,10 +14,11 @@
 #   - aarch64 的 aapt2 / zipalign：仓库自带 scripts/tools/aarch64/，
 #     x86_64 机器上自动改用 $SDK/build-tools/<ver>/ 里那份
 #
-# versionCode 规则（重要，别再搞错）：versionCode = major*10000 + minor*1000 + patch。
-#   1.8.36 -> 18036；1.8.68 -> 18068。
-#   历史：1.8.4=184 … 1.8.36=18036 用的是旧的 1xx 规则；1.8.36 起实际用 18xxx 规则。
-#   不显式传 VERSION_CODE 时，本脚本按 VERSION_NAME 自动推导；patch>999 直接报错。
+# versionCode 规则（2026-12-28 起，本地测试用 -dev 号）：
+#   正式版 1.8.493 -> (major*10000 + minor*1000 + patch) * 1000 + dev序号 = 18493000
+#   本地测试 1.8.492-dev.1 -> 18492001；下次 1.8.492-dev.2 -> 18492002 ...（N 从 1 递增，≤999）
+#   没说「发布」时不动正式号：<下一正式号>-dev.N；发布时才去掉 -dev 并用正常版本号。
+#   旧公式 major*10000+minor*1000+patch 只用于已发布历史 tag（≤1.8.542）；新号都几千万，能覆盖旧的。
 #   不要修改已发布历史 tag 的 versionCode。
 #
 # 内置 bun 变体（BUNDLE_BUN=1）：bun 以 STORED 塞进 lib/arm64-v8a/libmagpiebun.so，产物名加 -bun。
@@ -113,23 +114,34 @@ APP_ID="com.magpie.android"
 die() { echo "错误：$*" >&2; exit 1; }
 
 # --- versionCode 推导（重要）---------------------------------------
-# 实测真实规则：1.8.36 的 APK versionCode = 18036 = major*10000 + minor*1000 + patch。
-#   历史：1.8.4=184 … 1.8.36=18036（旧的 1xx 规则已废弃）；1.8.36 起实际用 18xxx 规则。
-#   不要修改已发布历史 tag 的 versionCode。
-# 未显式传 VERSION_CODE 时，一律由 VERSION_NAME 推导；patch>999 直接报错（会与 minor 进位号码冲突）。
+# 2026-12-28 起：VERSION_NAME 可带 -dev.N（本地测试号，不占正式版本号）。
+#   versionCode = (major*10000 + minor*1000 + patch) * 1000 + dev序号
+#   dev序号：-dev.N 的 N（1–999）；正式号没有 -dev 时是 0。
+#   例：1.8.492-dev.1 -> 18492001；1.8.493 -> 18493000。
+#   旧公式 major*10000+minor*1000+patch 的历史值（如 1.8.491->18491）不改；新号都 > 已装的 18542。
+# 未显式传 VERSION_CODE 时，由 VERSION_NAME 推导；patch>999 或 dev 序号不在 1–999 直接报错。
 if [ -z "${VERSION_CODE:-}" ]; then
-    VERSION_CODE="$(printf '%s' "$VERSION_NAME" | awk -F. '
+    VERSION_CODE="$(printf '%s' "$VERSION_NAME" | awk '
         {
-            maj=$1; sub(/^[vV]/, "", maj);
-            min=$2;
-            pat=$3; if (pat == "") pat = "0";
-            if (maj !~ /^[0-9]+$/ || min !~ /^[0-9]+$/ || pat !~ /^[0-9]+$/) { print "ERRPARSE"; exit }
+            name=$0; sub(/^[vV]/, "", name);
+            dev=0;
+            p=index(name, "-dev.");
+            if (p > 0) {
+                dev=substr(name, p+5);
+                name=substr(name, 1, p-1);
+                if (dev !~ /^[0-9]+$/ || dev + 0 < 1 || dev + 0 > 999) { print "ERRDEV"; exit }
+            }
+            n=split(name, a, ".");
+            if (n < 2 || n > 3 || a[1] !~ /^[0-9]+$/ || a[2] !~ /^[0-9]+$/) { print "ERRPARSE"; exit }
+            pat="0"; if (n == 3) pat=a[3];
+            if (pat !~ /^[0-9]+$/) { print "ERRPARSE"; exit }
             if (pat + 0 > 999) { print "ERRPATCH"; exit }
-            printf "%d", (maj + 0) * 10000 + (min + 0) * 1000 + (pat + 0)
+            printf "%d", ((a[1] + 0) * 10000 + (a[2] + 0) * 1000 + (pat + 0)) * 1000 + (dev + 0)
         }')"
     case "$VERSION_CODE" in
-        ERRPARSE) die "无法从 VERSION_NAME 推导 versionCode：'$VERSION_NAME'（需 major.minor.patch 纯数字）" ;;
+        ERRPARSE) die "无法从 VERSION_NAME 推导 versionCode：'$VERSION_NAME'（需 major.minor.patch 或 major.minor.patch-dev.N）" ;;
         ERRPATCH) die "VERSION_NAME '$VERSION_NAME' 的 patch 超过 999，无法推导 versionCode" ;;
+        ERRDEV) die "VERSION_NAME '$VERSION_NAME' 的 -dev.N 序号需 1–999" ;;
     esac
     echo "→ versionCode 由 VERSION_NAME 推导：$VERSION_NAME -> $VERSION_CODE"
 fi
