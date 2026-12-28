@@ -1511,10 +1511,11 @@ final class NativePageAccounts extends NativePage {
 
     /** 拖动排序手柄：竖排三条短线；视觉不变，触摸区扩到 44x48dp。 */
     private View dragHandle(final String id) {
-        // 六点圆点握把（两列三行），一眼看出是拖拽排序而不是菜单按钮
+        // 精致的六点拖拽握把（两列三行小圆点，细、密、淡，保留按住拖动）
         LinearLayout h = new LinearLayout(host);
         h.setOrientation(LinearLayout.VERTICAL);
         h.setGravity(Gravity.CENTER);
+        int dotColor = (ui.col(M3.ON_SURFACE_VARIANT) & 0x00FFFFFF) | 0x5A000000;
         for (int r = 0; r < 3; r++) {
             LinearLayout lineRow = new LinearLayout(host);
             lineRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -1522,19 +1523,19 @@ final class NativePageAccounts extends NativePage {
                 View dot = new View(host);
                 GradientDrawable g = new GradientDrawable();
                 g.setShape(GradientDrawable.OVAL);
-                g.setColor(ui.col(M3.ON_SURFACE_VARIANT));
+                g.setColor(dotColor);
                 dot.setBackground(g);
                 LinearLayout.LayoutParams lp =
-                        new LinearLayout.LayoutParams(ui.dp(3.5f), ui.dp(3.5f));
+                        new LinearLayout.LayoutParams(ui.dp(2.6f), ui.dp(2.6f));
                 if (c > 0) {
-                    lp.leftMargin = ui.dp(4);
+                    lp.leftMargin = ui.dp(2.8f);
                 }
                 lineRow.addView(dot, lp);
             }
             LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             if (r > 0) {
-                rlp.topMargin = ui.dp(4);
+                rlp.topMargin = ui.dp(3);
             }
             h.addView(lineRow, rlp);
         }
@@ -1551,8 +1552,8 @@ final class NativePageAccounts extends NativePage {
 
     private LinearLayout.LayoutParams handleLp() {
         LinearLayout.LayoutParams lp =
-                new LinearLayout.LayoutParams(ui.dp(44), ui.dp(48));
-        lp.leftMargin = ui.dp(4);
+                new LinearLayout.LayoutParams(ui.dp(34), ui.dp(48));
+        lp.leftMargin = ui.dp(2);
         lp.gravity = Gravity.CENTER_VERTICAL;
         return lp;
     }
