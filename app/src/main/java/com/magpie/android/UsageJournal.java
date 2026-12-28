@@ -2,6 +2,8 @@ package com.magpie.android;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
@@ -31,6 +33,7 @@ final class UsageJournal {
 
     static final class Stats {
         long bytes, moved, kept, earliest;
+        long partId; // the archive part just claimed (0 when nothing was archived)
         private final MessageDigest source = digest();
     }
 
@@ -166,10 +169,11 @@ final class UsageJournal {
         try {
             Stats result = split(active, old, keep, cutoff, parser, false);
             if (result.bytes == 0) return result;
+            long partId = highest + 1;
             try (FileOutputStream out = new FileOutputStream(temp);
                  DataOutputStream intent = new DataOutputStream(out)) {
                 intent.writeInt(MAGIC);
-                intent.writeLong(highest + 1);
+                intent.writeLong(partId);
                 intent.write(result.source.digest());
                 intent.write(fingerprint(old));
                 intent.write(fingerprint(keep));
@@ -180,10 +184,26 @@ final class UsageJournal {
             move(temp, new File(data, MARK));
             sync.directory(data);
             recover(data, sync, invalidate);
+            result.partId = partId;
             return result;
         } finally {
             if (!pending(data)) { discard(old); discard(keep); discard(temp); }
         }
+    }
+
+    /** Count non-empty lines and how many carry a parseable usage timestamp ("t" field). */
+    static int[] timeScan(File f) throws IOException {
+        int total = 0, timed = 0;
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(
+                new FileInputStream(f), StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = r.readLine()) != null) {
+                if (line.trim().isEmpty()) continue;
+                total++;
+                if (CacheCleaner.parseLineTime(line) > 0) timed++;
+            }
+        }
+        return new int[]{total, timed};
     }
 
     static void recover(File data, Sync sync, Invalidate invalidate) throws IOException {

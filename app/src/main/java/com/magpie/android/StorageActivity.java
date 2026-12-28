@@ -516,7 +516,7 @@ public class StorageActivity extends I18nActivity {
         autoRow.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout mid = ui.column();
         mid.addView(ui.text(L("自动按时间归档", "Auto time-based archiving"), 12.5f, M3.ON_SURFACE, true));
-        mid.addView(ui.text(L("默认关闭；每「自动归档间隔」天最多自动归档一次", "Off by default; at most once per auto-archive interval"), 10.5f, M3.ON_SURFACE_VARIANT, false), ui.matchWrap(2));
+        mid.addView(ui.text(L("默认开启；每「自动归档间隔」天最多自动归档一次，失败每天最多重试 5 次", "On by default; at most once per auto-archive interval, at most 5 failed retries per day"), 10.5f, M3.ON_SURFACE_VARIANT, false), ui.matchWrap(2));
         autoRow.addView(mid, ui.weight(1));
         Switch sw = new Switch(this);
         boolean autoOn = UsageArchive.autoEnabled(this);

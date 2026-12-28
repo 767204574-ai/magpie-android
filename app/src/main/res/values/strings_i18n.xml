@@ -4297,4 +4297,7 @@
     <string name="i18n_4294" formatted="false">"• 悬浮球「自身图标」改用新的 10 号白边贴纸萌鹊桌面图标（圆形裁切铺满，不再显示旧鸟矢量与白圆底）；相册图片加载失败时的兜底图标同步更新"</string>
     <string name="i18n_4295" formatted="false">"• 左上角品牌头像换成现在的桌面图标（白边贴纸卡通萌鹊圆角图标），常规顶栏与极简模式顶栏同步更新，保留长按自定义顶栏功能"</string>
     <string name="i18n_4296" formatted="false">"• 深色模式下左上角头像不再刺眼：新增深炭蓝灰底（#202A3B）白边萌鹊图标，深色主题自动切换；浅色模式保持原奶白桌面图标，桌面图标本身不变"</string>
+    <string name="i18n_4297" formatted="false">"默认开启；每「自动归档间隔」天最多自动归档一次，失败每天最多重试 5 次"</string>
+    <string name="i18n_4298" formatted="false">"• 自动按时间归档改为默认开启：默认保留最近 14 天、自动归档间隔 15 天（老用户升级后首次回到原生主页即会检查，有超期记录时自动归档）"</string>
+    <string name="i18n_4299" formatted="false">"• 自动归档新增格式兼容性保护：归档前检查 usage.jsonl 时间字段与 usage-archive 分片格式；归档前后用 /api/usage 核对总量一致，不一致自动回滚；失败每天最多重试 5 次，不再每 30 分钟无限重试"</string>
 </resources>

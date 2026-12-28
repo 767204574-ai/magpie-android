@@ -4297,4 +4297,7 @@
     <string name="i18n_4294" formatted="false">"• Floating ball \"App icon\" now uses the new sticker magpie launcher icon (circle-cropped, no old bird vector or white disc); fallback icon for failed gallery loads also updated"</string>
     <string name="i18n_4295" formatted="false">"• Top-left brand avatar now matches the new desktop icon (sticker magpie rounded icon) in both standard and minimal headers; long-press top bar customization kept"</string>
     <string name="i18n_4296" formatted="false">"• Top-left avatar in dark mode now uses a dark slate (#202A3B) version of the sticker magpie icon so it does not glare; light mode keeps the cream icon and launcher icon is unchanged"</string>
+    <string name="i18n_4297" formatted="false">"On by default; at most once per auto-archive interval, at most 5 failed retries per day"</string>
+    <string name="i18n_4298" formatted="false">"• Auto time-based archiving is now on by default: keep the last 14 days, auto-archive interval 15 days (after upgrading, the first return to the native home checks and archives if overdue records exist)"</string>
+    <string name="i18n_4299" formatted="false">"• Auto archiving now has format-compatibility protection: pre-checks usage.jsonl timestamp fields and usage-archive part names; compares /api/usage totals before and after and rolls back on mismatch; failed attempts retry at most 5 times per day instead of indefinitely every 30 minutes"</string>
 </resources>

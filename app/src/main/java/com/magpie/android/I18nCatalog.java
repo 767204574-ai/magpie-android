@@ -4378,6 +4378,9 @@ final class I18nCatalog {
         m.put("• 悬浮球「自身图标」改用新的 10 号白边贴纸萌鹊桌面图标（圆形裁切铺满，不再显示旧鸟矢量与白圆底）；相册图片加载失败时的兜底图标同步更新", R.string.i18n_4294);
         m.put("• 左上角品牌头像换成现在的桌面图标（白边贴纸卡通萌鹊圆角图标），常规顶栏与极简模式顶栏同步更新，保留长按自定义顶栏功能", R.string.i18n_4295);
         m.put("• 深色模式下左上角头像不再刺眼：新增深炭蓝灰底（#202A3B）白边萌鹊图标，深色主题自动切换；浅色模式保持原奶白桌面图标，桌面图标本身不变", R.string.i18n_4296);
+        m.put("默认开启；每「自动归档间隔」天最多自动归档一次，失败每天最多重试 5 次", R.string.i18n_4297);
+        m.put("• 自动按时间归档改为默认开启：默认保留最近 14 天、自动归档间隔 15 天（老用户升级后首次回到原生主页即会检查，有超期记录时自动归档）", R.string.i18n_4298);
+        m.put("• 自动归档新增格式兼容性保护：归档前检查 usage.jsonl 时间字段与 usage-archive 分片格式；归档前后用 /api/usage 核对总量一致，不一致自动回滚；失败每天最多重试 5 次，不再每 30 分钟无限重试", R.string.i18n_4299);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -8745,6 +8748,9 @@ final class I18nCatalog {
         m.put("• 悬浮球「自身图标」改用新的 10 号白边贴纸萌鹊桌面图标（圆形裁切铺满，不再显示旧鸟矢量与白圆底）；相册图片加载失败时的兜底图标同步更新", "• Floating ball \"App icon\" now uses the new sticker magpie launcher icon (circle-cropped, no old bird vector or white disc); fallback icon for failed gallery loads also updated");
         m.put("• 左上角品牌头像换成现在的桌面图标（白边贴纸卡通萌鹊圆角图标），常规顶栏与极简模式顶栏同步更新，保留长按自定义顶栏功能", "• Top-left brand avatar now matches the new desktop icon (sticker magpie rounded icon) in both standard and minimal headers; long-press top bar customization kept");
         m.put("• 深色模式下左上角头像不再刺眼：新增深炭蓝灰底（#202A3B）白边萌鹊图标，深色主题自动切换；浅色模式保持原奶白桌面图标，桌面图标本身不变", "• Top-left avatar in dark mode now uses a dark slate (#202A3B) version of the sticker magpie icon so it does not glare; light mode keeps the cream icon and launcher icon is unchanged");
+        m.put("默认开启；每「自动归档间隔」天最多自动归档一次，失败每天最多重试 5 次", "On by default; at most once per auto-archive interval, at most 5 failed retries per day");
+        m.put("• 自动按时间归档改为默认开启：默认保留最近 14 天、自动归档间隔 15 天（老用户升级后首次回到原生主页即会检查，有超期记录时自动归档）", "• Auto time-based archiving is now on by default: keep the last 14 days, auto-archive interval 15 days (after upgrading, the first return to the native home checks and archives if overdue records exist)");
+        m.put("• 自动归档新增格式兼容性保护：归档前检查 usage.jsonl 时间字段与 usage-archive 分片格式；归档前后用 /api/usage 核对总量一致，不一致自动回滚；失败每天最多重试 5 次，不再每 30 分钟无限重试", "• Auto archiving now has format-compatibility protection: pre-checks usage.jsonl timestamp fields and usage-archive part names; compares /api/usage totals before and after and rolls back on mismatch; failed attempts retry at most 5 times per day instead of indefinitely every 30 minutes");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");
