@@ -4382,6 +4382,7 @@ final class I18nCatalog {
         m.put("• 自动按时间归档改为默认开启：默认保留最近 14 天、自动归档间隔 15 天（老用户升级后首次回到原生主页即会检查，有超期记录时自动归档）", R.string.i18n_4298);
         m.put("• 自动归档新增格式兼容性保护：归档前检查 usage.jsonl 时间字段与 usage-archive 分片格式；归档前后用 /api/usage 核对总量一致，不一致自动回滚；失败每天最多重试 5 次，不再每 30 分钟无限重试", R.string.i18n_4299);
         m.put("• 控制后台加载页新增 30 秒倒计时：三个按钮上方显示转圈和圈内 30S 倒计时；到点仍未加载出来会自动检测问题并列出问题所在，并提示“您可以点击重试，或重启软件后再重新进入。”", R.string.i18n_4300);
+        m.put("• 修复审查遗留 UI 五项：账号卡片无额度条时底部留白与有额度条一致并对齐卡片边缘（U03）；小屏/大字时账号按钮独立 48dp 热区并可换行、周期栏让出图标并可横向滚动、脱敏开关热区扩到 48dp（U04）；字体倍率统一为同一算法并按最终倍率显示（U05）；脱敏筛选菜单按内部行数限高并上下定位（U06）；浅色小字对比度加深到 4.5:1 以上，底栏圆钮跟当前主题强调色（U07）", R.string.i18n_4301);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -8753,6 +8754,7 @@ final class I18nCatalog {
         m.put("• 自动按时间归档改为默认开启：默认保留最近 14 天、自动归档间隔 15 天（老用户升级后首次回到原生主页即会检查，有超期记录时自动归档）", "• Auto time-based archiving is now on by default: keep the last 14 days, auto-archive interval 15 days (after upgrading, the first return to the native home checks and archives if overdue records exist)");
         m.put("• 自动归档新增格式兼容性保护：归档前检查 usage.jsonl 时间字段与 usage-archive 分片格式；归档前后用 /api/usage 核对总量一致，不一致自动回滚；失败每天最多重试 5 次，不再每 30 分钟无限重试", "• Auto archiving now has format-compatibility protection: pre-checks usage.jsonl timestamp fields and usage-archive part names; compares /api/usage totals before and after and rolls back on mismatch; failed attempts retry at most 5 times per day instead of indefinitely every 30 minutes");
         m.put("• 控制后台加载页新增 30 秒倒计时：三个按钮上方显示转圈和圈内 30S 倒计时；到点仍未加载出来会自动检测问题并列出问题所在，并提示“您可以点击重试，或重启软件后再重新进入。”", "• Console loading page now has a 30-second countdown: a spinner with 30S in its centre sits above the three buttons; if still not loaded when it ends, it auto-detects and lists the problems, telling you to tap Retry or restart the app and try again.");
+        m.put("• 修复审查遗留 UI 五项：账号卡片无额度条时底部留白与有额度条一致并对齐卡片边缘（U03）；小屏/大字时账号按钮独立 48dp 热区并可换行、周期栏让出图标并可横向滚动、脱敏开关热区扩到 48dp（U04）；字体倍率统一为同一算法并按最终倍率显示（U05）；脱敏筛选菜单按内部行数限高并上下定位（U06）；浅色小字对比度加深到 4.5:1 以上，底栏圆钮跟当前主题强调色（U07）", "• Fixed five review UI leftovers: U03 account cards without a quota bar get the same bottom breathing room and aligned edges; U04 small/large-font account buttons get 48dp hit areas and wrap, period bar gives up icons and scrolls sideways, masking switch hit area is 48dp; U05 unified font scale (same algorithm, final scale shown); U06 masking filter menu limits height by inner rows and flips up/down; U07 light-theme small text contrast raised above 4.5:1 and bottom-bar knob uses the theme accent");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");

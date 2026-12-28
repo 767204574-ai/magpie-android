@@ -109,25 +109,26 @@ final class LayoutScaleSheet {
     }
 
     private static String currentText(Activity act, int cur) {
-        if (cur == 0) {
-            float fs = 1f;
-            int wDp = 360;
-            try {
-                android.content.res.Configuration cfg = act.getResources().getConfiguration();
-                fs = cfg.fontScale;
-                if (cfg.screenWidthDp > 0) {
-                    wDp = cfg.screenWidthDp;
-                }
-            } catch (Throwable ignored) {
+        float fs = 1f;
+        int wDp = 360;
+        try {
+            android.content.res.Configuration cfg = act.getResources().getConfiguration();
+            fs = cfg.fontScale;
+            if (cfg.screenWidthDp > 0) {
+                wDp = cfg.screenWidthDp;
             }
-            float u = Ui.clampScale(wDp / Ui.BASE_W_DP);
-            float t = Ui.clampScale(fs);
-            return "当前：自适应（屏幕 " + wDp + "dp → 布局 " + Math.round(u * 100)
-                    + "%，系统字体 " + Math.round(fs * 100) + "% → 字体 "
-                    + Math.round(t * 100) + "%）";
+        } catch (Throwable ignored) {
+        }
+        int finalPct = Math.round(Ui.textScaleOf(act) * 100);
+        if (cur == 0) {
+            return "当前：自适应（屏幕 " + wDp + "dp → 布局 "
+                    + Math.round(Ui.uiScaleOf(act) * 100) + "%，基准 "
+                    + Math.round(Ui.textBaseOf(act) * 100) + "% × 系统字体 "
+                    + Math.round(fs * 100) + "% → 最终 " + finalPct + "%）";
         }
         String nm = cur == 1 ? "小" : cur == 2 ? "适中" : "大";
         return "当前：" + nm + "（布局 " + Math.round(Ui.FIXED_UI[cur] * 100)
-                + "%，字体 " + Math.round(Ui.FIXED_TEXT[cur] * 100) + "%）";
+                + "%，基准 " + Math.round(Ui.FIXED_TEXT[cur] * 100) + "% × 系统字体 "
+                + Math.round(fs * 100) + "% → 最终 " + finalPct + "%）";
     }
 }

@@ -227,25 +227,50 @@ final class PolishedViews {
         return b;
     }
 
-    /** 小号等宽按钮（账号页「签到站 / 设置」这种）：固定宽高、文字居中。 */
+    /**
+     * 小号等宽按钮（账号页「签到站 / 设置」这种）：固定宽高、文字居中。
+     *
+     * <p>最外层是独立 ≥48dp 的透明点击热区；视觉药丸仍按 widthDp×heightDp 画在正中，
+     * 不放大。字大时文字允许折行，不再被 setSingleLine 截断。
+     */
     static LinearLayout btnFixed(Ui ui, String label, int widthDp, int heightDp,
                                  View.OnClickListener click) {
+        final boolean bigText = ui.textScale >= 1.2f
+                || ui.ctx.getResources().getConfiguration().screenWidthDp < 360;
+        int minHit = Math.max(ui.dp(48), Math.round(48f * ui.density));
+        LinearLayout hit = ui.row();
+        hit.setGravity(Gravity.CENTER);
+        hit.setPadding(0, 0, 0, 0);
+        hit.setMinimumWidth(minHit);
+        hit.setMinimumHeight(minHit);
+
         LinearLayout b = ui.row();
         b.setGravity(Gravity.CENTER);
-        b.setPadding(0, 0, 0, 0);
-        b.setLayoutParams(new LinearLayout.LayoutParams(ui.dp(widthDp), ui.dp(heightDp)));
+        b.setPadding(bigText ? ui.dp(6) : 0, 0, bigText ? ui.dp(6) : 0, 0);
+        b.setMinimumWidth(ui.dp(widthDp));
+        b.setMinimumHeight(ui.dp(heightDp));
         b.setBackground(ui.roundStroke(ui.polishedCardFill(), 10f, ui.polishedLine(), 1f));
         TextView t = ui.text(label, 12f, M3.ON_SURFACE_VARIANT, false);
         t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        t.setSingleLine(true);
-        b.addView(t);
-        b.setClickable(true);
-        b.setFocusable(true);
-        Motion.press(b, 0.97f, false);
-        if (click != null) {
-            b.setOnClickListener(click);
+        if (bigText) {
+            t.setSingleLine(false);
+            t.setMaxLines(2);
+            t.setGravity(Gravity.CENTER);
+        } else {
+            t.setSingleLine(true);
         }
-        return b;
+        b.addView(t);
+        hit.addView(b, bigText
+                ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT)
+                : new LinearLayout.LayoutParams(ui.dp(widthDp), ui.dp(heightDp)));
+        hit.setClickable(true);
+        hit.setFocusable(true);
+        Motion.press(hit, 0.97f, false);
+        if (click != null) {
+            hit.setOnClickListener(click);
+        }
+        return hit;
     }
 
     static LinearLayout.LayoutParams lpW(float weight) {
@@ -901,7 +926,8 @@ final class PolishedViews {
             card.addView(chipsWrap);
         }
 
-        // 签到状态行
+        // 签到状态行：状态文字独占一行（可换行），操作另起一行 ——
+        // 原来状态、眼睛和两个按钮挤一行，320dp + 160% 英文时状态只剩 ~44dp。
         LinearLayout barRow = ui.row();
         barRow.setGravity(Gravity.CENTER_VERTICAL);
         barRow.setLayoutParams(ui.matchWrap(12));
@@ -909,9 +935,18 @@ final class PolishedViews {
         barRow.addView(dot);
         TextView st = ui.text(anyCheckinOn ? "自动签到已开启" : "自动签到未开启",
                 12.5f, M3.ON_SURFACE_VARIANT, false);
+        st.setSingleLine(false);
         LinearLayout.LayoutParams stlp = lpW(1f);
         stlp.leftMargin = ui.dp(7);
         barRow.addView(st, stlp);
+
+        // 操作行：眼睛 + 签到站 + 设置，各自独立 ≥48dp 热区（视觉尺寸不变，只扩 hit box）。
+        // 字大时两个按钮等宽分剩余宽度、文字可折两行，英文完整不再被截断。
+        final boolean bigText = ui.textScale >= 1.2f
+                || ui.ctx.getResources().getConfiguration().screenWidthDp < 360;
+        LinearLayout actRow = ui.row();
+        actRow.setGravity(Gravity.CENTER_VERTICAL);
+        actRow.setLayoutParams(ui.matchWrap(6));
 
         // 账号打码小眼睛：放最左（原签到站的位置），无外框只一个眼睛；打码时用带斜杠的 eye-off
         final boolean maskedNow = Prefs.accountsMasked(ui.ctx);
@@ -920,23 +955,29 @@ final class PolishedViews {
         eye.setBackground(null);
         eye.addView(ui.icon(maskedNow ? R.drawable.ic_eye_off : R.drawable.ic_eye,
                 maskedNow ? M3.PRIMARY : M3.ON_SURFACE_VARIANT, 20));
-        LinearLayout.LayoutParams eylp = new LinearLayout.LayoutParams(ui.dp(30), ui.dp(30));
-        eye.setLayoutParams(eylp);
+        int eyeHit = Math.max(ui.dp(48), Math.round(48f * ui.density));
+        eye.setLayoutParams(new LinearLayout.LayoutParams(eyeHit, eyeHit));
         eye.setClickable(true);
         eye.setFocusable(true);
         eye.setContentDescription(I18n.t("账号打码"));
         Motion.press(eye, 0.97f, false);
         eye.setOnClickListener(v -> { if (onAccountMask != null) onAccountMask.run(); });
-        barRow.addView(eye);
+        actRow.addView(eye);
 
         LinearLayout wb = btnFixed(ui, "签到站", 68, 30, v -> onWbCenter.run());
-        LinearLayout.LayoutParams wblp = new LinearLayout.LayoutParams(ui.dp(68), ui.dp(30));
+        LinearLayout.LayoutParams wblp = bigText
+                ? new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT);
         wblp.leftMargin = ui.dp(6);
-        barRow.addView(wb, wblp);
+        actRow.addView(wb, wblp);
         LinearLayout set = btnFixed(ui, "设置", 68, 30, v -> onCheckinSettings.run());
-        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(ui.dp(68), ui.dp(30));
+        LinearLayout.LayoutParams slp = bigText
+                ? new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT);
         slp.leftMargin = ui.dp(8);
-        barRow.addView(set, slp);
+        actRow.addView(set, slp);
 
         View div = new View(ui.ctx);
         div.setBackgroundColor(ui.polishedLine());
@@ -945,6 +986,7 @@ final class PolishedViews {
         dlp.topMargin = ui.dp(12);
         card.addView(div, dlp);
         card.addView(barRow);
+        card.addView(actRow);
         return card;
     }
 

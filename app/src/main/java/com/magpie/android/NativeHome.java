@@ -1687,9 +1687,9 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
             halo.setBackground(haloBg);
 
             android.view.View dot = new android.view.View(this);
-            GradientDrawable dotBg = new GradientDrawable(
-                    GradientDrawable.Orientation.TL_BR,
-                    new int[]{0xFF3D8DFF, 0xFF1E6FE0});
+            // 选中圆钮跟当前主题主色走（同色相渐变），和选中文字 ui.col(M3.PRIMARY) 一致；
+            // 不再写死蓝色渐变，墨 / 仪器等绿色强调主题下才不打架。
+            GradientDrawable dotBg = ui.softFill(ui.col(M3.PRIMARY), 999f);
             dotBg.setShape(GradientDrawable.OVAL);
             dot.setBackground(dotBg);
             FrameLayout.LayoutParams dlp = new FrameLayout.LayoutParams(ui.dp(32), ui.dp(32));
@@ -1821,15 +1821,15 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
             t.setTypeface(Ui.sansTypeface(on));
             android.widget.ImageView glyph = tabGlyphs.get(i);
             glyph.setAlpha(1f);
-            glyph.setColorFilter(on ? 0xFFFFFFFF : ui.col(M3.ON_SURFACE_VARIANT));
+            glyph.setColorFilter(on ? ui.col(M3.ON_PRIMARY) : ui.col(M3.ON_SURFACE_VARIANT));
 
-            // 选中：蓝色圆底 + 外圈 pageBg 切环显现，整枚徽章向上凸起
+            // 选中：主题主色圆底 + 外圈 pageBg 切环显现，整枚徽章向上凸起
             android.view.View box = tabBadgeBoxes.get(i);
             android.view.View halo = tabBadgeHalos.get(i);
             android.view.View dot = tabBadgeDots.get(i);
             // 首次布局前直接落位，避免启动时圆钮飞一下
             boolean anim = animate && box.getWidth() > 0 && resumed;
-            // 选中蓝圆 32dp 中心落在 y=20dp（范围 y=4..36），微凸出白卡上沿(y=8)仅 4dp；
+            // 选中圆钮 32dp 中心落在 y=20dp（范围 y=4..36），微凸出白卡上沿(y=8)仅 4dp；
             // 外圈切环 40dp 范围 y=0..40 正好在容器内不越界。未选中图标中心 y=24dp。
             float boxTy = on ? -ui.dp(8) : -ui.dp(4);
             float scale = on ? 1f : 0f;

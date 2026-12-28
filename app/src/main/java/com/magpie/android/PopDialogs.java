@@ -208,14 +208,15 @@ final class PopDialogs {
         }
 
         dlg.setContentView(root);
-        dlg.setOnShowListener(d -> applyPickerPosition(act, ui, dlg, root, sc, anchor, rowH, gap));
+        dlg.setOnShowListener(d -> applyPickerPosition(act, ui, dlg, root, sc, list, anchor, rowH, gap));
         dlg.show();
-        applyPickerPosition(act, ui, dlg, root, sc, anchor, rowH, gap);
+        applyPickerPosition(act, ui, dlg, root, sc, list, anchor, rowH, gap);
         return dlg;
     }
 
     private static void applyPickerPosition(Activity act, Ui ui, Dialog dlg, View root,
-                                            ScrollView sc, View anchor, int rowH, int gap) {
+                                            ScrollView sc, ViewGroup list, View anchor,
+                                            int rowH, int gap) {
         try {
             Window w = dlg.getWindow();
             if (w == null || anchor == null) {
@@ -244,14 +245,24 @@ final class PopDialogs {
             widthPx = Math.min(widthPx, screenW - ui.dp(32));
             int x = loc[0];
             x = Math.max(ui.dp(16), Math.min(x, screenW - ui.dp(16) - widthPx));
-            int y = loc[1] + barH + ui.dp(8);
 
-            // 高度按整行计算：不露半截行，也不写死高度留空白
-            int chromeH = ui.dp(12) + ui.dp(24) + ui.dp(8) + ui.dp(10);
-            int availListH = screenH - y - chromeH - ui.dp(44);
+            // 高度按 ScrollView 里的 list 行数算：sc 只有一个直接子项（list 容器），
+            // 数 sc 的子项永远只得到 1 行 → 限高失效。子项已测量就用实测高度，否则按 rowH 兜底。
+            int contentRowsH = childListHeight(list, rowH, gap);
             int rowPitch = rowH + gap;
+
+            // 分别算锚点下 / 上的可用列表高度（扣掉弹窗固定 chrome 与屏幕边缘留白）
+            int chromeH = ui.dp(12) + ui.dp(24) + ui.dp(8) + ui.dp(10);
+            int edgeH = ui.dp(44);
+            int belowY = loc[1] + barH + ui.dp(8);
+            int aboveBottom = loc[1] - ui.dp(8);
+            int belowAvail = screenH - belowY - chromeH - edgeH;
+            int aboveAvail = aboveBottom - chromeH - edgeH;
+
+            // 下方放不下整份列表时，比较锚点上下哪边空间大，决定向下还是向上弹
+            boolean up = contentRowsH > belowAvail && aboveAvail > belowAvail;
+            int availListH = up ? aboveAvail : belowAvail;
             int maxRows = Math.max(3, Math.min(8, (availListH + gap) / rowPitch));
-            int contentRowsH = sc.getChildCount() > 0 ? childListHeight(sc, rowH, gap) : 0;
             int maxRowsH = maxRows * rowH + (maxRows - 1) * gap;
 
             LinearLayout.LayoutParams slp = (LinearLayout.LayoutParams) sc.getLayoutParams();
@@ -260,12 +271,14 @@ final class PopDialogs {
                 sc.setLayoutParams(slp);
             }
 
-            w.setGravity(Gravity.TOP | Gravity.START);
+            int gravity = up ? Gravity.BOTTOM : Gravity.TOP;
+            w.setGravity(gravity | Gravity.START);
             w.setLayout(widthPx, ViewGroup.LayoutParams.WRAP_CONTENT);
             WindowManager.LayoutParams lp = w.getAttributes();
-            lp.gravity = Gravity.TOP | Gravity.START;
+            lp.gravity = gravity | Gravity.START;
             lp.x = x;
-            lp.y = y;
+            // BOTTOM 重力时 y 是距屏底的偏移：窗口底边停在锚点上方 8dp。
+            lp.y = up ? screenH - aboveBottom : belowY;
             w.setAttributes(lp);
             if (w.getWindowManager() != null) {
                 w.getWindowManager().updateViewLayout(w.getDecorView(), lp);
@@ -279,7 +292,15 @@ final class PopDialogs {
         if (n <= 0) {
             return 0;
         }
-        return n * rowH + (n - 1) * gap;
+        int total = 0;
+        for (int i = 0; i < n; i++) {
+            int h = list.getChildAt(i).getMeasuredHeight();
+            total += h > 0 ? h : rowH;
+            if (i < n - 1) {
+                total += gap;
+            }
+        }
+        return total;
     }
 
     // ------------------------------------------------------------------

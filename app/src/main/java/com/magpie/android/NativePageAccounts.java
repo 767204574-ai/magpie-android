@@ -45,6 +45,30 @@ final class NativePageAccounts extends NativePage {
     /** 二级（账号）缩进。 */
     private static final int INDENT_L2 = 30;
 
+    /**
+     * 当前主题 cardBg 的左右绘制内缩（px）：GlassCardDrawable 的卡片主体四周
+     * 内缩 SHADOW_INSET_DP；玻璃精修卡和仪器盘的圆角底不走它，不内缩。
+     */
+    private int cardBgInsetPx() {
+        return (ui.polished || ui.style.console) ? 0 : Math.round(ui.dp(Ui.SHADOW_INSET_DP));
+    }
+
+    /** 把顶部汇总卡 / 工具栏的左右外边界对齐到供应商卡的可见边缘。 */
+    private void alignAccountTopGutter(View v, int insetPx) {
+        if (ui.polished || v == null) {
+            return;
+        }
+        ViewGroup.LayoutParams lp = v.getLayoutParams();
+        if (!(lp instanceof ViewGroup.MarginLayoutParams)) {
+            return;
+        }
+        ViewGroup.MarginLayoutParams mp = (ViewGroup.MarginLayoutParams) lp;
+        int edge = Math.max(0, ui.dp(INDENT_L1) - insetPx);
+        mp.leftMargin = edge;
+        mp.rightMargin = edge;
+        v.setLayoutParams(mp);
+    }
+
     private final Map<String, String> offProviders = new LinkedHashMap<>();
 
     /** 签到的 /api/state 快照（开关+今日状态），签到动作后刷新。 */
@@ -572,8 +596,10 @@ final class NativePageAccounts extends NativePage {
         if (true) {
             QuotaAgg.Total tot = QuotaAgg.total(accounts);
             boolean anyOn = checkinState != null && anyCheckinOn(checkinState);
-            return PolishedViews.accountSummary(ui, accounts, providers, tot.value, tot.note, tot.label, anyOn,
+            View summary = PolishedViews.accountSummary(ui, accounts, providers, tot.value, tot.note, tot.label, anyOn,
                     this::showCheckinStationOffline, this::showCheckinSheet, this::toggleAccountMask);
+            alignAccountTopGutter(summary, cardBgInsetPx());
+            return summary;
         }
         // 宽度必须和下面的供应商卡一致（用户实测「上宽下小不好看」）。
         //
@@ -912,8 +938,10 @@ final class NativePageAccounts extends NativePage {
     /** 工具栏一行：刷新模型 / 全部模型 / 添加供应商（横向可滑动）。 */
     private View expandAllBar() {
         if (true) {
-            return PolishedViews.accountToolbar(ui, this::refreshModels, this::showAllModels,
+            View bar = PolishedViews.accountToolbar(ui, this::refreshModels, this::showAllModels,
                     () -> host.startActivity(new android.content.Intent(host, AddProviderActivity.class)));
+            alignAccountTopGutter(bar, 0);
+            return bar;
         }
         // 天光这类「只有一个亮蓝作强调」的主题：三颗马卡龙色胶囊会跳出去，
         // 改成和概览页筛选条同一套语言——一条白条、三格、竖分割线。
@@ -1791,7 +1819,7 @@ final class NativePageAccounts extends NativePage {
         // cardBg 的主体比 View 左右各内缩 2.5dp（留白画阴影），所以这里要把
         // 边距等量减回来，否则一级卡肉眼看到的白卡比子卡窄一圈 —— 用户反馈
         // 「子卡片变短了」就是这个：子卡用普通 drawable 不缩，一级卡缩了。
-        int ins = Math.round(ui.dp(Ui.SHADOW_INSET_DP));
+        int ins = cardBgInsetPx();
         hlp.setMargins(Math.max(0, ui.dp(INDENT_L1) - ins), 0,
                 Math.max(0, ui.dp(INDENT_L1) - ins), 0);
         header.setLayoutParams(hlp);
@@ -1876,6 +1904,14 @@ final class NativePageAccounts extends NativePage {
             barBox.setLayoutParams(blp);
             barBox.addView(ui.quotaBar(leftPct));
             header.addView(barBox);
+        } else {
+            // 无额度条也要留出和有额度条一样的底部呼吸空间：有额度条时
+            // barBox.bottomMargin 是 12dp，无条的占位缺了，就只剩 header 的
+            // ins*2 底部 padding，被 GlassCardDrawable 的 1.6×ins 内缩吃掉
+            // 后可见只剩约 1dp。
+            View sp = new View(host);
+            header.addView(sp, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(12)));
         }
 
         wrap.addView(header);
@@ -2245,12 +2281,12 @@ final class NativePageAccounts extends NativePage {
         card.setPadding(ui.dp(12), ui.dp(12), ui.dp(12), ui.dp(12));
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        // 右边距要和一级卡可见的边缘对齐：一级卡的外边距 14dp 被 cardBg
-        // 的 2.5dp 内缩吃掉一部分，这里右边也要相应缩小，否则子卡看起来
-        // 往里缩了一小截。
-        int inset = Math.round(ui.dp(Ui.SHADOW_INSET_DP));
+        // 右边距要和一级卡可见的边缘对齐：一级卡已把 SHADOW_INSET_DP 的
+        // 内缩补回外边距（天光可见 14dp），子卡是普通圆角底不内缩，直接取
+        // INDENT_L1；玻璃精修主题的网格是 16dp。
+        int rightEdge = ui.polished ? 16 : INDENT_L1;
         clp.setMargins(ui.dp(INDENT_L2), ui.dp(2),
-                Math.max(0, ui.dp(INDENT_L1) - inset), ui.dp(2));
+                ui.dp(rightEdge), ui.dp(2));
         card.setLayoutParams(clp);
 
         String providerId = NativeData.str(q, "provider", "");

@@ -45,15 +45,12 @@ final class PolishedMasking {
                                      JSONObject maskSettings, ToggleCb toggleCb, DaysCb daysCb, int curDays) {
         LinearLayout body = ui.column();
 
-        // ---- 标题行 + 标准开关 ----
-        LinearLayout head = ui.row();
-        head.setGravity(Gravity.CENTER_VERTICAL);
+        // ---- 标题独占一行，开关另起一行靠右（小屏/大字不再把标题挤成省略）----
         LinearLayout left = PolishedViews.headLeft(ui, R.drawable.ic_shield_check, "g", "没让厂商看到的");
-        head.addView(left, new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        body.addView(left, ui.matchWrap(0));
 
         LinearLayout right = ui.row();
-        right.setGravity(Gravity.CENTER_VERTICAL);
+        right.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
         View sw = makeSwitch(ui, on);
         sw.setContentDescription(I18n.t(on ? "脱敏已开启，点按关闭" : "脱敏已关闭，点按开启"));
         if (maskSettings != null) {
@@ -63,12 +60,12 @@ final class PolishedMasking {
             });
         }
         right.addView(sw, new LinearLayout.LayoutParams(ui.dp(42), ui.dp(24)));
+        ui.expandTouch(sw, 12); // 42x24 视觉不变，热区至少 48dp 高
         TextView st = ui.text(on ? "已开启" : "已关闭", 12f, on ? M3.TERTIARY : M3.ON_SURFACE_VARIANT, true);
         LinearLayout.LayoutParams stlp = ui.wrap();
         stlp.leftMargin = ui.dp(7);
         right.addView(st, stlp);
-        head.addView(right);
-        body.addView(head, ui.matchWrap(0));
+        body.addView(right, ui.matchWrap(0));
 
         // ---- 说明文字独占整行 ----
         TextView sub = ui.text(on
@@ -244,7 +241,7 @@ final class PolishedMasking {
                     labels[i] = "";
                 }
             }
-            textP.setTextSize(Ui.spPxOf(ui.ctx, 10f));
+            textP.setTextSize(ui.spPx(10f));
             textP.setTextAlign(Paint.Align.CENTER);
         }
 

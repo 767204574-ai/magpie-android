@@ -85,15 +85,17 @@ final class Ui {
 
     /** 屏幕适配因子（随窗口宽度）。 */
     final float uiScale;
-    /** 字体因子（系统字体缩放 × 用户档位，钳上限）。 */
+    /** 字体最终倍率：clampText(基准档位 × 系统字体缩放)，与 textScaleOf 同算法。 */
     final float textScale;
 
-    /** 字体因子（静态版，给没有 Ui 实例的地方用）。 */
-    static float textScaleOf(Context ctx) {
+    /** 字体基准倍率（不含系统字体缩放）：固定档位取 FIXED_TEXT，自适应取用户字号倍率。 */
+    static float textBaseOf(Context ctx) {
         int m = modeOf(ctx);
-        if (m > 0) {
-            return FIXED_TEXT[m];
-        }
+        return m > 0 ? FIXED_TEXT[m] : Prefs.textScaleMul(ctx);
+    }
+
+    /** 字体最终倍率（静态版，给没有 Ui 实例的地方用）：clampText(基准倍率 × 系统字体缩放)。 */
+    static float textScaleOf(Context ctx) {
         float fontScale = 1f;
         try {
             android.content.res.Configuration cfg = ctx.getResources().getConfiguration();
@@ -102,7 +104,7 @@ final class Ui {
             }
         } catch (Throwable ignored) {
         }
-        return clampText(fontScale * Prefs.textScaleMul(ctx));
+        return clampText(textBaseOf(ctx) * fontScale);
     }
 
     /** 令牌字号 → 实际像素（静态版）。 */
@@ -150,14 +152,10 @@ final class Ui {
         this.c = M3.current(ctx);
         this.density = ctx.getResources().getDisplayMetrics().density;
         float wDp = BASE_W_DP;
-        float fontScale = 1f;
         try {
             android.content.res.Configuration cfg = ctx.getResources().getConfiguration();
             if (cfg.screenWidthDp > 0) {
                 wDp = cfg.screenWidthDp;
-            }
-            if (cfg.fontScale > 0f) {
-                fontScale = cfg.fontScale;
             }
         } catch (Throwable ignored) {
         }
@@ -166,11 +164,11 @@ final class Ui {
             // 用户固定选了小/适中/大：以档位为基准，同时仍尊重系统字体缩放（上限 1.6），
             // 不再完全忽略系统设置
             this.uiScale = FIXED_UI[fixedMode];
-            this.textScale = clampText(FIXED_TEXT[fixedMode] * fontScale);
         } else {
             this.uiScale = clampScale(wDp / BASE_W_DP);
-            this.textScale = clampText(fontScale * Prefs.textScaleMul(ctx));
         }
+        // 与 textScaleOf 同一算法：clampText(基准档位 × 系统字体缩放)
+        this.textScale = textScaleOf(ctx);
         this.style = M3.style(ctx);
         this.polished = M3.themeIndex(ctx) == 0;
         this.design = !this.polished && this.style.accentBorder;

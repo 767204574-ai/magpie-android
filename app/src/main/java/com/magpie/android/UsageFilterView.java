@@ -125,6 +125,9 @@ final class UsageFilterView {
         if (ui.polished) {
             return polishedPeriodBar(host, ui, current, onPick);
         }
+        // U04：字大时先隐去 14dp 图标，把宽度让给文字；仍放不下就整条横向滚动。
+        final boolean bigText = ui.textScale >= 1.2f
+                || host.getResources().getConfiguration().screenWidthDp < 360;
         LinearLayout track = new LinearLayout(host);
         track.setOrientation(LinearLayout.HORIZONTAL);
         track.setGravity(Gravity.CENTER_VERTICAL);
@@ -159,10 +162,12 @@ final class UsageFilterView {
                 boolean on = vals.get(i).equals(sel[0]);
                 labels.get(i).setTextColor(on ? ui.col(M3.ON_SURFACE) : idleInk);
                 android.widget.ImageView iv = icons.get(i);
-                // 未选中 .7 透明度，选中不透明并转主色（设计稿 .timebar__item svg）
-                iv.setAlpha(on ? 1f : 0.7f);
-                iv.setColorFilter(on ? ui.col(M3.PRIMARY) : idleInk,
-                        android.graphics.PorterDuff.Mode.SRC_IN);
+                if (iv != null) {
+                    // 未选中 .7 透明度，选中不透明并转主色（设计稿 .timebar__item svg）
+                    iv.setAlpha(on ? 1f : 0.7f);
+                    iv.setColorFilter(on ? ui.col(M3.PRIMARY) : idleInk,
+                            android.graphics.PorterDuff.Mode.SRC_IN);
+                }
                 LinearLayout item = items.get(i);
                 if (on) {
                     item.setBackground(ui.round(thumbFill, thumbR));
@@ -188,12 +193,19 @@ final class UsageFilterView {
             LinearLayout item = new LinearLayout(host);
             item.setOrientation(LinearLayout.HORIZONTAL);
             item.setGravity(Gravity.CENTER);
+            if (bigText) {
+                item.setPadding(ui.dp(8), 0, ui.dp(8), 0);
+                item.setMinimumWidth(Math.max(ui.dp(48), Math.round(48f * ui.density)));
+            }
 
-            android.widget.ImageView iv = ui.icon(periodIcon(value), M3.ON_SURFACE_VARIANT, 14f);
-            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(
-                    ui.dp(14), ui.dp(14));
-            ilp.rightMargin = ui.dp(4); // 设计稿 gap:5px
-            item.addView(iv, ilp);
+            android.widget.ImageView iv = null;
+            if (!bigText) {
+                iv = ui.icon(periodIcon(value), M3.ON_SURFACE_VARIANT, 14f);
+                LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(
+                        ui.dp(14), ui.dp(14));
+                ilp.rightMargin = ui.dp(4); // 设计稿 gap:5px
+                item.addView(iv, ilp);
+            }
 
             TextView label = ui.text(periodTrackLabel(value), 12.5f, M3.ON_SURFACE_VARIANT, false);
             // 设计稿 font-weight:600；Android 的 bold=true 是 700 偏重、false 是 400 偏细，
@@ -216,8 +228,10 @@ final class UsageFilterView {
                     onPick.accept(value);
                 }
             });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    0, ui.dp(36), 1f);
+            LinearLayout.LayoutParams lp = bigText
+                    ? new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT, ui.dp(36))
+                    : new LinearLayout.LayoutParams(0, ui.dp(36), 1f);
             if (items.size() > 0) {
                 lp.leftMargin = ui.dp(2); // 设计稿 gap:2px
             }
@@ -235,8 +249,20 @@ final class UsageFilterView {
         LinearLayout holder = new LinearLayout(host);
         holder.setOrientation(LinearLayout.VERTICAL);
         holder.setPadding(ui.dp(16), ui.dp(8), ui.dp(16), ui.dp(2));
-        holder.addView(track, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        if (bigText) {
+            // 隐去图标后仍放不下（160% 英文）：整条横向滚动，不截字。
+            HorizontalScrollView hs = new HorizontalScrollView(host);
+            hs.setHorizontalScrollBarEnabled(false);
+            hs.setFillViewport(true);
+            hs.setOverScrollMode(View.OVER_SCROLL_NEVER);
+            hs.addView(track, new android.widget.FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            holder.addView(hs, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        } else {
+            holder.addView(track, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
         return holder;
     }
 

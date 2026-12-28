@@ -985,16 +985,16 @@ final class NativePageOverview extends NativePage {
         return box;
     }
 
-    /** 副文着色片段：失败红 / 重试绿 / 取消黄。流量放标题行角标，不在这里。 */
+    /** 副文着色片段：失败红 / 重试绿 / 取消黄（文字专用加深色，白底 ≥4.5:1）。流量放标题行角标，不在这里。 */
     private CharSequence coloredNotes(long errors, long calls, long retried, long canceled) {
         android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();
 
         android.text.style.CharacterStyle errStyle = new android.text.style.ForegroundColorSpan(
-                ui.col(M3.ERROR));
+                ui.col(M3.ERROR_TEXT));
         android.text.style.CharacterStyle okStyle = new android.text.style.ForegroundColorSpan(
-                ui.col(M3.TERTIARY));
+                ui.col(M3.TERTIARY_TEXT));
         android.text.style.CharacterStyle warnStyle = new android.text.style.ForegroundColorSpan(
-                ui.col(M3.QUOTA_WARN));
+                ui.col(M3.QUOTA_WARN_TEXT));
         android.text.style.CharacterStyle dimStyle = new android.text.style.ForegroundColorSpan(
                 ui.col(M3.ON_SURFACE_VARIANT));
 
