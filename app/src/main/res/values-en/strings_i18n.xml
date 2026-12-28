@@ -4295,4 +4295,5 @@
     <string name="i18n_4292" formatted="false">"• Updated status bar and notification icon: added a dedicated monochrome vector magpie silhouette so MIUI shows the new Magpie bird glyph instead of substituting an app-icon square"</string>
     <string name="i18n_4293" formatted="false">"• Removed leftover unused legacy launcher bitmap ic_magpie_bird.png from APK resources"</string>
     <string name="i18n_4294" formatted="false">"• Floating ball \"App icon\" now uses the new sticker magpie launcher icon (circle-cropped, no old bird vector or white disc); fallback icon for failed gallery loads also updated"</string>
+    <string name="i18n_4295" formatted="false">"• Top-left brand avatar now matches the new desktop icon (sticker magpie rounded icon) in both standard and minimal headers; long-press top bar customization kept"</string>
 </resources>

@@ -4376,6 +4376,7 @@ final class I18nCatalog {
         m.put("• 状态栏与通知图标换新：新增专用纯色鹊形剪影矢量小图标，替换原先被 MIUI 替换成应用图标方块的系统下载箭头，运行通知、保活提醒与静默通知统一显示新喜鹊标志", R.string.i18n_4292);
         m.put("• 清理安装包内残留的旧版白底黑鸟位图 ic_magpie_bird.png（全仓零引用的历史死资源，已不再被打入 APK）", R.string.i18n_4293);
         m.put("• 悬浮球「自身图标」改用新的 10 号白边贴纸萌鹊桌面图标（圆形裁切铺满，不再显示旧鸟矢量与白圆底）；相册图片加载失败时的兜底图标同步更新", R.string.i18n_4294);
+        m.put("• 左上角品牌头像换成现在的桌面图标（白边贴纸卡通萌鹊圆角图标），常规顶栏与极简模式顶栏同步更新，保留长按自定义顶栏功能", R.string.i18n_4295);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -8741,6 +8742,7 @@ final class I18nCatalog {
         m.put("• 状态栏与通知图标换新：新增专用纯色鹊形剪影矢量小图标，替换原先被 MIUI 替换成应用图标方块的系统下载箭头，运行通知、保活提醒与静默通知统一显示新喜鹊标志", "• Updated status bar and notification icon: added a dedicated monochrome vector magpie silhouette so MIUI shows the new Magpie bird glyph instead of substituting an app-icon square");
         m.put("• 清理安装包内残留的旧版白底黑鸟位图 ic_magpie_bird.png（全仓零引用的历史死资源，已不再被打入 APK）", "• Removed leftover unused legacy launcher bitmap ic_magpie_bird.png from APK resources");
         m.put("• 悬浮球「自身图标」改用新的 10 号白边贴纸萌鹊桌面图标（圆形裁切铺满，不再显示旧鸟矢量与白圆底）；相册图片加载失败时的兜底图标同步更新", "• Floating ball \"App icon\" now uses the new sticker magpie launcher icon (circle-cropped, no old bird vector or white disc); fallback icon for failed gallery loads also updated");
+        m.put("• 左上角品牌头像换成现在的桌面图标（白边贴纸卡通萌鹊圆角图标），常规顶栏与极简模式顶栏同步更新，保留长按自定义顶栏功能", "• Top-left brand avatar now matches the new desktop icon (sticker magpie rounded icon) in both standard and minimal headers; long-press top bar customization kept");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");

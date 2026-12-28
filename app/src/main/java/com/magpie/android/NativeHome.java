@@ -1302,8 +1302,7 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
         row.setPadding(ui.dp(18), ui.dp(8), ui.dp(14), ui.dp(4));
 
         avatar = new ImageView(this);
-        avatar.setImageResource(R.drawable.ic_magpie_mark);
-        avatar.setColorFilter(Minimal.text(this));
+        avatar.setImageResource(R.drawable.ic_launcher_legacy);
         avatar.setScaleType(ImageView.ScaleType.FIT_CENTER);
         avatar.setContentDescription(I18n.t("Magpie 图标"));
         row.addView(avatar, new LinearLayout.LayoutParams(ui.dp(42), ui.dp(42)));
@@ -1471,18 +1470,12 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
         topBar = bar;
 
         avatar = new ImageView(this);
-        // 用网页后台顶栏那只喜鹊（res/drawable/ic_magpie_mark.xml，单路径剪影，
-        // evenodd 自带腹部镂空）。网页里它没有圆底，直接摆线描本体。
-        avatar.setImageResource(R.drawable.ic_magpie_mark);
+        // 左上角品牌头像与桌面图标统一：使用新的 10 号圆角桌面图标，不染色保留彩色细节
+        avatar.setImageResource(R.drawable.ic_launcher_legacy);
         avatar.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        // 矢量图填的是黑色，按主题前景色染色：浅色主题墨黑、深色主题浅灰
-        try {
-            avatar.setColorFilter(ui.col(M3.ON_SURFACE), android.graphics.PorterDuff.Mode.SRC_IN);
-        } catch (Throwable ignored) {
-        }
         // 头像尺寸必须显式给：组件是按子项的 LayoutParams 量的，不给就退回
         // 「内容固有大小」，PNG 原图尺寸会把整条顶栏吃掉（实测头像变成一大坨）。
-        avatar.setLayoutParams(new LinearLayout.LayoutParams(ui.dp(30), ui.dp(30)));
+        avatar.setLayoutParams(new LinearLayout.LayoutParams(ui.dp(32), ui.dp(32)));
         // 无障碍：图标按钮要念得出来
         avatar.setContentDescription(I18n.t("喜鹊图标，长按可自定义顶栏"));
         // 34dp 的图标小于无障碍建议的 48dp：热区往外撑 7dp，视觉不变
