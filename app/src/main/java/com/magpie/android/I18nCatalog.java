@@ -4381,6 +4381,7 @@ final class I18nCatalog {
         m.put("默认开启；每「自动归档间隔」天最多自动归档一次，失败每天最多重试 5 次", R.string.i18n_4297);
         m.put("• 自动按时间归档改为默认开启：默认保留最近 14 天、自动归档间隔 15 天（老用户升级后首次回到原生主页即会检查，有超期记录时自动归档）", R.string.i18n_4298);
         m.put("• 自动归档新增格式兼容性保护：归档前检查 usage.jsonl 时间字段与 usage-archive 分片格式；归档前后用 /api/usage 核对总量一致，不一致自动回滚；失败每天最多重试 5 次，不再每 30 分钟无限重试", R.string.i18n_4299);
+        m.put("• 控制后台加载页新增 30 秒倒计时：三个按钮上方显示转圈和圈内 30S 倒计时；到点仍未加载出来会自动检测问题并列出问题所在，并提示“您可以点击重试，或重启软件后再重新进入。”", R.string.i18n_4300);
     }
 
     static void fillPhrases(HashMap<String, String> m) {
@@ -8751,6 +8752,7 @@ final class I18nCatalog {
         m.put("默认开启；每「自动归档间隔」天最多自动归档一次，失败每天最多重试 5 次", "On by default; at most once per auto-archive interval, at most 5 failed retries per day");
         m.put("• 自动按时间归档改为默认开启：默认保留最近 14 天、自动归档间隔 15 天（老用户升级后首次回到原生主页即会检查，有超期记录时自动归档）", "• Auto time-based archiving is now on by default: keep the last 14 days, auto-archive interval 15 days (after upgrading, the first return to the native home checks and archives if overdue records exist)");
         m.put("• 自动归档新增格式兼容性保护：归档前检查 usage.jsonl 时间字段与 usage-archive 分片格式；归档前后用 /api/usage 核对总量一致，不一致自动回滚；失败每天最多重试 5 次，不再每 30 分钟无限重试", "• Auto archiving now has format-compatibility protection: pre-checks usage.jsonl timestamp fields and usage-archive part names; compares /api/usage totals before and after and rolls back on mismatch; failed attempts retry at most 5 times per day instead of indefinitely every 30 minutes");
+        m.put("• 控制后台加载页新增 30 秒倒计时：三个按钮上方显示转圈和圈内 30S 倒计时；到点仍未加载出来会自动检测问题并列出问题所在，并提示“您可以点击重试，或重启软件后再重新进入。”", "• Console loading page now has a 30-second countdown: a spinner with 30S in its centre sits above the three buttons; if still not loaded when it ends, it auto-detects and lists the problems, telling you to tap Retry or restart the app and try again.");
         m.put("设备码：", "Device code — ");
         m.put("…（说明过长已截断）", "…(README truncated because it is too long)");
         m.put("还原前会自动打一份当前状态的备份；还原会先停网关，完成后自动重启。是否继续？", "A backup of the current state is created automatically before restoring; restoring stops the gateway first and restarts it automatically when done. Continue?");

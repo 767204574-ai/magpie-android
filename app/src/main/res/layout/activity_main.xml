@@ -55,6 +55,32 @@
                 android:lineSpacingExtra="3dp"
                 android:textSize="13sp" />
 
+            <!-- 30 秒加载倒计时：转圈 + 圈内秒数，位于三个按钮上方 -->
+            <FrameLayout
+                android:id="@+id/status_countdown"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:layout_marginBottom="14dp"
+                android:visibility="gone">
+
+                <ProgressBar
+                    android:id="@+id/status_countdown_spinner"
+                    style="?android:attr/progressBarStyleLarge"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center"
+                    android:indeterminate="true" />
+
+                <TextView
+                    android:id="@+id/status_countdown_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:text="30S"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
+
             <Button
                 android:id="@+id/status_retry"
                 android:layout_width="wrap_content"

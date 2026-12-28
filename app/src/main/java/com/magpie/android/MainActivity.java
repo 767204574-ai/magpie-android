@@ -131,8 +131,15 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
     private volatile boolean coveringLoad;
     private volatile boolean pageFinished;
     private long coverDeadline;
+    /** 30s load countdown: spinner + "30S" text above the three buttons. */
+    private View loadCountdown;
+    private TextView loadCountdownText;
+    private long loadCountdownDeadline;
+    private volatile boolean loadCountdownActive;
+    private boolean loadTimeoutShown;
+    private final Runnable loadCountdownTick = this::tickLoadCountdown;
     private final Runnable pollPageVisibleTask = this::pollPageVisible;
-    private final Runnable coverFallbackTask = () -> finishLoadCover();
+    private final Runnable coverFallbackTask = this::onLoadCoverTimeout;
 
     // ------------------------------------------------------------------
 
@@ -160,6 +167,8 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
         overlayScroll = findViewById(R.id.overlay);
         statusTitle = findViewById(R.id.status_title);
         statusBody = findViewById(R.id.status_body);
+        loadCountdown = findViewById(R.id.status_countdown);
+        loadCountdownText = findViewById(R.id.status_countdown_text);
         retry = findViewById(R.id.status_retry);
         showLog = findViewById(R.id.status_show_log);
         statusSettings = findViewById(R.id.status_settings);
@@ -615,6 +624,7 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
         ui.removeCallbacks(showOpeningTask);
         ui.removeCallbacks(pollPageVisibleTask);
         ui.removeCallbacks(coverFallbackTask);
+        stopLoadCountdown();
         coveringLoad = false;
         ui.removeCallbacks(heartbeat);
         clearFileCallback();
@@ -925,7 +935,6 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
                     injectNativeMenuButton();
                     injectAndroidCss();
                     pageFinished = true;
-                    coverDeadline = System.currentTimeMillis() + 12000L;
                     ui.removeCallbacks(pollPageVisibleTask);
                     ui.postDelayed(pollPageVisibleTask, 300);
                     // 记住控制后台最后停留的完整地址（含 ?k=），供菜单「复制上次网页地址」用
@@ -1692,6 +1701,8 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
     private void startGatewayAndWait() {
         if (polling) return; // repeated taps must not queue another service start/restart
         coveringLoad = false;
+        loadTimeoutShown = false;
+        stopLoadCountdown();
         ui.removeCallbacks(pollPageVisibleTask);
         ui.removeCallbacks(coverFallbackTask);
         hideOverlay();
@@ -2063,6 +2074,7 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
     }
 
     private void hideOverlay() {
+        stopLoadCountdown();
         if (overlay != null && overlay.getVisibility() != View.GONE) {
             overlay.setVisibility(View.GONE);
         }
@@ -2097,6 +2109,7 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
     }
 
     private void showStatus() {
+        stopLoadCountdown();
         ui.removeCallbacks(showOpeningTask);
         ui.removeCallbacks(pollPageVisibleTask);
         ui.removeCallbacks(coverFallbackTask);
@@ -2128,6 +2141,11 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
         if (overlay == null || isFinishing() || isDestroyed()) {
             return;
         }
+        if (afterFinished && loadTimeoutShown) {
+            ui.removeCallbacks(pollPageVisibleTask);
+            ui.postDelayed(pollPageVisibleTask, 300);
+            return;
+        }
         coveringLoad = true;
         ui.removeCallbacks(showOpeningTask);
         statusTitle.setTextColor(M3.current(this)[M3.ON_SURFACE]);
@@ -2135,7 +2153,10 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
         statusBody.setText(R.string.status_loading_page_hint);
         overlay.setVisibility(View.VISIBLE);
         if (!afterFinished) {
-            coverDeadline = System.currentTimeMillis() + 25000L;
+            coverDeadline = System.currentTimeMillis() + 30000L;
+            startLoadCountdown();
+        } else if (!loadCountdownActive && !loadTimeoutShown) {
+            startLoadCountdown();
         }
         ui.removeCallbacks(coverFallbackTask);
         long waitMs = Math.max(500L, coverDeadline - System.currentTimeMillis());
@@ -2146,11 +2167,102 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
         }
     }
 
+    private void startLoadCountdown() {
+        loadCountdownDeadline = android.os.SystemClock.elapsedRealtime() + 30_000L;
+        loadCountdownActive = true;
+        loadTimeoutShown = false;
+        if (loadCountdown != null) loadCountdown.setVisibility(View.VISIBLE);
+        if (loadCountdownText != null) loadCountdownText.setText("30S");
+        ui.removeCallbacks(loadCountdownTick);
+        tickLoadCountdown();
+    }
+
+    private void tickLoadCountdown() {
+        if (!loadCountdownActive) return;
+        long left = loadCountdownDeadline - android.os.SystemClock.elapsedRealtime();
+        if (left <= 0) {
+            loadCountdownActive = false;
+            if (loadCountdownText != null) loadCountdownText.setText("0S");
+            onLoadCoverTimeout();
+            return;
+        }
+        int sec = (int) ((left + 999) / 1000);
+        if (loadCountdownText != null) loadCountdownText.setText(sec + "S");
+        ui.postDelayed(loadCountdownTick, 250);
+    }
+
+    private void stopLoadCountdown() {
+        loadCountdownActive = false;
+        ui.removeCallbacks(loadCountdownTick);
+        if (loadCountdown != null) loadCountdown.setVisibility(View.GONE);
+    }
+
+    /** 30s 到点还没加载出来：自动做一轮当时能做的检查，把可能的问题列出来。 */
+    private void onLoadCoverTimeout() {
+        if (loadTimeoutShown || !coveringLoad || isFinishing() || isDestroyed()) return;
+        loadTimeoutShown = true;
+        loadCountdownActive = false;
+        ui.removeCallbacks(loadCountdownTick);
+        if (loadCountdownText != null) loadCountdownText.setText("0S");
+        statusTitle.setTextColor(M3.current(this)[M3.ON_SURFACE]);
+        statusTitle.setText(I18n.isEnglish() ? "Console load timed out" : "控制后台加载超时");
+        statusBody.setText(I18n.isEnglish() ? "Checking what went wrong…" : "正在自动检测问题…");
+        final boolean pf = pageFinished;
+        final int prog = web == null ? -1 : web.getProgress();
+        new Thread(() -> {
+            StringBuilder sb = new StringBuilder();
+            sb.append(I18n.isEnglish() ? "Problems detected:" : "自动检测到的问题：").append("\n");
+            java.util.ArrayList<String> rows = new java.util.ArrayList<>();
+            final String host = Prefs.browserHost(MainActivity.this);
+            final int port = GatewayService.webPort(MainActivity.this);
+            if (GatewayService.portConflict != 0) {
+                rows.add(I18n.isEnglish()
+                        ? "Web port " + port + " is used by another app" + (GatewayService.portConflictOwner.isEmpty() ? "" : " (" + GatewayService.portConflictOwner + ")")
+                        : "网页端口 " + port + " 被其他应用占用" + (GatewayService.portConflictOwner.isEmpty() ? "" : "（" + GatewayService.portConflictOwner + "）"));
+            }
+            if (!GatewayService.isAlive() && !GatewayService.isStarting()) {
+                rows.add(I18n.isEnglish() ? "Gateway service is not running (may have been killed)" : "网关服务没有在运行（可能被系统后台清理）");
+            } else if (GatewayService.isStarting()) {
+                rows.add(I18n.isEnglish() ? "Gateway is still starting" : "网关服务还在启动中");
+            } else if (!GatewayService.isReady()) {
+                rows.add(I18n.isEnglish() ? "Gateway process is running but not ready" : "网关进程在运行，但还没有就绪");
+            }
+            if (!GatewayService.portOpen(host, port)) {
+                rows.add(I18n.isEnglish() ? "Web port " + port + " is not open" : "网页端口 " + port + " 没有打开");
+            } else {
+                int st = GatewayService.gatewayHttpState(MainActivity.this, port, 0L);
+                if (st == GatewayService.GW_PROBE_BAD_KEY) {
+                    rows.add(I18n.isEnglish() ? "Web page auth failed (access key mismatch)" : "网页认证没有通过（访问密钥不一致）");
+                } else if (st != GatewayService.GW_PROBE_OK) {
+                    String why = GatewayService.lastProbeWhy();
+                    rows.add((I18n.isEnglish() ? "Web port responds but is not healthy: " : "网页端口有响应但异常：")
+                            + (why == null || why.isEmpty() ? "HTTP probe failed" : why));
+                }
+            }
+            String boot = bootSummary();
+            if (!boot.isEmpty()) rows.add(boot);
+            if (!pf) rows.add(I18n.isEnglish() ? "Page script has not finished loading (no onPageFinished)" : "页面脚本还没有加载完（WebView 还没回调 onPageFinished）");
+            else rows.add((I18n.isEnglish() ? "Page returned but the first screen stayed blank" : "页面已经返回，但首屏内容没有出现")
+                    + (prog >= 0 ? (I18n.isEnglish() ? " (progress " + prog + "%)" : "（加载进度 " + prog + "%）") : ""));
+            if (rows.isEmpty()) rows.add(I18n.isEnglish() ? "No obvious fault signal found; the phone may just be slow." : "没有发现明确的故障信号，可能是手机比较卡或加载较慢。");
+            for (String r : rows) sb.append("· ").append(r).append("\n");
+            sb.append("\n").append(I18n.isEnglish()
+                    ? "You can tap Retry, or restart the app and try again."
+                    : "您可以点击重试，或重启软件后再重新进入。");
+            final String out = sb.toString();
+            ui.post(() -> {
+                if (!isFinishing() && !isDestroyed() && loadTimeoutShown) statusBody.setText(out);
+            });
+        }, "magpie-load-diag").start();
+    }
+
     private void finishLoadCover() {
         if (!coveringLoad) {
             return;
         }
         coveringLoad = false;
+        loadTimeoutShown = false;
+        stopLoadCountdown();
         ui.removeCallbacks(pollPageVisibleTask);
         ui.removeCallbacks(coverFallbackTask);
         if (!isFinishing() && !isDestroyed()) {
@@ -2162,8 +2274,8 @@ public class MainActivity extends I18nActivity implements MenuSheet.Host, Chrome
         if (!coveringLoad || !loaded || web == null || isFinishing() || isDestroyed()) {
             return;
         }
-        if (System.currentTimeMillis() >= coverDeadline) {
-            finishLoadCover();
+        if (System.currentTimeMillis() >= coverDeadline && !loadTimeoutShown) {
+            onLoadCoverTimeout();
             return;
         }
         try {

@@ -4300,4 +4300,5 @@
     <string name="i18n_4297" formatted="false">"默认开启；每「自动归档间隔」天最多自动归档一次，失败每天最多重试 5 次"</string>
     <string name="i18n_4298" formatted="false">"• 自动按时间归档改为默认开启：默认保留最近 14 天、自动归档间隔 15 天（老用户升级后首次回到原生主页即会检查，有超期记录时自动归档）"</string>
     <string name="i18n_4299" formatted="false">"• 自动归档新增格式兼容性保护：归档前检查 usage.jsonl 时间字段与 usage-archive 分片格式；归档前后用 /api/usage 核对总量一致，不一致自动回滚；失败每天最多重试 5 次，不再每 30 分钟无限重试"</string>
+    <string name="i18n_4300" formatted="false">"• 控制后台加载页新增 30 秒倒计时：三个按钮上方显示转圈和圈内 30S 倒计时；到点仍未加载出来会自动检测问题并列出问题所在，并提示“您可以点击重试，或重启软件后再重新进入。”"</string>
 </resources>

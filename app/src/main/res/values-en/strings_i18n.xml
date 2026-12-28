@@ -4300,4 +4300,5 @@
     <string name="i18n_4297" formatted="false">"On by default; at most once per auto-archive interval, at most 5 failed retries per day"</string>
     <string name="i18n_4298" formatted="false">"• Auto time-based archiving is now on by default: keep the last 14 days, auto-archive interval 15 days (after upgrading, the first return to the native home checks and archives if overdue records exist)"</string>
     <string name="i18n_4299" formatted="false">"• Auto archiving now has format-compatibility protection: pre-checks usage.jsonl timestamp fields and usage-archive part names; compares /api/usage totals before and after and rolls back on mismatch; failed attempts retry at most 5 times per day instead of indefinitely every 30 minutes"</string>
+    <string name="i18n_4300" formatted="false">"• Console loading page now has a 30-second countdown: a spinner with 30S in its centre sits above the three buttons; if still not loaded when it ends, it auto-detects and lists the problems, telling you to tap Retry or restart the app and try again."</string>
 </resources>
