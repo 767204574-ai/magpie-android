@@ -1302,7 +1302,7 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
         row.setPadding(ui.dp(18), ui.dp(8), ui.dp(14), ui.dp(4));
 
         avatar = new ImageView(this);
-        avatar.setImageResource(R.drawable.ic_launcher_legacy);
+        avatar.setImageResource(headerLogoRes());
         avatar.setScaleType(ImageView.ScaleType.FIT_CENTER);
         avatar.setContentDescription(I18n.t("Magpie 图标"));
         row.addView(avatar, new LinearLayout.LayoutParams(ui.dp(42), ui.dp(42)));
@@ -1462,6 +1462,13 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
         return tabBar;
     }
 
+    /** 左上角头像资源：按当前页面背景亮度选择浅色奶白版或深色炭蓝版（与 M3 / Minimal 深色切换保持一致）。 */
+    private int headerLogoRes() {
+        int c = ui.pageBg();
+        int lum = (((c >> 16) & 0xFF) * 299 + ((c >> 8) & 0xFF) * 587 + (c & 0xFF) * 114) / 1000;
+        return lum < 128 ? R.drawable.ic_header_logo_dark : R.drawable.ic_launcher_legacy;
+    }
+
     private View buildHeader() {
         // 三区顶栏组件（见 TopBarView）：左区头像+标题、中区胶囊（按优先级
         // 自动降级）、右区 ⋮ 固定。原来手写的横向 LinearLayout 没有可收缩项，
@@ -1470,8 +1477,8 @@ public class NativeHome extends I18nActivity implements ChromeLoginSheet.Host {
         topBar = bar;
 
         avatar = new ImageView(this);
-        // 左上角品牌头像与桌面图标统一：使用新的 10 号圆角桌面图标，不染色保留彩色细节
-        avatar.setImageResource(R.drawable.ic_launcher_legacy);
+        // 左上角品牌头像与桌面图标统一：浅底用奶白图标，深底自动换深炭蓝底萌鹊图标避免刺眼
+        avatar.setImageResource(headerLogoRes());
         avatar.setScaleType(ImageView.ScaleType.FIT_CENTER);
         // 头像尺寸必须显式给：组件是按子项的 LayoutParams 量的，不给就退回
         // 「内容固有大小」，PNG 原图尺寸会把整条顶栏吃掉（实测头像变成一大坨）。
